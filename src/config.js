@@ -24,7 +24,7 @@ const CONFIG = {
   MAX_UPLOAD_BYTES: 2 * 1024 * 1024, // 2 MB
   ALLOWED_IMAGE_TYPES: ['image/jpeg', 'image/png', 'image/webp'],
   PAGE_SIZE_DEFAULT: 20,
-  PAGE_SIZE_MAX: 100,
+  PAGE_SIZE_MAX: 200,
 
   ROLES: {
     SUPER_ADMIN: 'SUPER_ADMIN',

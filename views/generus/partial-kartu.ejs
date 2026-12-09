@@ -1,0 +1,41 @@
+<div class="kartu">
+  <div class="kepala">
+    <img src="/logo.webp" alt="Logo Respati">
+    <div class="merek">
+      <strong>Database Respati</strong>
+      <small><%= orgName %></small>
+    </div>
+    <span class="badge-id"><%= baris.id %></span>
+  </div>
+
+  <div class="isi">
+    <% if (fotoUrl(baris)) { %>
+      <img class="foto" src="<%= fotoUrl(baris) %>" alt="Foto <%= baris.nama %>">
+    <% } else { %>
+      <div class="foto"><%= (baris.nama || '?').trim().split(/\s+/).slice(0, 2).map((k) => k[0]).join('').toUpperCase() %></div>
+    <% } %>
+    <div class="data">
+      <div class="nama"><%= baris.nama %></div>
+      <div class="id">Kartu Profil Generus</div>
+      <div class="rincian">
+        <div>
+          <div class="label">Desa</div>
+          <div class="nilai"><%= baris.desa || '—' %></div>
+        </div>
+        <div>
+          <div class="label">Kelompok</div>
+          <div class="nilai"><%= baris.kelompok || '—' %></div>
+        </div>
+        <div>
+          <div class="label">Kelas</div>
+          <div class="nilai"><%= baris.kelas || '—' %></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="kaki">
+    <span><%= orgName %></span>
+    <span><%= baris.aktif ? 'Aktif' : 'Nonaktif' %></span>
+  </div>
+</div>

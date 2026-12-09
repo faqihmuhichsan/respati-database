@@ -71,6 +71,32 @@ router.get('/', requireAuth, requireStaff, (req, res) => {
   return res.render('generus/list', { title: 'Data Generus', filters, hasil });
 });
 
+// Cetak banyak kartu sekaligus: 10 kartu 85,6 x 54 mm per lembar A4.
+const KARTU_PER_LEMBAR = 10;
+const BATAS_KARTU = 200;
+
+router.get('/kartu-cetak', requireAuth, requireStaff, (req, res, next) => {
+  try {
+    const filters = filtersFromQuery(req.query);
+    filters.ukuran = BATAS_KARTU;
+    filters.halaman = 1;
+    const hasil = listGenerus(res.locals.currentUser, filters);
+    return res.render('generus/kartu-cetak', {
+      title: 'Cetak Kartu',
+      hasil,
+      filters,
+      kembali: tujuanAman(req.query.kembali, '/generus'),
+      jumlah: hasil.rows.length,
+      total: hasil.total,
+      terpotong: hasil.total > hasil.rows.length,
+      lembar: Math.ceil(hasil.rows.length / KARTU_PER_LEMBAR),
+      layout: false,
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
 router.get('/baru', requireAuth, requireStaff, requireManageData, (req, res) => {
   const data = {
     id: '', nama: '', email: '', tempatLahir: '', tanggalLahir: '', jenisKelamin: '',

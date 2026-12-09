@@ -15,6 +15,7 @@ Gratis: tidak perlu layanan berbayar.
 - Rekap presensi per acara: hadir, belum hadir, CSV, dan halaman cetak.
 - Dashboard: kartu angka bisa diklik untuk membuka daftar, rincian angka di bawah tiap grafik, per kelas dengan jumlah, ulang tahun bulan ini.
 - Kartu profil per generus dari halaman detail atau Presensi Saya. Ukuran cetak 85,6 × 54 mm (kartu ATM), posisi mendatar, tanpa QR.
+- Cetak kartu banyak sekaligus di **Data Generus** > **Kartu**: 10 kartu per lembar A4 dengan garis potong. Filter desa/kelompok berlaku. Maksimal 200 kartu per cetakan.
 - Data generus: cari, filter desa/kelompok/kelas/status/jenis kelamin, urut, halaman di server.
 - Tambah, ubah, nonaktifkan (soft delete), dan hapus permanen (SUPER_ADMIN).
 - Kolom hobi / keterampilan (boleh kosong), ikut dicari dan diekspor.

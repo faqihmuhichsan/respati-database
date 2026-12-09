@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cetak Kartu</title>
+  <%- include('partial-kartu-style') %>
+  <style>
+    html, body { margin: 0; }
+    body {
+      background: #e9efe9;
+      color: #12271d;
+      font-family: "Plus Jakarta Sans", "Segoe UI", Arial, sans-serif;
+    }
+    .alat {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      background: #fff;
+      border-bottom: 1px solid #dfe9e2;
+    }
+    .alat button, .alat a {
+      border: 1px solid #dfe9e2;
+      background: #fff;
+      color: #12271d;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .alat button.utama { background: #0a6b3d; border-color: #0a6b3d; color: #fff; }
+    .alat .info { font-size: 12px; color: #6c8177; }
+
+    /* Satu lembar A4: 2 kolom x 5 baris = 10 kartu. */
+    .lembar {
+      width: 210mm;
+      height: 297mm;
+      margin: 12px auto;
+      padding: 9mm 17.9mm;
+      background: #fff;
+      box-shadow: 0 10px 26px -20px rgba(0, 0, 0, .5);
+      display: grid;
+      grid-template-columns: repeat(2, 85.6mm);
+      grid-auto-rows: 54mm;
+      gap: 2mm 3mm;
+      align-content: start;
+    }
+    /* Garis potong. */
+    .lembar .kartu {
+      border: .25mm dashed #9aada3;
+      border-radius: 3mm;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .kosong { display: block; }
+
+    @page { size: A4 portrait; margin: 0; }
+    @media print {
+      body { background: #fff; }
+      .alat { display: none; }
+      .lembar {
+        margin: 0;
+        box-shadow: none;
+        break-after: page;
+      }
+      .lembar:last-child { break-after: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="alat">
+    <button class="utama" onclick="window.print()">&#128424; Cetak semua</button>
+    <a href="<%= kembali %>">Kembali</a>
+    <span class="info">
+      <%= jumlah %> kartu · <%= lembar %> lembar A4 (10 kartu per lembar)
+      <% if (terpotong) { %>· dipotong dari <%= total %> hasil, pakai filter desa/kelompok untuk sisanya<% } %>
+    </span>
+  </div>
+
+  <% for (let i = 0; i < hasil.rows.length; i += 10) { %>
+    <div class="lembar">
+      <% const potongan = hasil.rows.slice(i, i + 10); %>
+      <% potongan.forEach((b) => { %>
+        <%- include('partial-kartu', { baris: b }) %>
+      <% }) %>
+    </div>
+  <% } %>
+
+  <% if (!hasil.rows.length) { %>
+    <p style="text-align:center;padding:40px;color:#6c8177;">Tidak ada generus yang cocok dengan filter ini.</p>
+  <% } %>
+</body>
+</html>
