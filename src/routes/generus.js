@@ -107,12 +107,9 @@ router.get('/:id', requireAuth, async (req, res, next) => {
 router.get('/:id/kartu', requireAuth, async (req, res, next) => {
   try {
     const detail = getGenerus(res.locals.currentUser, req.params.id);
-    const row = findRow(detail.baris.id);
-    const qr = row ? await qrDataUrl(kodeGenerus(row), 300) : '';
     return res.render('generus/kartu', {
       title: `Kartu ${detail.baris.nama}`,
       baris: detail.baris,
-      qr,
       layout: false,
       kembali: tujuanAman(req.query.kembali, kembaliBawaan(res.locals.currentUser, detail.baris.id)),
     });

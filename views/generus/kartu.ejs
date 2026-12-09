@@ -8,13 +8,13 @@
     :root {
       --hijau: #0a6b3d;
       --hijau-tua: #04371f;
-      --hijau-muda: #eaf5ee;
       --kuning: #ffe000;
       --teks: #12271d;
-      --redup: #647a6f;
+      --redup: #6c8177;
       --garis: #dfe9e2;
     }
     * { box-sizing: border-box; }
+    html { margin: 0; }
     body {
       margin: 0;
       min-height: 100vh;
@@ -24,10 +24,10 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 16px;
-      padding: 26px 16px;
+      gap: 12px;
+      padding: 22px 14px;
     }
-    .alat { display: flex; gap: 8px; }
+    .alat { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
     .alat button, .alat a {
       border: 1px solid var(--garis);
       background: #fff;
@@ -40,109 +40,106 @@
       cursor: pointer;
     }
     .alat button.utama { background: var(--hijau); border-color: var(--hijau); color: #fff; }
+    .catatan { font-size: 11.5px; color: var(--redup); text-align: center; margin: 0; }
 
+    /* Ukuran kartu fisik standar: 85,6 x 54 mm (kartu ATM / ID card). */
     .kartu {
-      width: 360px;
-      max-width: 100%;
+      width: 85.6mm;
+      height: 54mm;
       background: #fff;
-      border-radius: 22px;
+      border-radius: 3mm;
       overflow: hidden;
-      box-shadow: 0 24px 50px -28px rgba(4, 55, 31, .55);
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 22px 45px -26px rgba(4, 55, 31, .55);
     }
     .kepala {
-      position: relative;
-      padding: 18px 18px 46px;
+      display: flex;
+      align-items: center;
+      gap: 2mm;
+      padding: 2mm 3mm;
       background: linear-gradient(135deg, var(--hijau-tua), var(--hijau));
       color: #fff;
+      border-bottom: 1mm solid var(--kuning);
     }
-    .kepala::after {
-      content: "";
-      position: absolute;
-      left: 0; right: 0; bottom: 0;
-      height: 6px;
-      background: linear-gradient(90deg, var(--kuning), #ffe98a);
+    .kepala img {
+      width: 5.6mm;
+      height: 5.6mm;
+      border-radius: 1.2mm;
+      background: #fff;
+      padding: .35mm;
+      flex: none;
     }
-    .merek { display: flex; align-items: center; gap: 9px; margin-bottom: 16px; }
-    .merek img { width: 34px; height: 34px; border-radius: 10px; background: #fff; padding: 2px; }
-    .merek strong { display: block; font-size: 12.5px; line-height: 1.2; }
-    .merek small { display: block; font-size: 9.5px; opacity: .8; }
+    .merek strong { display: block; font-size: 7pt; line-height: 1.1; }
+    .merek small { display: block; font-size: 4.4pt; opacity: .85; line-height: 1.2; }
     .badge-id {
-      position: absolute;
-      top: 18px; right: 18px;
-      background: rgba(255, 255, 255, .16);
-      border: 1px solid rgba(255, 255, 255, .28);
+      margin-left: auto;
+      border: 1px solid rgba(255, 255, 255, .38);
       border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 10.5px;
+      padding: .6mm 2mm;
+      font-size: 5.4pt;
       font-weight: 700;
+      letter-spacing: .3pt;
+      white-space: nowrap;
+    }
+    .isi {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 3mm;
+      padding: 2.4mm 3mm;
+      min-height: 0;
     }
     .foto {
-      width: 104px;
-      height: 104px;
-      border-radius: 18px;
+      width: 15mm;
+      height: 19mm;
+      border-radius: 1.6mm;
       object-fit: cover;
-      border: 3px solid #fff;
-      background: var(--hijau-muda);
+      border: .5mm solid #fff;
+      box-shadow: 0 0 0 .3mm var(--garis);
+      background: #eaf5ee;
       display: flex;
       align-items: center;
       justify-content: center;
       color: var(--hijau-tua);
-      font-size: 32px;
+      font-size: 12pt;
       font-weight: 800;
-      margin-bottom: 10px;
+      flex: none;
     }
-    .kepala h1 { margin: 0; font-size: 20px; line-height: 1.2; letter-spacing: -.02em; }
-    .kepala p { margin: 2px 0 0; font-size: 11px; opacity: .85; }
-    .isi { padding: 18px; }
+    .data { min-width: 0; }
+    .nama { font-size: 9pt; font-weight: 800; line-height: 1.15; letter-spacing: -.15pt; }
+    .id { font-size: 5.2pt; color: var(--redup); font-weight: 600; margin-top: .4mm; }
+    .rincian { display: flex; gap: 4mm; margin-top: 1.8mm; }
     .label {
-      font-size: 9.5px;
+      font-size: 4.2pt;
       text-transform: uppercase;
-      letter-spacing: .07em;
+      letter-spacing: .18pt;
       color: var(--redup);
       font-weight: 700;
-      margin-bottom: 2px;
     }
-    .nilai { font-size: 13px; font-weight: 600; margin-bottom: 12px; }
-    .baris { display: flex; gap: 12px; }
-    .baris > div { flex: 1; min-width: 0; }
-    .chip {
-      display: inline-block;
-      background: var(--hijau-muda);
-      color: var(--hijau-tua);
-      border-radius: 999px;
-      padding: 4px 11px;
-      font-size: 10.5px;
-      font-weight: 700;
-      margin: 0 4px 4px 0;
-    }
-    .qr-kartu {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin: 0 18px 14px;
-      padding: 8px 10px;
-      border: 1px solid var(--garis);
-      border-radius: 12px;
-      background: #fbfdfb;
-    }
-    .qr-kartu img { width: 62px; height: 62px; display: block; }
-    .qr-kartu strong { display: block; font-size: 10.5px; }
-    .qr-kartu small { display: block; font-size: 9px; color: var(--redup); line-height: 1.35; }
+    .nilai { font-size: 5.6pt; font-weight: 600; }
     .kaki {
-      padding: 12px 18px 16px;
-      border-top: 1px dashed var(--garis);
-      font-size: 9.5px;
-      color: var(--redup);
       display: flex;
       justify-content: space-between;
-      gap: 8px;
+      gap: 2mm;
+      padding: 1mm 3mm;
+      border-top: 1px dashed var(--garis);
+      font-size: 4.2pt;
+      color: var(--redup);
     }
-    @page { size: A6 portrait; margin: 6mm; }
+
+    @page { size: 85.6mm 54mm; margin: 0; }
     @media print {
-      body { background: #fff; padding: 0; }
-      .alat { display: none; }
-      .kartu { width: 100%; box-shadow: none; border-radius: 0; }
-      .kepala, .chip { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      body { background: #fff; padding: 0; display: block; min-height: 0; }
+      .alat, .catatan { display: none; }
+      .kartu {
+        width: 85.6mm;
+        height: 54mm;
+        border-radius: 0;
+        box-shadow: none;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
     }
   </style>
 </head>
@@ -151,78 +148,47 @@
     <button class="utama" onclick="window.print()">&#128424; Cetak kartu</button>
     <a href="<%= kembali %>">Kembali</a>
   </div>
+  <p class="catatan">Ukuran kartu 85,6 &times; 54 mm (kartu ATM). Cetak di kertas tebal, lalu potong mengikuti garis kartu.</p>
 
   <div class="kartu">
     <div class="kepala">
+      <img src="/logo.webp" alt="Logo Respati">
       <div class="merek">
-        <img src="/logo.webp" alt="Logo Respati">
-        <div>
-          <strong>Database Respati</strong>
-          <small><%= orgName %></small>
-        </div>
+        <strong>Database Respati</strong>
+        <small><%= orgName %></small>
       </div>
       <span class="badge-id"><%= baris.id %></span>
+    </div>
+
+    <div class="isi">
       <% if (fotoUrl(baris)) { %>
         <img class="foto" src="<%= fotoUrl(baris) %>" alt="Foto <%= baris.nama %>">
       <% } else { %>
         <div class="foto"><%= (baris.nama || '?').trim().split(/\s+/).slice(0, 2).map((k) => k[0]).join('').toUpperCase() %></div>
       <% } %>
-      <h1><%= baris.nama %></h1>
-      <p>Kartu Profil Generus</p>
-    </div>
-
-    <div class="isi">
-      <div class="baris">
-        <div>
-          <div class="label">Desa</div>
-          <div class="nilai"><%= baris.desa || '—' %></div>
+      <div class="data">
+        <div class="nama"><%= baris.nama %></div>
+        <div class="id">Kartu Profil Generus</div>
+        <div class="rincian">
+          <div>
+            <div class="label">Desa</div>
+            <div class="nilai"><%= baris.desa || '—' %></div>
+          </div>
+          <div>
+            <div class="label">Kelompok</div>
+            <div class="nilai"><%= baris.kelompok || '—' %></div>
+          </div>
+          <div>
+            <div class="label">Kelas</div>
+            <div class="nilai"><%= baris.kelas || '—' %></div>
+          </div>
         </div>
-        <div>
-          <div class="label">Kelompok</div>
-          <div class="nilai"><%= baris.kelompok || '—' %></div>
-        </div>
-      </div>
-      <div class="baris">
-        <div>
-          <div class="label">Kelas</div>
-          <div class="nilai"><%= baris.kelas || '—' %></div>
-        </div>
-        <div>
-          <div class="label">Status</div>
-          <div class="nilai"><%= baris.status || '—' %></div>
-        </div>
-      </div>
-      <div class="baris">
-        <div>
-          <div class="label">Tempat, tanggal lahir</div>
-          <div class="nilai"><%= baris.tempatLahir || '—' %>, <%= baris.tanggalLahir ? new Date(baris.tanggalLahir + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : '—' %></div>
-        </div>
-      </div>
-      <div class="baris">
-        <div>
-          <div class="label">Hobi / Keterampilan</div>
-          <div class="nilai"><%= baris.keterampilan || '—' %></div>
-        </div>
-      </div>
-      <div>
-        <span class="chip"><%= baris.jenisKelamin || 'Jenis kelamin belum diisi' %></span>
-        <span class="chip"><%= baris.aktif ? 'Aktif' : 'Nonaktif' %></span>
       </div>
     </div>
-
-    <% if (typeof qr !== 'undefined' && qr) { %>
-      <div class="qr-kartu">
-        <img src="<%= qr %>" alt="QR presensi <%= baris.nama %>">
-        <div>
-          <strong>QR Presensi</strong>
-          <small>Tunjukkan ke admin saat acara.</small>
-        </div>
-      </div>
-    <% } %>
 
     <div class="kaki">
       <span><%= orgName %></span>
-      <span>Kartu resmi</span>
+      <span><%= baris.aktif ? 'Aktif' : 'Nonaktif' %></span>
     </div>
   </div>
 </body>

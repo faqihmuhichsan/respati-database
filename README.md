@@ -14,7 +14,7 @@ Gratis: tidak perlu layanan berbayar.
 - Kelola Pengguna dibagi dua tab: **Staf** dan **Akun generus**. Tab akun generus punya pencarian dan halaman 25 baris.
 - Rekap presensi per acara: hadir, belum hadir, CSV, dan halaman cetak.
 - Dashboard: kartu angka bisa diklik untuk membuka daftar, rincian angka di bawah tiap grafik, per kelas dengan jumlah, ulang tahun bulan ini.
-- Kartu profil per generus (halaman cetak A6) dari halaman detail.
+- Kartu profil per generus dari halaman detail atau Presensi Saya. Ukuran cetak 85,6 × 54 mm (kartu ATM), posisi mendatar, tanpa QR.
 - Data generus: cari, filter desa/kelompok/kelas/status/jenis kelamin, urut, halaman di server.
 - Tambah, ubah, nonaktifkan (soft delete), dan hapus permanen (SUPER_ADMIN).
 - Kolom hobi / keterampilan (boleh kosong), ikut dicari dan diekspor.
