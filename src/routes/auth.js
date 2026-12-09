@@ -42,12 +42,13 @@ router.post('/login', async (req, res, next) => {
         title: 'Masuk',
         error: 'Terlalu banyak percobaan. Tunggu 15 menit lalu coba lagi.',
         email,
+        tambah: false,
       });
     }
     const result = await verifyLogin(email, password);
     if (!result.ok) {
       noteFailure(email);
-      return res.status(401).render('login', { title: 'Masuk', error: result.reason, email });
+      return res.status(401).render('login', { title: 'Masuk', error: result.reason, email, tambah: false });
     }
     attempts.delete(email);
     const user = sanitizeUser(result.user);
