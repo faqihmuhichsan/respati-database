@@ -6,7 +6,6 @@ const {
   listGenerusAccounts,
   masihPasswordBawaan,
   hitungPasswordBawaan,
-  periksaPasswordBawaanTertunda,
   createUser,
   updateUser,
   updateUserPassword,
@@ -24,12 +23,7 @@ router.use(requireRole(CONFIG.ROLES.SUPER_ADMIN));
 
 router.get('/', async (req, res, next) => {
   try {
-    // Ingat tab terakhir. Membuka /pengguna tanpa parameter kembali ke tab itu.
-    const kueri = req.originalUrl.split('?')[1] || '';
-    if (!kueri && req.session && req.session.penggunaTerakhir) {
-      return res.redirect(req.session.penggunaTerakhir);
-    }
-    if (kueri && req.session) req.session.penggunaTerakhir = '/pengguna?' + kueri;
+    // Tanpa parameter, halaman selalu membuka tab Staf.
     const jenis = req.query.jenis === 'generus' ? 'generus' : 'staf';
     const cari = String(req.query.cari || '').trim();
     const db = getDb();
@@ -46,8 +40,6 @@ router.get('/', async (req, res, next) => {
         delete u.password_hash;
       }
     }
-    // Periksa sedikit akun yang belum bertanda, supaya angka cepat lengkap.
-    await periksaPasswordBawaanTertunda(10);
     const passwordAwal = hitungPasswordBawaan();
     return res.render('users/list', {
       title: 'Kelola Pengguna',

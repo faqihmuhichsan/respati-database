@@ -9,7 +9,8 @@
   const tanggal = (iso) => iso ? new Date(iso + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : '—';
   const waktu = (iso) => iso ? new Date(iso).toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
   const urlFoto = fotoUrl(b);
-  const bolehUnduh = currentUser.peran !== roles.VIEWER;
+  // Unduh foto hanya untuk admin. Viewer dan generus cukup melihat.
+  const bolehUnduh = detail.bolehUbah;
   const urlUnduh = urlFoto
     ? urlFoto + (urlFoto.indexOf('?') >= 0 ? '&' : '?') + 'unduh=1&nama=' + encodeURIComponent(b.nama + ' - ' + b.id)
     : '';
@@ -17,7 +18,7 @@
 
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
   <div>
-    <a class="btn btn-sm btn-outline-secondary tombol-kembali" href="<%= kembali %>"><i class="bi bi-arrow-left"></i> Kembali ke daftar</a>
+    <a class="btn btn-sm btn-outline-secondary tombol-kembali" href="<%= kembali %>"><i class="bi bi-arrow-left"></i> Kembali</a>
     <h1 class="h4 mb-0 mt-1"><%= b.nama %></h1>
     <div class="small text-secondary"><%= b.id %></div>
   </div>

@@ -98,12 +98,14 @@ Sesudah ganti, sesi di browser itu tetap masuk.
 
 Setiap halaman menjaga keadaan tampilannya:
 
-- Kelola Pengguna ingat tab Staf atau Akun generus, kata cari, dan nomor halaman.
-  Membuka `/pengguna` tanpa parameter kembali ke tampilan terakhir.
+- Tab, kata cari, dan nomor halaman ada di alamat. Refresh memuat tampilan yang sama.
+  `/pengguna` tanpa parameter selalu membuka tab Staf.
 - Tombol **Ubah**, **Batal**, **Simpan**, **Aktifkan**, dan **Hapus** membawa alamat
   kembali (`kembali=...`), jadi pengguna tidak kehilangan tab atau filter.
-- Daftar generus: tombol **Lihat** membawa alamat kembali, sehingga **Kembali ke daftar**
+- Daftar generus: tombol **Lihat** membawa alamat kembali, sehingga **Kembali**
   dari halaman detail tetap memakai filter yang sama.
+- Generus tidak boleh membuka daftar generus. **Kembali** dari kartu profil atau
+  halaman detailnya menuju **Presensi Saya**.
 - Alamat kembali hanya diterima bila dimulai dengan `/` dan bukan `//`.
 
 ## Ganti password sendiri

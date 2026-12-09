@@ -18,6 +18,12 @@ const { qrDataUrl, kodeGenerus } = require('../services/presensiService');
 const { syncPhotosFromFolder } = require('../services/driveFolderService');
 const { tujuanAman } = require('../utils/kembali');
 
+/** Alamat kembali: generus ke presensinya, staf ke daftar atau detail. */
+function kembaliBawaan(user, id = '') {
+  if (user && user.peran === CONFIG.ROLES.GENERUS) return '/presensi/saya';
+  return id ? `/generus/${encodeURIComponent(id)}` : '/generus';
+}
+
 const router = express.Router();
 
 const storage = multer.diskStorage({
@@ -86,12 +92,12 @@ router.get('/:id', requireAuth, async (req, res, next) => {
     const detail = getGenerus(res.locals.currentUser, req.params.id);
     const row = findRow(detail.baris.id);
     const qr = row ? await qrDataUrl(kodeGenerus(row), 300) : '';
-    // Kembali ke daftar dengan filter yang sama.
+    // Kembali ke daftar dengan filter yang sama. Generus kembali ke presensinya.
     return res.render('generus/detail', {
       title: detail.baris.nama,
       detail,
       qr,
-      kembali: tujuanAman(req.query.kembali, '/generus'),
+      kembali: tujuanAman(req.query.kembali, kembaliBawaan(res.locals.currentUser)),
     });
   } catch (err) {
     return next(err);
@@ -103,7 +109,13 @@ router.get('/:id/kartu', requireAuth, async (req, res, next) => {
     const detail = getGenerus(res.locals.currentUser, req.params.id);
     const row = findRow(detail.baris.id);
     const qr = row ? await qrDataUrl(kodeGenerus(row), 300) : '';
-    return res.render('generus/kartu', { title: `Kartu ${detail.baris.nama}`, baris: detail.baris, qr, layout: false });
+    return res.render('generus/kartu', {
+      title: `Kartu ${detail.baris.nama}`,
+      baris: detail.baris,
+      qr,
+      layout: false,
+      kembali: tujuanAman(req.query.kembali, kembaliBawaan(res.locals.currentUser, detail.baris.id)),
+    });
   } catch (err) {
     return next(err);
   }

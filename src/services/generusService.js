@@ -160,8 +160,14 @@ function listGenerus(user, filters = {}) {
     page,
     pageSize: size,
     totalPages,
-    bolehUbah: Boolean(user && user.peran !== CONFIG.ROLES.VIEWER),
+    bolehUbah: bolehUbahData(user),
   };
+}
+
+/** Hanya staf admin yang boleh mengubah data. */
+function bolehUbahData(user) {
+  if (!user) return false;
+  return [CONFIG.ROLES.SUPER_ADMIN, CONFIG.ROLES.ADMIN_DESA, CONFIG.ROLES.ADMIN_KELOMPOK].includes(user.peran);
 }
 
 /** Cek desa/kelompok terhadap lingkup peran. */
@@ -190,7 +196,7 @@ function getGenerus(user, id) {
   return {
     baris: mapRow(row),
     riwayat: listLogsByTarget(row.id, 20),
-    bolehUbah: user.peran !== CONFIG.ROLES.VIEWER,
+    bolehUbah: bolehUbahData(user),
   };
 }
 
@@ -276,7 +282,7 @@ function nextId() {
 
 /** Simpan data baru atau ubah data lama. */
 function saveGenerus(user, input, fotoPath) {
-  if (!user || user.peran === CONFIG.ROLES.VIEWER) throw new Error('Peran Anda hanya boleh melihat data.');
+  if (!bolehUbahData(user)) throw new Error('Peran Anda hanya boleh melihat data.');
   const db = getDb();
   const data = normalizeInput(input);
   const ref = getReference();
@@ -354,7 +360,7 @@ function saveGenerus(user, input, fotoPath) {
 }
 
 function setActive(user, id, aktif) {
-  if (!user || user.peran === CONFIG.ROLES.VIEWER) throw new Error('Peran Anda hanya boleh melihat data.');
+  if (!bolehUbahData(user)) throw new Error('Peran Anda hanya boleh melihat data.');
   const db = getDb();
   const row = findRow(id);
   if (!row) throw new Error('Data tidak ditemukan.');

@@ -52,7 +52,8 @@ function namaUnduhan(req, ext) {
 // Unduh foto hanya untuk admin. Viewer tetap bisa melihat foto di halaman.
 function bolehUnduh(req, res) {
   const user = res.locals.currentUser;
-  return Boolean(user && user.peran !== CONFIG.ROLES.VIEWER);
+  if (!user) return false;
+  return [CONFIG.ROLES.SUPER_ADMIN, CONFIG.ROLES.ADMIN_DESA, CONFIG.ROLES.ADMIN_KELOMPOK].includes(user.peran);
 }
 
 function kirimFoto(req, res, filePath, type) {
