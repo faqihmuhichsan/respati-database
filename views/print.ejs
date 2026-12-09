@@ -88,6 +88,21 @@
     tbody td:nth-child(2) { font-weight: 600; }
     .tengah { text-align: center; }
     .nonaktif { color: #b21b26; font-weight: 700; }
+    tbody tr.duplikat td { background: #fff7e0; }
+    tbody tr.duplikat td:first-child { box-shadow: inset 3px 0 0 #d97706; }
+    .tanda-duplikat {
+      display: inline-block;
+      margin-top: 2px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: #b45309;
+      color: #fff;
+      font-size: 7.5px;
+      font-weight: 700;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+    .legenda { font-size: 10px; color: #92400e; font-weight: 600; margin: -6px 0 10px; }
     .kaki {
       display: flex;
       justify-content: space-between;
@@ -178,6 +193,9 @@
         <div class="kartu"><small>Perempuan</small><b><%= data.ringkasan.perempuan %></b></div>
       </div>
 
+      <% if (data.rows.some((row) => row.kemungkinanDuplikat)) { %>
+        <p class="legenda">Baris berwarna kuning dan bertanda DUP = kemungkinan duplikat.</p>
+      <% } %>
       <% if (!data.rows.length) { %>
         <p class="kosong">Tidak ada data untuk dicetak.</p>
       <% } else { %>
@@ -199,13 +217,16 @@
             </thead>
             <tbody>
               <% data.rows.forEach((row) => { %>
-                <tr>
+                <tr class="<%= row.kemungkinanDuplikat ? 'duplikat' : '' %>">
                   <% kolomCetak.forEach((col) => { %>
                     <td<% if (col.key === 'usia' || col.key === 'aktif' || col.key === 'jenisKelamin') { %> class="tengah"<% } %>>
                       <% if (col.key === 'aktif') { %>
                         <span class="<%= row.aktif ? '' : 'nonaktif' %>"><%= row.aktif ? 'Aktif' : 'Nonaktif' %></span>
                       <% } else if (col.key === 'usia') { %>
                         <%= row.usia === null ? '—' : row.usia %>
+                      <% } else if (col.key === 'nama') { %>
+                        <%= row.nama || '—' %>
+                        <% if (row.kemungkinanDuplikat) { %><br><span class="tanda-duplikat">Dup</span><% } %>
                       <% } else { %>
                         <%= row[col.key] || '—' %>
                       <% } %>
