@@ -123,3 +123,4 @@ File `.env`, `data/*.db`, dan foto tidak ikut terkirim. Itu memang disengaja.
 - Input ditampilkan dengan escape EJS. Teks sel CSV yang mirip rumus diberi awalan `'`.
 - Login dibatasi 5 percobaan salah per 15 menit untuk satu email.
 - Hapus permanen hanya untuk SUPER_ADMIN dan tidak bisa dibatalkan.
+# respati-database
