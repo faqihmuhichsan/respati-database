@@ -10,7 +10,7 @@
 
 <div class="d-flex justify-content-between align-items-center mb-3">
   <h1 class="h4 mb-0"><%= mode === 'baru' ? 'Tambah Pengguna' : 'Ubah Pengguna' %></h1>
-  <a class="btn btn-outline-secondary btn-sm" href="/pengguna">Batal</a>
+  <a class="btn btn-outline-secondary btn-sm" href="<%= kembali %>">Batal</a>
 </div>
 
 <% if (error) { %>
@@ -21,6 +21,7 @@
   <div class="card-body">
     <form method="post" action="/pengguna/simpan" novalidate>
       <input type="hidden" name="id" value="<%= data.id || '' %>">
+      <input type="hidden" name="kembali" value="<%= kembali %>">
       <div class="row g-3">
         <div class="col-12 col-md-6">
           <label class="form-label" for="email">Email <span class="text-danger">*</span></label>
@@ -68,7 +69,7 @@
       </div>
       <div class="mt-4 d-flex gap-2">
         <button class="btn btn-teal" type="submit">Simpan</button>
-        <a class="btn btn-outline-secondary" href="/pengguna">Batal</a>
+        <a class="btn btn-outline-secondary" href="<%= kembali %>">Batal</a>
       </div>
     </form>
   </div>

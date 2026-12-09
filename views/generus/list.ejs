@@ -169,7 +169,7 @@
             <td><%= b.kelas || '—' %></td>
             <td><%= b.status || '—' %></td>
             <td><%= b.usia === null ? '—' : b.usia %></td>
-            <td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="/generus/<%= encodeURIComponent(b.id) %>">Lihat</a></td>
+            <td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="/generus/<%= encodeURIComponent(b.id) %>?kembali=<%= encodeURIComponent(qs()) %>">Lihat</a></td>
           </tr>
         <% }) %>
       </tbody>
@@ -198,7 +198,7 @@
               <% if (!b.aktif) { %><span class="badge text-bg-secondary">Nonaktif</span><% } %>
             </div>
           </div>
-          <a class="btn btn-sm btn-outline-secondary" href="/generus/<%= encodeURIComponent(b.id) %>">Lihat</a>
+          <a class="btn btn-sm btn-outline-secondary" href="/generus/<%= encodeURIComponent(b.id) %>?kembali=<%= encodeURIComponent(qs()) %>">Lihat</a>
         </div>
       </div>
     <% }) %>

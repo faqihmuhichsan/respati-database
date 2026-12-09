@@ -16,6 +16,7 @@ const {
 } = require('../services/generusService');
 const { qrDataUrl, kodeGenerus } = require('../services/presensiService');
 const { syncPhotosFromFolder } = require('../services/driveFolderService');
+const { tujuanAman } = require('../utils/kembali');
 
 const router = express.Router();
 
@@ -85,7 +86,13 @@ router.get('/:id', requireAuth, async (req, res, next) => {
     const detail = getGenerus(res.locals.currentUser, req.params.id);
     const row = findRow(detail.baris.id);
     const qr = row ? await qrDataUrl(kodeGenerus(row), 300) : '';
-    return res.render('generus/detail', { title: detail.baris.nama, detail, qr });
+    // Kembali ke daftar dengan filter yang sama.
+    return res.render('generus/detail', {
+      title: detail.baris.nama,
+      detail,
+      qr,
+      kembali: tujuanAman(req.query.kembali, '/generus'),
+    });
   } catch (err) {
     return next(err);
   }
@@ -185,7 +192,8 @@ router.post('/:id/hapus', requireAuth, requireStaff, requireRole(CONFIG.ROLES.SU
   try {
     deletePermanent(res.locals.currentUser, req.params.id);
     setFlash(req, 'success', 'Data dihapus permanen.');
-    return res.redirect('/generus');
+    // Kembali ke daftar dengan filter yang sama.
+    return res.redirect(req.get('referer') || '/generus');
   } catch (err) {
     return next(err);
   }

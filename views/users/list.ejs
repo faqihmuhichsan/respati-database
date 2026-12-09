@@ -19,6 +19,9 @@
     Object.entries(merged).forEach(([k, v]) => { if (v !== '' && v !== null && v !== undefined) params.set(k, v); });
     return '/pengguna?' + params.toString();
   };
+  // Alamat halaman ini, supaya Ubah/Batal/simpan kembali ke sini.
+  const urlSekarang = jenis === 'generus' ? urlGenerus() : '/pengguna?jenis=staf';
+  const urlUbah = (u) => '/pengguna/' + u.id + '/ubah?kembali=' + encodeURIComponent(urlSekarang);
 %>
 
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
@@ -26,7 +29,7 @@
     <h1 class="h4 mb-0">Kelola Pengguna</h1>
     <p class="small text-secondary mb-0">Atur email, password, peran, dan wilayah akses.</p>
   </div>
-  <a class="btn btn-teal btn-sm" href="/pengguna/baru"><i class="bi bi-person-plus"></i> Tambah Pengguna</a>
+  <a class="btn btn-teal btn-sm" href="/pengguna/baru?kembali=<%= encodeURIComponent(urlSekarang) %>"><i class="bi bi-person-plus"></i> Tambah Pengguna</a>
 </div>
 
 <div class="card kartu-panel mb-3">
@@ -59,7 +62,7 @@
 
 <ul class="nav nav-pills daftar-tab mb-3">
   <li class="nav-item">
-    <a class="nav-link <%= jenis === 'staf' ? 'active' : '' %>" href="/pengguna">Staf</a>
+    <a class="nav-link <%= jenis === 'staf' ? 'active' : '' %>" href="/pengguna?jenis=staf">Staf</a>
   </li>
   <li class="nav-item">
     <a class="nav-link <%= jenis === 'generus' ? 'active' : '' %>" href="/pengguna?jenis=generus">Akun generus (<%= akunGenerus %>)</a>
@@ -95,14 +98,16 @@
                 <% if (u.aktif) { %><span class="badge text-bg-success">Aktif</span><% } else { %><span class="badge text-bg-secondary">Nonaktif</span><% } %>
               </td>
               <td class="text-end text-nowrap">
-                <a class="btn btn-sm btn-outline-secondary" href="/pengguna/<%= u.id %>/ubah">Ubah</a>
+                <a class="btn btn-sm btn-outline-secondary" href="<%= urlUbah(u) %>">Ubah</a>
                 <form method="post" action="/pengguna/<%= u.id %>/aktif" class="d-inline m-0">
                   <input type="hidden" name="aktif" value="<%= u.aktif ? 'false' : 'true' %>">
+                  <input type="hidden" name="kembali" value="<%= urlSekarang %>">
                   <button class="btn btn-sm btn-outline-secondary" type="submit" <%= u.email === currentUser.email ? 'disabled' : '' %>>
                     <%= u.aktif ? 'Nonaktifkan' : 'Aktifkan' %>
                   </button>
                 </form>
                 <form method="post" action="/pengguna/<%= u.id %>/hapus" class="d-inline m-0" onsubmit="return confirm('Hapus pengguna ini? Email ini tidak bisa masuk lagi.');">
+                  <input type="hidden" name="kembali" value="<%= urlSekarang %>">
                   <button class="btn btn-sm btn-outline-danger" type="submit" <%= u.email === currentUser.email ? 'disabled' : '' %>>Hapus</button>
                 </form>
               </td>
@@ -166,12 +171,14 @@
                 <% if (u.aktif) { %><span class="badge text-bg-success">Aktif</span><% } else { %><span class="badge text-bg-secondary">Nonaktif</span><% } %>
               </td>
               <td class="text-end text-nowrap">
-                <a class="btn btn-sm btn-outline-secondary" href="/pengguna/<%= u.id %>/ubah">Ubah</a>
+                <a class="btn btn-sm btn-outline-secondary" href="<%= urlUbah(u) %>">Ubah</a>
                 <form method="post" action="/pengguna/<%= u.id %>/aktif" class="d-inline m-0">
                   <input type="hidden" name="aktif" value="<%= u.aktif ? 'false' : 'true' %>">
+                  <input type="hidden" name="kembali" value="<%= urlSekarang %>">
                   <button class="btn btn-sm btn-outline-secondary" type="submit"><%= u.aktif ? 'Nonaktifkan' : 'Aktifkan' %></button>
                 </form>
                 <form method="post" action="/pengguna/<%= u.id %>/hapus" class="d-inline m-0" onsubmit="return confirm('Hapus akun generus ini? Akun ini tidak bisa masuk lagi.');">
+                  <input type="hidden" name="kembali" value="<%= urlSekarang %>">
                   <button class="btn btn-sm btn-outline-danger" type="submit">Hapus</button>
                 </form>
               </td>

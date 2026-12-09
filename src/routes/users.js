@@ -17,12 +17,19 @@ const {
 const { getDb } = require('../db');
 const { writeLog } = require('../services/logService');
 const { getReference } = require('../services/generusService');
+const { tujuanAman } = require('../utils/kembali');
 
 const router = express.Router();
 router.use(requireRole(CONFIG.ROLES.SUPER_ADMIN));
 
 router.get('/', async (req, res, next) => {
   try {
+    // Ingat tab terakhir. Membuka /pengguna tanpa parameter kembali ke tab itu.
+    const kueri = req.originalUrl.split('?')[1] || '';
+    if (!kueri && req.session && req.session.penggunaTerakhir) {
+      return res.redirect(req.session.penggunaTerakhir);
+    }
+    if (kueri && req.session) req.session.penggunaTerakhir = '/pengguna?' + kueri;
     const jenis = req.query.jenis === 'generus' ? 'generus' : 'staf';
     const cari = String(req.query.cari || '').trim();
     const db = getDb();
@@ -81,6 +88,7 @@ router.get('/baru', (req, res) => {
     data: { id: '', email: '', nama: '', peran: CONFIG.ROLES.VIEWER, desa: '', kelompok: '', aktif: true },
     error: null,
     referensi: getReference(),
+    kembali: tujuanAman(req.query.kembali, '/pengguna'),
   });
 });
 
@@ -93,6 +101,7 @@ router.get('/:id/ubah', (req, res, next) => {
     data: user,
     error: null,
     referensi: getReference(),
+    kembali: tujuanAman(req.query.kembali, '/pengguna'),
   });
 });
 
@@ -100,19 +109,20 @@ router.post('/simpan', async (req, res, next) => {
   const id = String(req.body.id || '').trim();
   const email = String(req.body.email || '').trim();
   const password = String(req.body.password || '');
+  const kembali = tujuanAman(req.body.kembali, '/pengguna');
   try {
     if (id) {
       updateUser(id, { ...req.body, currentEmail: res.locals.currentUser.email });
       if (password) await updateUserPassword(Number(id), password);
       writeLog({ email: res.locals.currentUser.email, aksi: CONFIG.ACTIONS.UPDATE, targetId: null, detail: `Ubah pengguna ${email}` });
       setFlash(req, 'success', `Pengguna ${email} tersimpan.`);
-      return res.redirect('/pengguna');
+      return res.redirect(kembali);
     }
     if (!password || password.length < 6) throw new Error('Password minimal 6 karakter.');
     await createUser({ ...req.body, email });
     writeLog({ email: res.locals.currentUser.email, aksi: CONFIG.ACTIONS.CREATE, targetId: null, detail: `Tambah pengguna ${email}` });
     setFlash(req, 'success', `Pengguna ${email} dibuat.`);
-    return res.redirect('/pengguna');
+    return res.redirect(kembali);
   } catch (err) {
     return res.status(400).render('users/form', {
       title: id ? 'Ubah Pengguna' : 'Tambah Pengguna',
@@ -120,6 +130,7 @@ router.post('/simpan', async (req, res, next) => {
       data: { ...req.body, id, email, aktif: req.body.aktif === 'on' || req.body.aktif === 'true' },
       error: err.message,
       referensi: getReference(),
+      kembali,
     });
   }
 });
@@ -137,7 +148,7 @@ router.post('/:id/aktif', (req, res, next) => {
       currentEmail: res.locals.currentUser.email,
     });
     setFlash(req, 'success', req.body.aktif === 'true' ? 'Pengguna diaktifkan.' : 'Pengguna dinonaktifkan.');
-    return res.redirect(target.peran === CONFIG.ROLES.GENERUS ? '/pengguna?jenis=generus' : '/pengguna');
+    return res.redirect(tujuanAman(req.body.kembali, target.peran === CONFIG.ROLES.GENERUS ? '/pengguna?jenis=generus' : '/pengguna'));
   } catch (err) {
     return next(err);
   }
@@ -150,7 +161,7 @@ router.post('/:id/hapus', (req, res, next) => {
     deleteUser(target.id, res.locals.currentUser.email);
     writeLog({ email: res.locals.currentUser.email, aksi: CONFIG.ACTIONS.DELETE, targetId: null, detail: `Hapus pengguna ${target.email}` });
     setFlash(req, 'success', `Pengguna ${target.email} dihapus.`);
-    return res.redirect(target.peran === CONFIG.ROLES.GENERUS ? '/pengguna?jenis=generus' : '/pengguna');
+    return res.redirect(tujuanAman(req.body.kembali, target.peran === CONFIG.ROLES.GENERUS ? '/pengguna?jenis=generus' : '/pengguna'));
   } catch (err) {
     return next(err);
   }

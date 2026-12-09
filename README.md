@@ -94,6 +94,18 @@ Setiap akun bisa mengganti password sendiri lewat menu akun (kanan bawah) > **Ga
 atau tombol **Ganti password** di halaman Presensi Saya. Password lama harus benar.
 Sesudah ganti, sesi di browser itu tetap masuk.
 
+## Kembali ke halaman yang sama
+
+Setiap halaman menjaga keadaan tampilannya:
+
+- Kelola Pengguna ingat tab Staf atau Akun generus, kata cari, dan nomor halaman.
+  Membuka `/pengguna` tanpa parameter kembali ke tampilan terakhir.
+- Tombol **Ubah**, **Batal**, **Simpan**, **Aktifkan**, dan **Hapus** membawa alamat
+  kembali (`kembali=...`), jadi pengguna tidak kehilangan tab atau filter.
+- Daftar generus: tombol **Lihat** membawa alamat kembali, sehingga **Kembali ke daftar**
+  dari halaman detail tetap memakai filter yang sama.
+- Alamat kembali hanya diterima bila dimulai dengan `/` dan bukan `//`.
+
 ## Ganti password sendiri
 
 Halaman `/akun/password` terbuka untuk semua peran yang sudah masuk.
