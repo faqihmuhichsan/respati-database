@@ -74,11 +74,17 @@
 </head>
 <body>
   <div class="alat">
-    <button class="utama" onclick="window.print()">&#128424; Cetak semua</button>
+    <button class="utama" onclick="window.print()">&#128424; Cetak halaman ini</button>
+    <% if (halaman < totalPages) { %>
+      <a class="utama" href="?<%= filterQs %>&halaman=<%= halaman + 1 %>">200 kartu berikutnya &rarr;</a>
+    <% } %>
+    <% if (halaman > 1) { %>
+      <a href="?<%= filterQs %>&halaman=<%= halaman - 1 %>">&larr; 200 kartu sebelumnya</a>
+    <% } %>
     <a href="<%= kembali %>">Kembali</a>
     <span class="info">
-      <%= jumlah %> kartu · <%= lembar %> lembar A4 (10 kartu per lembar)
-      <% if (terpotong) { %>· dipotong dari <%= total %> hasil, pakai filter desa/kelompok untuk sisanya<% } %>
+      Kartu <%= mulai %>–<%= selesai %> dari <%= total %> · halaman <%= halaman %>/<%= totalPages %> ·
+      <%= lembar %> lembar A4 (10 kartu per lembar)
     </span>
   </div>
 

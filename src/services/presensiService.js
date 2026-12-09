@@ -9,19 +9,26 @@ const { getDb } = require('../db');
 const { CONFIG } = require('../config');
 const { trimStr, toISODate, nowIso, escapeCsv } = require('../utils/helpers');
 const { writeLog } = require('./logService');
+const { scopeGenerusWhere } = require('./authService');
 
 const PREFIX_KODE = 'RSP-';
 
-function listAcara() {
+function listAcara(user) {
   const db = getDb();
-  const totalAktif = db.prepare('SELECT COUNT(*) AS c FROM generus WHERE aktif = 1').get().c;
+  // Admin desa/kelompok hanya melihat hitungan wilayahnya sendiri.
+  const scope = scopeGenerusWhere(user);
+  const totalAktif = db
+    .prepare(`SELECT COUNT(*) AS c FROM generus WHERE aktif = 1 AND ${scope.clause}`)
+    .get(...scope.params).c;
   const rows = db
     .prepare(
       `SELECT a.*,
-        (SELECT COUNT(*) FROM presensi p WHERE p.acara_id = a.id) AS hadir
+        (SELECT COUNT(*) FROM presensi p
+         WHERE p.acara_id = a.id
+           AND p.generus_id IN (SELECT id FROM generus WHERE ${scope.clause})) AS hadir
        FROM acara a ORDER BY a.tanggal DESC, a.id DESC`
     )
-    .all();
+    .all(...scope.params);
   return rows.map((row) => ({ ...row, totalAktif }));
 }
 
@@ -123,24 +130,27 @@ function catatHadir(acaraId, generusId, metode, oleh) {
   return { baru: info.changes > 0, acara };
 }
 
-function rekapAcara(acaraId) {
+function rekapAcara(acaraId, user) {
   const db = getDb();
   const acara = getAcara(acaraId);
+  const scope = scopeGenerusWhere(user);
   const hadir = db
     .prepare(
       `SELECT p.waktu, p.metode, p.dicatat_oleh, g.id, g.nama, g.desa, g.kelompok, g.kelas
        FROM presensi p JOIN generus g ON g.id = p.generus_id
-       WHERE p.acara_id = ? ORDER BY p.waktu ASC, g.nama ASC`
+       WHERE p.acara_id = ? AND g.id IN (SELECT id FROM generus WHERE ${scope.clause})
+       ORDER BY p.waktu ASC, g.nama ASC`
     )
-    .all(acara.id);
+    .all(acara.id, ...scope.params);
   const belum = db
     .prepare(
       `SELECT g.id, g.nama, g.desa, g.kelompok, g.kelas
        FROM generus g
        WHERE g.aktif = 1 AND g.id NOT IN (SELECT generus_id FROM presensi WHERE acara_id = ?)
+         AND g.id IN (SELECT id FROM generus WHERE ${scope.clause})
        ORDER BY g.nama ASC`
     )
-    .all(acara.id);
+    .all(acara.id, ...scope.params);
   const totalAktif = hadir.length + belum.length;
   return { acara, hadir, belum, totalAktif, persen: totalAktif ? Math.round((hadir.length / totalAktif) * 100) : 0 };
 }
@@ -156,8 +166,8 @@ function riwayatGenerus(generusId) {
     .all(generusId);
 }
 
-function rekapCsv(acaraId) {
-  const data = rekapAcara(acaraId);
+function rekapCsv(acaraId, user) {
+  const data = rekapAcara(acaraId, user);
   const baris = [['ID', 'Nama', 'Desa', 'Kelompok', 'Kelas', 'Waktu hadir', 'Metode', 'Dicatat oleh']];
   for (const row of data.hadir) {
     baris.push([

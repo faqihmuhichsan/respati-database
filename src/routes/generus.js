@@ -74,22 +74,45 @@ router.get('/', requireAuth, requireStaff, (req, res) => {
 // Cetak banyak kartu sekaligus: 10 kartu 85,6 x 54 mm per lembar A4.
 const KARTU_PER_LEMBAR = 10;
 const BATAS_KARTU = 200;
+// QR login tidak berubah. Simpan agar halaman berikutnya tidak membuat ulang.
+const qrLoginCache = new Map();
 
-router.get('/kartu-cetak', requireAuth, requireStaff, (req, res, next) => {
+async function qrLoginUntuk(req, baris) {
+  const base = `${req.protocol}://${req.get('host')}`;
+  const kunci = `${base}|${baris.id}`;
+  if (qrLoginCache.has(kunci)) return qrLoginCache.get(kunci);
+  const dataUrl = await qrDataUrl(`${base}/login?u=${encodeURIComponent(baris.id)}`, 240);
+  qrLoginCache.set(kunci, dataUrl);
+  return dataUrl;
+}
+
+router.get('/kartu-cetak', requireAuth, requireStaff, async (req, res, next) => {
   try {
     const filters = filtersFromQuery(req.query);
     filters.ukuran = BATAS_KARTU;
-    filters.halaman = 1;
     const hasil = listGenerus(res.locals.currentUser, filters);
+    const rows = [];
+    for (const baris of hasil.rows) {
+      rows.push({ ...baris, qrLogin: await qrLoginUntuk(req, baris) });
+    }
+    const params = new URLSearchParams();
+    for (const key of ['cari', 'desa', 'kelompok', 'kelas', 'status', 'jenisKelamin', 'aktif', 'duplikat', 'foto', 'urut', 'arah']) {
+      const value = filters[key];
+      if (value !== '' && value !== null && value !== undefined) params.set(key, value);
+    }
     return res.render('generus/kartu-cetak', {
       title: 'Cetak Kartu',
-      hasil,
+      hasil: { ...hasil, rows },
       filters,
       kembali: tujuanAman(req.query.kembali, '/generus'),
-      jumlah: hasil.rows.length,
+      jumlah: rows.length,
       total: hasil.total,
-      terpotong: hasil.total > hasil.rows.length,
-      lembar: Math.ceil(hasil.rows.length / KARTU_PER_LEMBAR),
+      totalPages: hasil.totalPages,
+      halaman: hasil.page,
+      mulai: hasil.total ? (hasil.page - 1) * hasil.pageSize + 1 : 0,
+      selesai: hasil.total ? Math.min(hasil.page * hasil.pageSize, hasil.total) : 0,
+      filterQs: params.toString(),
+      lembar: Math.ceil(rows.length / KARTU_PER_LEMBAR),
       layout: false,
     });
   } catch (err) {
@@ -133,9 +156,10 @@ router.get('/:id', requireAuth, async (req, res, next) => {
 router.get('/:id/kartu', requireAuth, async (req, res, next) => {
   try {
     const detail = getGenerus(res.locals.currentUser, req.params.id);
+    const baris = { ...detail.baris, qrLogin: await qrLoginUntuk(req, detail.baris) };
     return res.render('generus/kartu', {
       title: `Kartu ${detail.baris.nama}`,
-      baris: detail.baris,
+      baris,
       layout: false,
       kembali: tujuanAman(req.query.kembali, kembaliBawaan(res.locals.currentUser, detail.baris.id)),
     });

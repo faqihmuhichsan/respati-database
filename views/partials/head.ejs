@@ -67,8 +67,11 @@
         </a>
       <% } %>
     <% } else { %>
-      <a class="nav-item <%= diPresensi ? 'aktif' : '' %>" href="/presensi/saya">
+      <a class="nav-item <%= halaman === '/presensi/saya' ? 'aktif' : '' %>" href="/presensi/saya">
         <i class="bi bi-qr-code"></i> Presensi Saya
+      </a>
+      <a class="nav-item <%= halaman === '/presensi/pindai' ? 'aktif' : '' %>" href="/presensi/pindai">
+        <i class="bi bi-qr-code-scan"></i> Pindai QR Acara
       </a>
     <% } %>
   </nav>

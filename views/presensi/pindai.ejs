@@ -1,0 +1,151 @@
+<%- include('../partials/head', { title }) %>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <a class="btn btn-sm btn-outline-secondary tombol-kembali" href="/presensi/saya"><i class="bi bi-arrow-left"></i> Presensi Saya</a>
+    <h1 class="h4 mb-0 mt-1">Pindai QR Acara</h1>
+    <p class="small text-secondary mb-0">Arahkan kamera ke QR acara di layar Admin Respati. Kehadiran Anda langsung tercatat.</p>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-12 col-lg-6">
+    <div class="card kartu-panel">
+      <div class="card-body">
+        <div class="pemindai">
+          <video id="kamera" playsinline muted></video>
+          <div class="pemindai-bingkai" aria-hidden="true"></div>
+        </div>
+        <div class="d-flex flex-wrap gap-2 mt-3">
+          <button class="btn btn-teal btn-sm" type="button" id="tombol-mulai"><i class="bi bi-camera-video"></i> Nyalakan kamera</button>
+          <button class="btn btn-outline-secondary btn-sm" type="button" id="tombol-henti" disabled><i class="bi bi-stop-circle"></i> Hentikan</button>
+        </div>
+        <p class="small text-secondary mt-2 mb-0" id="status-kamera">Kamera belum menyala.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-6">
+    <div class="card kartu-panel h-100">
+      <div class="card-body">
+        <h2 class="h6 mb-2">Hasil pindai</h2>
+        <p class="small text-secondary">Setiap acara hanya dicatat satu kali untuk akun Anda.</p>
+        <div id="hasil-pindai"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var video = document.getElementById('kamera');
+    var statusEl = document.getElementById('status-kamera');
+    var mulaiBtn = document.getElementById('tombol-mulai');
+    var hentiBtn = document.getElementById('tombol-henti');
+    var hasilEl = document.getElementById('hasil-pindai');
+    var stream = null;
+    var detektor = null;
+    var timer = null;
+    var terakhir = { teks: '', waktu: 0 };
+    var sedangKirim = false;
+
+    function pesan(teks, jenis) {
+      var kelas = jenis === 'ok' ? 'alert-success' : jenis === 'info' ? 'alert-info' : 'alert-danger';
+      hasilEl.innerHTML = '<div class="alert ' + kelas + ' mb-0"></div>';
+      hasilEl.firstChild.textContent = teks;
+    }
+
+    function proses(teks) {
+      var sekarang = Date.now();
+      if (teks === terakhir.teks && sekarang - terakhir.waktu < 4000) return;
+      terakhir = { teks: teks, waktu: sekarang };
+
+      var url;
+      try {
+        url = new URL(teks, location.origin);
+      } catch (err) {
+        pesan('QR tidak dikenal. Coba pindai lagi.', 'gagal');
+        return;
+      }
+      if (url.origin !== location.origin) {
+        pesan('QR ini bukan dari Database Respati.', 'gagal');
+        return;
+      }
+      var cocok = url.pathname.match(/^\/presensi\/acara\/(\d+)$/);
+      if (!cocok) {
+        pesan('QR ini bukan QR acara presensi.', 'gagal');
+        return;
+      }
+      var token = url.searchParams.get('t') || '';
+      if (!token) {
+        pesan('QR acara tidak lengkap. Minta Admin Respati menampilkan QR baru.', 'gagal');
+        return;
+      }
+      if (sedangKirim) return;
+      sedangKirim = true;
+      pesan('Mencatat kehadiran...', 'info');
+      var form = document.createElement('form');
+      form.method = 'post';
+      form.action = url.pathname;
+      var input = document.createElement('input');
+      input.type = 'hidden';
+      input.name = 't';
+      input.value = token;
+      form.appendChild(input);
+      document.body.appendChild(form);
+      form.submit();
+    }
+
+    function pindai() {
+      if (!detektor || video.readyState < 2) return;
+      detektor.detect(video).then(function (kode) {
+        if (kode && kode.length) proses(kode[0].rawValue);
+      }).catch(function () {});
+    }
+
+    function mulai() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        statusEl.textContent = 'Browser ini tidak bisa membuka kamera. Buka tautan QR acara dengan kamera HP.';
+        return;
+      }
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false })
+        .then(function (s) {
+          stream = s;
+          video.srcObject = s;
+          return video.play();
+        })
+        .then(function () {
+          mulaiBtn.disabled = true;
+          hentiBtn.disabled = false;
+          if ('BarcodeDetector' in window) {
+            detektor = new window.BarcodeDetector({ formats: ['qr_code'] });
+            timer = setInterval(pindai, 400);
+            statusEl.textContent = 'Kamera menyala. Arahkan ke QR acara.';
+          } else {
+            statusEl.textContent = 'Browser ini belum bisa membaca QR otomatis. Buka tautan QR acara dengan kamera HP.';
+          }
+        })
+        .catch(function () {
+          statusEl.textContent = 'Kamera tidak bisa dibuka. Izinkan akses kamera, lalu coba lagi.';
+        });
+    }
+
+    function henti() {
+      if (timer) clearInterval(timer);
+      timer = null;
+      detektor = null;
+      if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
+      stream = null;
+      video.srcObject = null;
+      mulaiBtn.disabled = false;
+      hentiBtn.disabled = true;
+      statusEl.textContent = 'Kamera dimatikan.';
+    }
+
+    mulaiBtn.addEventListener('click', mulai);
+    hentiBtn.addEventListener('click', henti);
+    window.addEventListener('pagehide', henti);
+  })();
+</script>
+
+<%- include('../partials/foot') %>

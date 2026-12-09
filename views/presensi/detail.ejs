@@ -2,7 +2,10 @@
 <%
   const tanggal = (iso) => iso ? new Date(iso + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : '—';
   const waktu = (iso) => iso ? new Date(iso).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : '—';
-  const bolehUbah = currentUser.peran !== roles.VIEWER;
+  // Kelola acara dan pindai hanya untuk Admin Respati. Admin desa/kelompok melihat rekap wilayahnya.
+  const bolehUbah = currentUser.peran === roles.SUPER_ADMIN;
+  const lingkup = currentUser.peran === roles.ADMIN_DESA ? `Desa ${currentUser.desa}`
+    : currentUser.peran === roles.ADMIN_KELOMPOK ? `Kelompok ${currentUser.kelompok}, Desa ${currentUser.desa}` : 'Semua data';
   const a = data.acara;
 %>
 
@@ -21,7 +24,8 @@
   </div>
 </div>
 
-<div class="row g-3">
+    <div class="row g-3">
+  <% if (bolehUbah) { %>
   <div class="col-12 col-lg-5">
     <div class="card kartu-panel h-100">
       <div class="card-body text-center">
@@ -35,8 +39,12 @@
       </div>
     </div>
   </div>
+  <% } %>
 
-  <div class="col-12 col-lg-7">
+  <div class="col-12 <%= bolehUbah ? 'col-lg-7' : '' %>">
+    <% if (!bolehUbah) { %>
+      <p class="small text-secondary mb-2">Rekap untuk <%= lingkup %>.</p>
+    <% } %>
     <div class="row g-3">
       <div class="col-4">
         <div class="card kartu-panel h-100"><div class="card-body">

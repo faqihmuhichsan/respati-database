@@ -2,13 +2,18 @@
 <%
   const tanggal = (iso) => iso ? new Date(iso + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : '—';
   const hariIni = new Date().toISOString().slice(0, 10);
-  const bolehUbah = currentUser.peran !== roles.VIEWER;
+  // Hanya Admin Respati yang boleh mengelola acara presensi.
+  const bolehUbah = currentUser.peran === roles.SUPER_ADMIN;
+  const lingkup = currentUser.peran === roles.ADMIN_DESA ? `Desa ${currentUser.desa}`
+    : currentUser.peran === roles.ADMIN_KELOMPOK ? `Kelompok ${currentUser.kelompok}, Desa ${currentUser.desa}` : 'Semua data';
 %>
 
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
   <div>
     <h1 class="h4 mb-0">Presensi Acara</h1>
-    <p class="small text-secondary mb-0">Buat acara, tampilkan QR, lalu catat kehadiran generus.</p>
+    <p class="small text-secondary mb-0">
+      <% if (bolehUbah) { %>Buat acara, tampilkan QR, lalu catat kehadiran generus.<% } else { %>Lihat kehadiran generus wilayah Anda: <%= lingkup %>.<% } %>
+    </p>
   </div>
   <% if (bolehUbah) { %>
     <button class="btn btn-teal btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#form-acara" aria-expanded="false">

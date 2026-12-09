@@ -14,8 +14,8 @@ Gratis: tidak perlu layanan berbayar.
 - Kelola Pengguna dibagi dua tab: **Staf** dan **Akun generus**. Tab akun generus punya pencarian dan halaman 25 baris.
 - Rekap presensi per acara: hadir, belum hadir, CSV, dan halaman cetak.
 - Dashboard: kartu angka bisa diklik untuk membuka daftar, rincian angka di bawah tiap grafik, per kelas dengan jumlah, ulang tahun bulan ini.
-- Kartu profil per generus dari halaman detail atau Presensi Saya. Ukuran cetak 85,6 × 54 mm (kartu ATM), posisi mendatar, tanpa QR.
-- Cetak kartu banyak sekaligus di **Data Generus** > **Kartu**: 10 kartu per lembar A4 dengan garis potong. Filter desa/kelompok berlaku. Maksimal 200 kartu per cetakan.
+- Kartu Tanda Generus dari halaman detail atau Presensi Saya. Ukuran cetak 85,6 × 54 mm (kartu ATM), posisi mendatar. QR di kartu membuka halaman login dengan ID generus sudah terisi.
+- Cetak kartu banyak sekaligus di **Data Generus** > **Kartu**: 10 kartu per lembar A4 dengan garis potong. Filter desa/kelompok berlaku. Satu halaman berisi sampai 200 kartu. Tombol **200 kartu berikutnya** membuka sisa kartu, jadi semua generus bisa dicetak tanpa memilih filter.
 - Data generus: cari, filter desa/kelompok/kelas/status/jenis kelamin, urut, halaman di server.
 - Tambah, ubah, nonaktifkan (soft delete), dan hapus permanen (SUPER_ADMIN).
 - Kolom hobi / keterampilan (boleh kosong), ikut dicari dan diekspor.
@@ -80,13 +80,15 @@ Syarat:
 
 ## Presensi QR
 
-1. Admin membuka menu **Presensi Acara**, lalu membuat acara (nama, tanggal, lokasi).
+1. Admin Respati (SUPER_ADMIN) membuka menu **Presensi Acara**, lalu membuat acara (nama, tanggal, lokasi).
+   Admin desa dan admin kelompok tidak bisa membuat acara atau memindai QR. Mereka hanya melihat rekap wilayahnya.
 2. Halaman acara menampilkan QR besar. QR berganti otomatis tiap 30 detik.
 3. Generus masuk dengan ID (contoh `GNR-0001`) dan password tanggal lahir (`DDMMYYYY`).
    Bila tanggal lahir kosong, password awal `respati123`.
-4. Generus memindai QR acara dengan kamera HP, lalu menekan **Saya hadir**.
-5. Admin juga bisa memindai QR pribadi generus dari kartu profil. Buka **Pindai QR generus**.
-6. Rekap acara bisa dilihat, diunduh sebagai CSV, atau dicetak.
+4. Generus membuka **Pindai QR Acara** dari menu atau Presensi Saya, lalu memindai QR di layar Admin Respati.
+   Kehadiran langsung tercatat. Bisa juga lewat kamera HP sampai halaman **Saya hadir**.
+5. Admin Respati juga bisa memindai QR pribadi generus dari halaman acara. Buka **Pindai QR generus**.
+6. Rekap acara bisa dilihat, diunduh sebagai CSV, atau dicetak. Admin desa/kelompok hanya melihat generus di desa/kelompoknya.
 
 SUPER_ADMIN membuat akun generus di **Kelola Pengguna** > **Buat akun yang belum ada**.
 Setiap generus hanya bisa melihat data dan presensinya sendiri.

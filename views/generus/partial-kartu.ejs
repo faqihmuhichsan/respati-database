@@ -2,7 +2,7 @@
   <div class="kepala">
     <img src="/logo.webp" alt="Logo Respati">
     <div class="merek">
-      <strong>Database Respati</strong>
+      <strong>Kartu Tanda Generus</strong>
       <small><%= orgName %></small>
     </div>
     <span class="badge-id"><%= baris.id %></span>
@@ -16,7 +16,7 @@
     <% } %>
     <div class="data">
       <div class="nama"><%= baris.nama %></div>
-      <div class="id">Kartu Profil Generus</div>
+      <div class="id">Kartu Tanda Generus</div>
       <div class="rincian">
         <div>
           <div class="label">Desa</div>
@@ -31,6 +31,10 @@
           <div class="nilai"><%= baris.kelas || '—' %></div>
         </div>
       </div>
+    </div>
+    <div class="qr">
+      <img src="<%= baris.qrLogin %>" alt="QR masuk akun <%= baris.nama %>">
+      <span>Pindai untuk masuk</span>
     </div>
   </div>
 

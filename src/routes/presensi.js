@@ -89,13 +89,18 @@ router.post('/acara/:id', requireAuth, requireRole(CONFIG.ROLES.GENERUS), (req, 
   }
 });
 
+// Pindai QR acara dari HP generus. Hasil pindai langsung dicatat.
+router.get('/pindai', requireAuth, requireRole(CONFIG.ROLES.GENERUS), (req, res) => {
+  return res.render('presensi/pindai', { title: 'Pindai QR Acara' });
+});
+
 // ---------- Halaman staf ----------
 
 router.get('/', requireAuth, requireStaff, (req, res) => {
-  return res.render('presensi/index', { title: 'Presensi Acara', daftar: listAcara() });
+  return res.render('presensi/index', { title: 'Presensi Acara', daftar: listAcara(res.locals.currentUser) });
 });
 
-router.post('/acara', requireAuth, requireManageData, (req, res, next) => {
+router.post('/acara', requireAuth, requireRole(CONFIG.ROLES.SUPER_ADMIN), (req, res, next) => {
   try {
     const id = createAcara(res.locals.currentUser, req.body);
     setFlash(req, 'success', 'Acara dibuat. QR presensi sudah siap.');
@@ -106,7 +111,7 @@ router.post('/acara', requireAuth, requireManageData, (req, res, next) => {
   }
 });
 
-router.get('/:id/qr.json', requireAuth, requireStaff, async (req, res, next) => {
+router.get('/:id/qr.json', requireAuth, requireRole(CONFIG.ROLES.SUPER_ADMIN), async (req, res, next) => {
   try {
     const acara = getAcara(req.params.id);
     const token = tokenAcara(acara.id);
@@ -120,7 +125,7 @@ router.get('/:id/qr.json', requireAuth, requireStaff, async (req, res, next) => 
   }
 });
 
-router.get('/:id/scan', requireAuth, requireManageData, (req, res, next) => {
+router.get('/:id/scan', requireAuth, requireRole(CONFIG.ROLES.SUPER_ADMIN), (req, res, next) => {
   try {
     const acara = getAcara(req.params.id);
     return res.render('presensi/scan', { title: `Pindai ${acara.nama}`, acara });
@@ -129,7 +134,7 @@ router.get('/:id/scan', requireAuth, requireManageData, (req, res, next) => {
   }
 });
 
-router.post('/:id/scan', requireAuth, requireManageData, (req, res, next) => {
+router.post('/:id/scan', requireAuth, requireRole(CONFIG.ROLES.SUPER_ADMIN), (req, res, next) => {
   try {
     const acara = getAcara(req.params.id);
     const kode = String(req.body.kode || '').trim();
@@ -155,7 +160,7 @@ router.post('/:id/scan', requireAuth, requireManageData, (req, res, next) => {
 
 router.get('/:id/cetak', requireAuth, requireStaff, (req, res, next) => {
   try {
-    const data = rekapAcara(req.params.id);
+    const data = rekapAcara(req.params.id, res.locals.currentUser);
     return res.render('presensi/cetak', { title: `Rekap ${data.acara.nama}`, data, layout: false });
   } catch (err) {
     return next(err);
@@ -164,7 +169,7 @@ router.get('/:id/cetak', requireAuth, requireStaff, (req, res, next) => {
 
 router.get('/:id/rekap.csv', requireAuth, requireStaff, (req, res, next) => {
   try {
-    const hasil = rekapCsv(req.params.id);
+    const hasil = rekapCsv(req.params.id, res.locals.currentUser);
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
     res.setHeader('Content-Disposition', `attachment; filename="${hasil.nama.replace(/"/g, '')}"`);
     return res.send(hasil.isi);
@@ -173,7 +178,7 @@ router.get('/:id/rekap.csv', requireAuth, requireStaff, (req, res, next) => {
   }
 });
 
-router.post('/:id/aktif', requireAuth, requireManageData, (req, res, next) => {
+router.post('/:id/aktif', requireAuth, requireRole(CONFIG.ROLES.SUPER_ADMIN), (req, res, next) => {
   try {
     setAcaraAktif(res.locals.currentUser, req.params.id, req.body.aktif === 'true');
     setFlash(req, 'success', req.body.aktif === 'true' ? 'Acara dibuka lagi.' : 'Acara ditutup. Presensi baru tidak diterima.');
@@ -195,7 +200,7 @@ router.post('/:id/hapus', requireAuth, requireRole(CONFIG.ROLES.SUPER_ADMIN), (r
 
 router.get('/:id', requireAuth, requireStaff, async (req, res, next) => {
   try {
-    const data = rekapAcara(req.params.id);
+    const data = rekapAcara(req.params.id, res.locals.currentUser);
     const token = tokenAcara(data.acara.id);
     const base = `${req.protocol}://${req.get('host')}`;
     const qr = await qrDataUrl(urlAcara(data.acara.id, token, base), 520);

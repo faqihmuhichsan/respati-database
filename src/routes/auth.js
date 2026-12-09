@@ -38,7 +38,8 @@ router.get('/login', (req, res) => {
   return res.render('login', {
     title: tambah ? 'Tambah Akun' : 'Masuk',
     error: null,
-    email: '',
+    // QR kartu membawa ID generus supaya kolom login langsung terisi.
+    email: String(req.query.u || ''),
     tambah,
     next: tujuanAman(req.query.next),
   });
