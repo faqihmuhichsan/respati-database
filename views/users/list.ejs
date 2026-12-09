@@ -1,6 +1,11 @@
 <%- include('../partials/head', { title }) %>
 <%
-  const labelPeran = roleLabels;
+  const labelPeran = (typeof roleLabels !== 'undefined' && roleLabels) ? roleLabels : {
+    SUPER_ADMIN: 'Admin Respati',
+    ADMIN_DESA: 'Admin Desa',
+    ADMIN_KELOMPOK: 'Admin Kelompok',
+    VIEWER: 'Viewer'
+  };
   const lingkup = (u) => {
     if (u.peran === 'SUPER_ADMIN' || u.peran === 'VIEWER') return 'Semua data';
     if (u.peran === 'ADMIN_DESA') return 'Desa ' + (u.desa || '—');

@@ -24,7 +24,13 @@
   const inisialDari = (nama) => String(nama || '?')
     .split(/\s+/).filter(Boolean).slice(0, 2).map((k) => k[0]).join('').toUpperCase() || '?';
   const inisialUser = inisialDari(currentUser ? currentUser.nama : '?');
-  const labelPeran = roleLabels;
+  // Cadangan bila server lama belum memuat label dari config.
+  const labelPeran = (typeof roleLabels !== 'undefined' && roleLabels) ? roleLabels : {
+    SUPER_ADMIN: 'Admin Respati',
+    ADMIN_DESA: 'Admin Desa',
+    ADMIN_KELOMPOK: 'Admin Kelompok',
+    VIEWER: 'Viewer'
+  };
   const daftarAkun = accounts || [];
 %>
 <aside class="sidebar d-none d-lg-flex">

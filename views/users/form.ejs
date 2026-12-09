@@ -1,4 +1,12 @@
 <%- include('../partials/head', { title }) %>
+<%
+  const labelPeran = (typeof roleLabels !== 'undefined' && roleLabels) ? roleLabels : {
+    SUPER_ADMIN: 'Admin Respati',
+    ADMIN_DESA: 'Admin Desa',
+    ADMIN_KELOMPOK: 'Admin Kelompok',
+    VIEWER: 'Viewer'
+  };
+%>
 
 <div class="d-flex justify-content-between align-items-center mb-3">
   <h1 class="h4 mb-0"><%= mode === 'baru' ? 'Tambah Pengguna' : 'Ubah Pengguna' %></h1>
@@ -26,10 +34,10 @@
         <div class="col-12 col-md-6">
           <label class="form-label" for="peran">Peran</label>
           <select class="form-select" id="peran" name="peran">
-            <option value="VIEWER" <%= data.peran === 'VIEWER' ? 'selected' : '' %>><%= roleLabels.VIEWER %> — hanya melihat</option>
-            <option value="ADMIN_KELOMPOK" <%= data.peran === 'ADMIN_KELOMPOK' ? 'selected' : '' %>><%= roleLabels.ADMIN_KELOMPOK %> — ubah data kelompoknya</option>
-            <option value="ADMIN_DESA" <%= data.peran === 'ADMIN_DESA' ? 'selected' : '' %>><%= roleLabels.ADMIN_DESA %> — ubah data desanya</option>
-            <option value="SUPER_ADMIN" <%= data.peran === 'SUPER_ADMIN' ? 'selected' : '' %>><%= roleLabels.SUPER_ADMIN %> — semua data dan pengguna</option>
+            <option value="VIEWER" <%= data.peran === 'VIEWER' ? 'selected' : '' %>><%= labelPeran.VIEWER %> — hanya melihat</option>
+            <option value="ADMIN_KELOMPOK" <%= data.peran === 'ADMIN_KELOMPOK' ? 'selected' : '' %>><%= labelPeran.ADMIN_KELOMPOK %> — ubah data kelompoknya</option>
+            <option value="ADMIN_DESA" <%= data.peran === 'ADMIN_DESA' ? 'selected' : '' %>><%= labelPeran.ADMIN_DESA %> — ubah data desanya</option>
+            <option value="SUPER_ADMIN" <%= data.peran === 'SUPER_ADMIN' ? 'selected' : '' %>><%= labelPeran.SUPER_ADMIN %> — semua data dan pengguna</option>
           </select>
         </div>
         <div class="col-12 col-md-6">
