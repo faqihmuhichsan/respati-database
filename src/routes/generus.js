@@ -12,9 +12,8 @@ const {
   setActive,
   deletePermanent,
   getReference,
-  findRow,
 } = require('../services/generusService');
-const { qrDataUrl, kodeGenerus } = require('../services/presensiService');
+const { qrDataUrl } = require('../services/presensiService');
 const { syncPhotosFromFolder } = require('../services/driveFolderService');
 const { tujuanAman } = require('../utils/kembali');
 
@@ -139,13 +138,10 @@ router.get('/baru', requireAuth, requireStaff, requireManageData, (req, res) => 
 router.get('/:id', requireAuth, async (req, res, next) => {
   try {
     const detail = getGenerus(res.locals.currentUser, req.params.id);
-    const row = findRow(detail.baris.id);
-    const qr = row ? await qrDataUrl(kodeGenerus(row), 300) : '';
     // Kembali ke daftar dengan filter yang sama. Generus kembali ke presensinya.
     return res.render('generus/detail', {
       title: detail.baris.nama,
       detail,
-      qr,
       kembali: tujuanAman(req.query.kembali, kembaliBawaan(res.locals.currentUser)),
     });
   } catch (err) {

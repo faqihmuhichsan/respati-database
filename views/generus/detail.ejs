@@ -71,17 +71,6 @@
       </div>
     </div>
 
-    <div class="qr-panel mb-3">
-      <% if (qr) { %><img class="qr-kecil" src="<%= qr %>" alt="QR presensi <%= b.nama %>" width="96" height="96"><% } %>
-      <div>
-        <div class="fw-semibold">QR Presensi</div>
-        <div class="small text-secondary">Tunjukkan QR ini ke admin saat acara. Admin memindainya untuk mencatat kehadiran.</div>
-        <% if (currentUser.peran === roles.GENERUS) { %>
-          <a class="small link-teal" href="/presensi/saya">Buka halaman presensi saya</a>
-        <% } %>
-      </div>
-    </div>
-
     <div class="row g-3">
       <div class="col-6 col-md-4"><div class="small text-secondary">Desa</div><div><%= b.desa || '—' %></div></div>
       <div class="col-6 col-md-4"><div class="small text-secondary">Kelompok</div><div><%= b.kelompok || '—' %></div></div>

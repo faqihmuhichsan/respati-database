@@ -197,7 +197,14 @@ function riwayatGenerus(generusId) {
 
 function rekapCsv(acaraId, user) {
   const data = rekapAcara(acaraId, user);
-  const baris = [['ID', 'Nama', 'Desa', 'Kelompok', 'Kelas', 'Waktu hadir', 'Metode', 'Dicatat oleh']];
+  const baris = [];
+  // Ringkasan kehadiran per jenis kelamin di bagian atas file.
+  for (const jk of ['Laki-Laki', 'Perempuan']) {
+    const r = data.perJenisKelamin[jk];
+    baris.push([`Kehadiran ${jk}`, `${r.persen}%`, `${r.hadir} dari ${r.total} orang`]);
+  }
+  baris.push([]);
+  baris.push(['ID', 'Nama', 'Desa', 'Kelompok', 'Kelas', 'Waktu hadir', 'Metode', 'Dicatat oleh']);
   for (const row of data.hadir) {
     baris.push([
       row.id,

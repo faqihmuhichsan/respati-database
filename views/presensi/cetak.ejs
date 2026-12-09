@@ -66,6 +66,16 @@
         <div class="kartu"><small>Total aktif</small><b><%= data.totalAktif %></b></div>
         <div class="kartu"><small>Kehadiran</small><b><%= data.persen %>%</b></div>
       </div>
+      <div class="ringkas">
+        <% [['Laki-Laki', 'Laki-laki'], ['Perempuan', 'Perempuan']].forEach(([kunci, label]) => {
+          const jk = data.perJenisKelamin[kunci] || { hadir: 0, total: 0, persen: 0 };
+        %>
+          <div class="kartu">
+            <small>Kehadiran <%= label %></small>
+            <b><%= jk.persen %>% <span style="font-size:9px;font-weight:600;color:#647a6f">(<%= jk.hadir %>/<%= jk.total %>)</span></b>
+          </div>
+        <% }) %>
+      </div>
 
       <h2>Daftar hadir (<%= data.hadir.length %>)</h2>
       <% if (!data.hadir.length) { %>
