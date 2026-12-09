@@ -130,6 +130,10 @@ app.use((err, req, res, next) => {
 getDb();
 app.listen(CONFIG.PORT, '0.0.0.0', () => {
   console.log(`${CONFIG.APP_NAME} berjalan di http://127.0.0.1:${CONFIG.PORT}`);
+  // Isi penanda password awal di latar belakang. Hasilnya muncul di Kelola Pengguna.
+  require('./services/authService')
+    .lengkapiPasswordBawaan()
+    .catch((err) => console.error('Gagal memeriksa password awal:', err.message));
 });
 
 module.exports = app;

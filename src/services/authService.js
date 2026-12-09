@@ -136,6 +136,39 @@ async function masihPasswordBawaan(user) {
   return bawaan === 1;
 }
 
+/** Hitung akun generus yang masih memakai password awal, dan yang belum diperiksa. */
+function hitungPasswordBawaan() {
+  const db = getDb();
+  const bawaan = db
+    .prepare('SELECT COUNT(*) AS c FROM pengguna WHERE peran = ? AND password_bawaan = 1')
+    .get(CONFIG.ROLES.GENERUS).c;
+  const belumDiperiksa = db
+    .prepare('SELECT COUNT(*) AS c FROM pengguna WHERE peran = ? AND password_bawaan IS NULL')
+    .get(CONFIG.ROLES.GENERUS).c;
+  return { bawaan, belumDiperiksa };
+}
+
+/** Periksa sebagian akun generus yang belum punya penanda. */
+async function periksaPasswordBawaanTertunda(batas = 25) {
+  const rows = getDb()
+    .prepare(
+      `SELECT id, generus_id, password_hash FROM pengguna
+       WHERE peran = ? AND password_bawaan IS NULL AND generus_id IS NOT NULL LIMIT ?`
+    )
+    .all(CONFIG.ROLES.GENERUS, batas);
+  for (const row of rows) await masihPasswordBawaan(row);
+  return rows.length;
+}
+
+/** Isi semua penanda yang kosong. Jalan sekali di latar belakang setelah server hidup. */
+async function lengkapiPasswordBawaan() {
+  for (;;) {
+    const jumlah = await periksaPasswordBawaanTertunda(25);
+    if (!jumlah) return;
+    await new Promise((resolve) => setImmediate(resolve));
+  }
+}
+
 function listUsers() {
   const db = getDb();
   return db
@@ -305,4 +338,7 @@ module.exports = {
   createGenerusAccounts,
   passwordAwalGenerus,
   masihPasswordBawaan,
+  hitungPasswordBawaan,
+  periksaPasswordBawaanTertunda,
+  lengkapiPasswordBawaan,
 };

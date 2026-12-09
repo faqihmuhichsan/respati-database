@@ -106,6 +106,10 @@ lalu hasilnya disimpan supaya tidak dihitung ulang.
 Tanda muncul di tab **Akun generus** dan sebagai peringatan di halaman **Presensi Saya**.
 Tanda hilang setelah password diganti lewat `/akun/password` atau oleh admin.
 
+**Kelola Pengguna** juga menampilkan jumlah akun generus yang masih memakai password awal.
+Penanda akun lama diisi otomatis di latar belakang sesudah server hidup, jadi angka
+mula-mula kecil lalu naik sampai lengkap (sekitar 10 detik untuk 413 akun).
+
 ## Struktur
 
 ```

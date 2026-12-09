@@ -5,6 +5,8 @@ const {
   listStaffAccounts,
   listGenerusAccounts,
   masihPasswordBawaan,
+  hitungPasswordBawaan,
+  periksaPasswordBawaanTertunda,
   createUser,
   updateUser,
   updateUserPassword,
@@ -37,6 +39,9 @@ router.get('/', async (req, res, next) => {
         delete u.password_hash;
       }
     }
+    // Periksa sedikit akun yang belum bertanda, supaya angka cepat lengkap.
+    await periksaPasswordBawaanTertunda(10);
+    const passwordAwal = hitungPasswordBawaan();
     return res.render('users/list', {
       title: 'Kelola Pengguna',
       jenis,
@@ -45,6 +50,7 @@ router.get('/', async (req, res, next) => {
       generus,
       totalGenerus,
       akunGenerus,
+      passwordAwal,
     });
   } catch (err) {
     return next(err);

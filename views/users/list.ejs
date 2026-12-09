@@ -38,6 +38,16 @@
         Username = ID generus. Password awal = tanggal lahir (DDMMYYYY), atau respati123 bila tanggal lahir kosong.
         Generus bisa mengganti password sendiri di menu Ganti password.
       </div>
+      <div class="mt-2">
+        <% if (passwordAwal.bawaan) { %>
+          <span class="badge text-bg-warning"><i class="bi bi-key"></i> <%= passwordAwal.bawaan %> akun masih memakai password awal</span>
+        <% } else { %>
+          <span class="badge text-bg-success"><i class="bi bi-check2"></i> Semua akun sudah ganti password</span>
+        <% } %>
+        <% if (passwordAwal.belumDiperiksa) { %>
+          <span class="small text-secondary">Sebagian akun masih diperiksa.</span>
+        <% } %>
+      </div>
     </div>
     <form method="post" action="/pengguna/akun-generus" class="m-0" onsubmit="return confirm('Buat akun untuk semua generus yang belum punya akun?');">
       <button class="btn btn-outline-secondary btn-sm" type="submit" <%= akunGenerus >= totalGenerus ? 'disabled' : '' %>>
