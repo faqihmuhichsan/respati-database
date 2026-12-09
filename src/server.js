@@ -37,11 +37,30 @@ app.use('/generus', require('./routes/generus'));
 app.use('/pengguna', require('./routes/users'));
 app.use('/export', require('./routes/export'));
 
+// Nama file unduhan dari nama generus. Buang karakter yang dilarang sistem.
+function namaUnduhan(req, ext) {
+  const dasar = String(req.query.nama || 'foto-generus')
+    .replace(/[\\/:*?"<>|\r\n]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 80) || 'foto-generus';
+  return `${dasar}${ext}`;
+}
+
+function kirimFoto(req, res, filePath, type) {
+  if (req.query.unduh === '1') {
+    const ext = path.extname(filePath) || (type === 'image/png' ? '.png' : '.jpg');
+    res.setHeader('Content-Disposition', `attachment; filename="${namaUnduhan(req, ext)}"`);
+  }
+  if (type) res.type(type);
+  return res.sendFile(filePath);
+}
+
 app.get('/foto/:file', requireAuth, (req, res) => {
   const name = path.basename(req.params.file);
   const filePath = path.join(CONFIG.UPLOAD_DIR, name);
   if (!fs.existsSync(filePath)) return res.status(404).end();
-  return res.sendFile(filePath);
+  return kirimFoto(req, res, filePath);
 });
 
 // Foto Drive diambil lewat server. Browser memblokir tautan lh3 langsung.
@@ -57,7 +76,7 @@ app.get('/foto-drive/:id', requireAuth, async (req, res) => {
   const cacheFile = path.join(FOTO_DRIVE_CACHE, `${id}.jpg`);
   if (fs.existsSync(cacheFile)) {
     res.setHeader('Cache-Control', 'private, max-age=604800');
-    return res.sendFile(cacheFile);
+    return kirimFoto(req, res, cacheFile, 'image/jpeg');
   }
 
   try {
@@ -72,6 +91,9 @@ app.get('/foto-drive/:id', requireAuth, async (req, res) => {
     fs.writeFileSync(cacheFile, buffer);
     fotoDriveGagal.delete(id);
     res.setHeader('Cache-Control', 'private, max-age=604800');
+    if (req.query.unduh === '1') {
+      res.setHeader('Content-Disposition', `attachment; filename="${namaUnduhan(req, '.jpg')}"`);
+    }
     return res.type(type).send(buffer);
   } catch (err) {
     fotoDriveGagal.set(id, Date.now());

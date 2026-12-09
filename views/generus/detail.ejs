@@ -8,6 +8,10 @@
   };
   const tanggal = (iso) => iso ? new Date(iso + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : '—';
   const waktu = (iso) => iso ? new Date(iso).toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
+  const urlFoto = fotoUrl(b);
+  const urlUnduh = urlFoto
+    ? urlFoto + (urlFoto.indexOf('?') >= 0 ? '&' : '?') + 'unduh=1&nama=' + encodeURIComponent(b.nama + ' - ' + b.id)
+    : '';
 %>
 
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
@@ -37,8 +41,10 @@
 <div class="card kartu-panel">
   <div class="card-body">
     <div class="detail-hero mb-3">
-      <% if (fotoUrl(b)) { %>
-        <img class="foto-besar" src="<%= fotoUrl(b) %>" data-inisial="<%= inisial(b.nama) %>" alt="Foto <%= b.nama %>">
+      <% if (urlFoto) { %>
+        <a class="foto-besar-link" href="<%= urlFoto %>" target="_blank" rel="noopener" title="Lihat foto ukuran penuh">
+          <img class="foto-besar" src="<%= urlFoto %>" data-inisial="<%= inisial(b.nama) %>" alt="Foto <%= b.nama %>">
+        </a>
       <% } else { %>
         <div class="foto-besar inisial"><%= inisial(b.nama) %></div>
       <% } %>
@@ -51,6 +57,12 @@
           <% if (b.aktif) { %><span class="badge text-bg-success">Aktif</span><% } else { %><span class="badge text-bg-secondary">Nonaktif</span><% } %>
           <% if (b.kemungkinanDuplikat) { %><span class="badge text-bg-warning">Kemungkinan duplikat</span><% } %>
         </div>
+        <% if (urlFoto) { %>
+          <div class="d-flex flex-wrap gap-2 mt-2">
+            <a class="btn btn-sm btn-outline-secondary" href="<%= urlFoto %>" target="_blank" rel="noopener"><i class="bi bi-zoom-in"></i> Lihat foto</a>
+            <a class="btn btn-sm btn-outline-secondary" href="<%= urlUnduh %>"><i class="bi bi-download"></i> Unduh foto</a>
+          </div>
+        <% } %>
       </div>
     </div>
 
