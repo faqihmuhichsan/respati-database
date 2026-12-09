@@ -7,9 +7,11 @@ Gratis: tidak perlu layanan berbayar.
 ## Fitur
 
 - Login email + password. Peran: SUPER_ADMIN, ADMIN_DESA, ADMIN_KELOMPOK, VIEWER.
-- Dashboard: total, aktif, per kelas/desa/kelompok/status, rentang usia, ulang tahun bulan ini.
+- Dashboard: kartu angka bisa diklik untuk membuka daftar, rincian angka di bawah tiap grafik, per kelas dengan jumlah, ulang tahun bulan ini.
+- Kartu profil per generus (halaman cetak A6) dari halaman detail.
 - Data generus: cari, filter desa/kelompok/kelas/status/jenis kelamin, urut, halaman di server.
 - Tambah, ubah, nonaktifkan (soft delete), dan hapus permanen (SUPER_ADMIN).
+- Kolom hobi / keterampilan (boleh kosong), ikut dicari dan diekspor.
 - Foto generus: unggah JPG/PNG/WEBP/GIF maksimal 2 MB, atau tempel link Google Drive.
 - Ambil foto banyak sekaligus dari folder Google Drive, dicocokkan dengan nama generus.
 - Tampilan memakai warna logo Respati: hijau tua, hijau muda, kuning, dan merah.

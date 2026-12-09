@@ -220,6 +220,30 @@ h1, h2, h3, h4, h5, .h4, .h5, .h6 { font-weight: 700; letter-spacing: -0.02em; }
 .angka { font-size: 1.75rem; font-weight: 800; color: var(--ink); line-height: 1.1; margin-top: 10px; }
 .grafik { position: relative; height: 230px; }
 
+/* Kartu angka bisa diklik */
+.stat-link { color: inherit; text-decoration: none; transition: transform .16s ease, box-shadow .16s ease; }
+.stat-link:hover { transform: translateY(-2px); box-shadow: 0 2px 4px rgba(15, 35, 26, .06), 0 18px 34px -20px rgba(15, 35, 26, .35); }
+.stat-link:focus-visible { text-decoration: none; }
+.stat-aksi { margin-top: auto; padding-top: 8px; font-size: 11px; font-weight: 700; color: var(--green-700); }
+
+/* Rincian angka di bawah grafik */
+.kepala-grafik { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+.rincian-angka { list-style: none; margin: 0; padding: 0; }
+.rincian-angka li { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid #eef4ef; font-size: 12.5px; }
+.rincian-angka li:last-child { border-bottom: 0; }
+.rincian-nama { flex: 1; min-width: 0; color: inherit; text-decoration: none; font-weight: 600; overflow-wrap: break-word; }
+a.rincian-nama:hover { color: var(--green-700); }
+.rincian-jumlah { font-weight: 800; color: var(--green-800); min-width: 2ch; text-align: right; }
+.rincian-bar { flex: 1 1 40%; height: 6px; border-radius: 999px; background: var(--green-50); overflow: hidden; }
+.rincian-bar > span { display: block; height: 100%; background: var(--green-600); border-radius: 999px; }
+.rincian-total { border-top: 1px solid var(--line) !important; margin-top: 4px; padding-top: 10px !important; }
+.rincian-grafik { margin-top: 6px; }
+.rincian-grafik summary { cursor: pointer; font-size: 11.5px; font-weight: 700; color: var(--green-700); }
+.rincian-grafik[open] summary { margin-bottom: 4px; }
+.daftar-ultah a { color: var(--ink); }
+.daftar-ultah a:hover { color: var(--green-700); }
+.tombol-kembali { padding: .32rem .7rem; font-size: 12px; }
+
 /* ---------- Tombol ---------- */
 .btn { border-radius: 12px; font-weight: 600; padding: .5rem .95rem; }
 .btn-sm { border-radius: 10px; }

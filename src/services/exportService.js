@@ -39,6 +39,7 @@ function columnsFor(user) {
   );
   if (sensitive) columns.push({ key: 'noHP', label: 'No HP' });
   columns.push(
+    { key: 'keterampilan', label: 'Hobi / Keterampilan' },
     { key: 'aktif', label: 'Status Data' },
     { key: 'catatan', label: 'Catatan' },
     { key: 'kemungkinanDuplikat', label: 'Kemungkinan Duplikat' }
@@ -63,6 +64,7 @@ function filterTitle(filters = {}) {
   if (trimStr(filters.jenisKelamin)) parts.push(trimStr(filters.jenisKelamin));
   if (filters.aktif === 'true') parts.push('hanya aktif');
   if (filters.aktif === 'false') parts.push('hanya nonaktif');
+  if (trimStr(filters.foto) === 'kosong') parts.push('belum ada foto');
   return parts.length ? `Filter: ${parts.join(', ')}` : 'Semua data';
 }
 
@@ -78,6 +80,15 @@ function getExport(user, filters = {}) {
     rows,
     title: filterTitle(filters),
     fileName: `Data Generus ${fileDate()}`,
+    ringkasan: {
+      aktif: rows.filter((row) => row.aktif).length,
+      nonaktif: rows.filter((row) => !row.aktif).length,
+      lakiLaki: rows.filter((row) => row.jenisKelamin === 'Laki-Laki').length,
+      perempuan: rows.filter((row) => row.jenisKelamin === 'Perempuan').length,
+    },
+    dicetakPada: new Date().toLocaleString('id-ID', {
+      day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit',
+    }),
   };
 }
 

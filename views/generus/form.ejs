@@ -69,6 +69,11 @@
           </select>
         </div>
         <div class="col-12 col-md-6">
+          <label class="form-label" for="keterampilan">Hobi / Keterampilan</label>
+          <input class="form-control" id="keterampilan" name="keterampilan" maxlength="80" autocomplete="off" value="<%= data.keterampilan || '' %>" placeholder="Contoh: Futsal, Tilawah, Desain grafis">
+          <div class="form-text">Boleh kosong. Maksimal 80 huruf.</div>
+        </div>
+        <div class="col-12 col-md-6">
           <label class="form-label" for="noHP">No HP</label>
           <input class="form-control" id="noHP" name="noHP" maxlength="20" inputmode="tel" autocomplete="off" value="<%= data.noHP || '' %>">
         </div>

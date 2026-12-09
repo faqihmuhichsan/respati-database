@@ -14,6 +14,7 @@ function filtersFromQuery(query) {
     jenisKelamin: query.jenisKelamin || '',
     aktif: query.aktif || '',
     duplikat: query.duplikat || '',
+    foto: query.foto || '',
     urut: query.urut || 'nama',
     arah: query.arah || 'asc',
   };

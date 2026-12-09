@@ -2,47 +2,199 @@
 <html lang="id">
 <head>
   <meta charset="utf-8">
-  <title>Data Generus Daerah Purwokerto</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rekap Data Generus</title>
   <style>
-    body { font-family: Arial, Helvetica, sans-serif; margin: 24px; color: #111; }
-    h1 { font-size: 18px; margin: 0 0 4px; }
-    .info { font-size: 12px; color: #555; margin-bottom: 12px; }
-    .table-wrap { overflow-x: auto; }
-    table { border-collapse: collapse; width: 100%; font-size: 11px; }
-    td:first-child, th:first-child { white-space: nowrap; }
-    th, td { border: 1px solid #999; padding: 4px 6px; text-align: left; }
-    th { background: #eee; }
-    .toolbar { margin-bottom: 16px; }
-    @media (max-width: 640px) {
-      body { margin: 12px; }
-      .table-wrap { max-height: 70vh; overflow: auto; }
-      thead th { position: sticky; top: 0; background: #eee; z-index: 1; }
+    :root {
+      --hijau: #0a6b3d;
+      --hijau-tua: #04371f;
+      --hijau-muda: #eaf5ee;
+      --kuning: #ffe000;
+      --garis: #dfe9e2;
+      --teks: #12271d;
+      --redup: #647a6f;
     }
-    @media print { .toolbar { display: none; } body { margin: 8mm; } }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 28px;
+      background: #f3f7f3;
+      color: var(--teks);
+      font-family: "Plus Jakarta Sans", "Segoe UI", Arial, sans-serif;
+      font-size: 12px;
+    }
+    .lembar {
+      max-width: 1100px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 18px 45px -30px rgba(10, 60, 35, .45);
+    }
+    .kepala {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 22px 26px;
+      background: linear-gradient(120deg, var(--hijau-tua), var(--hijau));
+      color: #fff;
+    }
+    .kepala img { width: 52px; height: 52px; border-radius: 14px; background: #fff; padding: 3px; }
+    .kepala h1 { margin: 0; font-size: 20px; letter-spacing: -.02em; }
+    .kepala p { margin: 2px 0 0; font-size: 11.5px; opacity: .85; }
+    .kepala .tanggal { margin-left: auto; text-align: right; font-size: 11px; line-height: 1.5; opacity: .9; }
+    .isi { padding: 22px 26px 26px; }
+    .filter {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+    .filter span {
+      background: var(--hijau-muda);
+      color: var(--hijau-tua);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+    .ringkas { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .kartu {
+      flex: 1 1 120px;
+      border: 1px solid var(--garis);
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: #fbfdfb;
+    }
+    .kartu b { display: block; font-size: 19px; color: var(--hijau-tua); line-height: 1.1; }
+    .kartu small { color: var(--redup); font-size: 10px; text-transform: uppercase; letter-spacing: .06em; font-weight: 700; }
+    table { width: 100%; border-collapse: collapse; }
+    thead th {
+      background: var(--hijau-tua);
+      color: #fff;
+      font-size: 9.5px;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      text-align: left;
+      padding: 8px 8px;
+      white-space: nowrap;
+    }
+    thead th:first-child { border-radius: 8px 0 0 8px; }
+    thead th:last-child { border-radius: 0 8px 8px 0; }
+    tbody td { padding: 7px 8px; border-bottom: 1px solid var(--garis); vertical-align: top; }
+    tbody tr:nth-child(even) td { background: #f8fbf8; }
+    tbody td:first-child { font-weight: 700; color: var(--hijau); white-space: nowrap; }
+    .nonaktif { color: #b21b26; font-weight: 700; }
+    .kaki {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 16px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--garis);
+      color: var(--redup);
+      font-size: 10px;
+    }
+    .alat {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      max-width: 1100px;
+      margin: 0 auto 14px;
+    }
+    .alat button {
+      border: 1px solid var(--garis);
+      background: #fff;
+      color: var(--teks);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .alat button.utama { background: var(--hijau); border-color: var(--hijau); color: #fff; }
+    .kosong { padding: 30px; text-align: center; color: var(--redup); }
+    @page { size: A4 landscape; margin: 10mm; }
+    @media print {
+      body { padding: 0; background: #fff; font-size: 9.5px; }
+      .alat { display: none; }
+      .lembar { box-shadow: none; border-radius: 0; max-width: none; }
+      .kepala { -webkit-print-color-adjust: exact; print-color-adjust: exact; padding: 12px 14px; }
+      .kepala img { width: 40px; height: 40px; }
+      .isi { padding: 12px 0 0; }
+      thead { display: table-header-group; }
+      tr { page-break-inside: avoid; }
+      .kartu { padding: 6px 9px; }
+      .kartu b { font-size: 14px; }
+      table { font-size: 9px; }
+      thead th, tbody td { padding: 4px 5px; }
+    }
   </style>
 </head>
 <body>
-  <div class="toolbar">
-    <button onclick="window.print()">Cetak</button>
+  <div class="alat">
+    <button class="utama" onclick="window.print()">&#128424; Cetak</button>
     <button onclick="window.close()">Tutup</button>
   </div>
-  <h1>Data Generus Daerah Purwokerto</h1>
-  <div class="info"><%= data.title %> · <%= data.total %> data</div>
-  <div class="table-wrap">
-  <table>
-    <thead>
-      <tr><% data.columns.forEach((col) => { %><th><%= col.label %></th><% }) %></tr>
-    </thead>
-    <tbody>
-      <% data.rows.forEach((row) => { %>
-        <tr>
-          <% data.columns.forEach((col) => { %>
-            <td><% if (col.key === 'aktif') { %><%= row.aktif ? 'Aktif' : 'Nonaktif' %><% } else if (col.key === 'kemungkinanDuplikat') { %><%= row.kemungkinanDuplikat ? 'Ya' : 'Tidak' %><% } else if (col.key === 'usia') { %><%= row.usia === null ? '' : row.usia %><% } else { %><%= row[col.key] || '' %><% } %></td>
-          <% }) %>
-        </tr>
-      <% }) %>
-    </tbody>
-  </table>
+
+  <div class="lembar">
+    <header class="kepala">
+      <img src="/logo.webp" alt="Logo Respati">
+      <div>
+        <h1>Rekap Data Generus</h1>
+        <p><%= orgName %> · Database Respati</p>
+      </div>
+      <div class="tanggal">
+        Dicetak <%= data.dicetakPada %><br>
+        <%= data.total %> data
+      </div>
+    </header>
+
+    <div class="isi">
+      <div class="filter"><span><%= data.title %></span></div>
+
+      <div class="ringkas">
+        <div class="kartu"><small>Total</small><b><%= data.total %></b></div>
+        <div class="kartu"><small>Aktif</small><b><%= data.ringkasan.aktif %></b></div>
+        <div class="kartu"><small>Nonaktif</small><b><%= data.ringkasan.nonaktif %></b></div>
+        <div class="kartu"><small>Laki-laki</small><b><%= data.ringkasan.lakiLaki %></b></div>
+        <div class="kartu"><small>Perempuan</small><b><%= data.ringkasan.perempuan %></b></div>
+      </div>
+
+      <% if (!data.rows.length) { %>
+        <p class="kosong">Tidak ada data untuk dicetak.</p>
+      <% } else { %>
+        <table>
+          <thead>
+            <tr><% data.columns.forEach((col) => { %><th><%= col.label %></th><% }) %></tr>
+          </thead>
+          <tbody>
+            <% data.rows.forEach((row) => { %>
+              <tr>
+                <% data.columns.forEach((col) => { %>
+                  <td>
+                    <% if (col.key === 'aktif') { %>
+                      <span class="<%= row.aktif ? '' : 'nonaktif' %>"><%= row.aktif ? 'Aktif' : 'Nonaktif' %></span>
+                    <% } else if (col.key === 'kemungkinanDuplikat') { %>
+                      <%= row.kemungkinanDuplikat ? 'Ya' : 'Tidak' %>
+                    <% } else if (col.key === 'usia') { %>
+                      <%= row.usia === null ? '' : row.usia %>
+                    <% } else { %>
+                      <%= row[col.key] || '' %>
+                    <% } %>
+                  </td>
+                <% }) %>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      <% } %>
+
+      <div class="kaki">
+        <span><%= orgName %> · Data disimpan di server sendiri</span>
+        <span>Halaman cetak resmi Database Respati</span>
+      </div>
+    </div>
   </div>
 </body>
 </html>

@@ -91,6 +91,9 @@ function migrate(database) {
   if (!columns.includes('kemungkinan_duplikat')) {
     database.exec('ALTER TABLE generus ADD COLUMN kemungkinan_duplikat INTEGER NOT NULL DEFAULT 0');
   }
+  if (!columns.includes('keterampilan')) {
+    database.exec('ALTER TABLE generus ADD COLUMN keterampilan TEXT');
+  }
 }
 
 function seedReferenceData(database) {

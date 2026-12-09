@@ -1,30 +1,49 @@
 <%- include('partials/head', { title }) %>
+<%
+  const urlDaftar = (params = {}) => {
+    const p = new URLSearchParams();
+    Object.entries(params).forEach(([k, v]) => { if (v !== '' && v !== null && v !== undefined) p.set(k, v); });
+    const s = p.toString();
+    return '/generus' + (s ? '?' + s : '');
+  };
+  const jumlah = (daftar, label) => (daftar.find((x) => x.label === label) || { jumlah: 0 }).jumlah;
+  const cards = [
+    { label: 'Total Generus', value: data.total, icon: 'people-fill', url: urlDaftar() },
+    { label: 'Aktif', value: data.aktif, icon: 'person-check', url: urlDaftar({ aktif: 'true' }) },
+    { label: 'Nonaktif', value: data.nonaktif, icon: 'person-dash', url: urlDaftar({ aktif: 'false' }) },
+    { label: 'Laki-laki', value: jumlah(data.perJenisKelamin, 'Laki-Laki'), icon: 'gender-male', url: urlDaftar({ jenisKelamin: 'Laki-Laki' }) },
+    { label: 'Perempuan', value: jumlah(data.perJenisKelamin, 'Perempuan'), icon: 'gender-female', url: urlDaftar({ jenisKelamin: 'Perempuan' }) },
+    { label: 'Ulang Tahun Bulan Ini', value: data.ulangTahunBulanIni.jumlah, icon: 'gift', url: '#ulang-tahun' },
+    { label: 'Kemungkinan Duplikat', value: data.kemungkinanDuplikat, icon: 'exclamation-triangle', url: urlDaftar({ duplikat: 'true' }) },
+    { label: 'Belum Ada Foto', value: data.belumFoto || 0, icon: 'camera', url: urlDaftar({ foto: 'kosong' }) },
+  ];
+  const totalKelas = data.perKelasRinci.reduce((n, x) => n + x.jumlah, 0) || 1;
+%>
 
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-  <h1 class="h4 mb-0">Dashboard</h1>
-  <span class="small text-secondary"><%= data.lingkup %></span>
+  <div>
+    <h1 class="h4 mb-0">Dashboard</h1>
+    <span class="small text-secondary"><%= data.lingkup %></span>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-outline-secondary btn-sm" href="<%= urlDaftar({ aktif: 'false' }) %>"><i class="bi bi-person-dash"></i> Data nonaktif</a>
+    <a class="btn btn-teal btn-sm" href="/generus"><i class="bi bi-people"></i> Semua data</a>
+  </div>
 </div>
 
 <div class="row g-3">
-  <% const cards = [
-    ['Total Generus', data.total, 'people-fill'],
-    ['Aktif', data.aktif, 'person-check'],
-    ['Laki-laki', (data.perJenisKelamin.find(x => x.label === 'Laki-Laki') || { jumlah: 0 }).jumlah, 'gender-male'],
-    ['Perempuan', (data.perJenisKelamin.find(x => x.label === 'Perempuan') || { jumlah: 0 }).jumlah, 'gender-female'],
-    ['Ulang Tahun Bulan Ini', data.ulangTahunBulanIni.jumlah, 'gift'],
-    ['Kemungkinan Duplikat', data.kemungkinanDuplikat, 'exclamation-triangle']
-  ]; %>
-  <% cards.forEach(([label, value, icon]) => { %>
-    <div class="col-6 col-lg-2">
-      <div class="card kartu-panel stat-card h-100">
-        <div class="card-body">
+  <% cards.forEach((card) => { %>
+    <div class="col-6 col-lg-3">
+      <a class="card kartu-panel stat-card stat-link h-100" href="<%= card.url %>">
+        <div class="card-body d-flex flex-column">
           <div class="stat-top">
-            <span class="stat-label"><%= label %></span>
-            <span class="stat-icon"><i class="bi bi-<%= icon %>"></i></span>
+            <span class="stat-label"><%= card.label %></span>
+            <span class="stat-icon"><i class="bi bi-<%= card.icon %>"></i></span>
           </div>
-          <div class="angka"><%= value %></div>
+          <div class="angka"><%= card.value %></div>
+          <span class="stat-aksi">Lihat data <i class="bi bi-arrow-right"></i></span>
         </div>
-      </div>
+      </a>
     </div>
   <% }) %>
 </div>
@@ -32,44 +51,127 @@
 <div class="row g-3 mt-1">
   <div class="col-12 col-lg-6">
     <div class="card kartu-panel h-100"><div class="card-body">
-      <h2 class="h6">Per Kelas</h2>
+      <div class="kepala-grafik">
+        <h2 class="h6 mb-0">Per Kelas</h2>
+        <a class="btn btn-sm btn-outline-secondary" href="/generus">Semua data</a>
+      </div>
       <div class="grafik"><canvas id="grafik-kelas"></canvas></div>
+      <ul class="rincian-angka">
+        <% data.perKelasRinci.forEach((item) => { %>
+          <li>
+            <a class="rincian-nama" href="<%= urlDaftar({ kelas: item.label !== 'Belum diisi' ? item.label : '' }) %>">
+              <%= item.label %>
+            </a>
+            <span class="rincian-bar"><span style="width:<%= Math.round((item.jumlah / totalKelas) * 100) %>%"></span></span>
+            <span class="rincian-jumlah"><%= item.jumlah %></span>
+          </li>
+        <% }) %>
+        <li class="rincian-total">
+          <span class="rincian-nama">Jumlah</span>
+          <span></span>
+          <span class="rincian-jumlah"><%= data.total %></span>
+        </li>
+      </ul>
     </div></div>
   </div>
+
   <div class="col-12 col-lg-6">
     <div class="card kartu-panel h-100"><div class="card-body">
-      <h2 class="h6">Per Desa</h2>
+      <div class="kepala-grafik">
+        <h2 class="h6 mb-0">Per Desa</h2>
+        <a class="btn btn-sm btn-outline-secondary" href="<%= urlDaftar() %>">Lihat data</a>
+      </div>
       <div class="grafik"><canvas id="grafik-desa"></canvas></div>
+      <details class="rincian-grafik">
+        <summary>Lihat rincian angka</summary>
+        <ul class="rincian-angka">
+          <% data.perDesa.forEach((item) => { %>
+            <li>
+              <a class="rincian-nama" href="<%= urlDaftar({ desa: item.label }) %>"><%= item.label %></a>
+              <span class="rincian-jumlah"><%= item.jumlah %></span>
+            </li>
+          <% }) %>
+        </ul>
+      </details>
     </div></div>
   </div>
+
   <div class="col-12 col-lg-6">
     <div class="card kartu-panel h-100"><div class="card-body">
-      <h2 class="h6">Per Kelompok (10 besar)</h2>
+      <div class="kepala-grafik">
+        <h2 class="h6 mb-0">Per Kelompok (10 besar)</h2>
+        <a class="btn btn-sm btn-outline-secondary" href="<%= urlDaftar() %>">Lihat data</a>
+      </div>
       <div class="grafik"><canvas id="grafik-kelompok"></canvas></div>
+      <details class="rincian-grafik">
+        <summary>Lihat rincian angka</summary>
+        <ul class="rincian-angka">
+          <% data.perKelompok.forEach((item) => { %>
+            <li>
+              <a class="rincian-nama" href="<%= urlDaftar({ kelompok: item.label }) %>"><%= item.label %></a>
+              <span class="rincian-jumlah"><%= item.jumlah %></span>
+            </li>
+          <% }) %>
+        </ul>
+      </details>
     </div></div>
   </div>
+
   <div class="col-12 col-lg-6">
     <div class="card kartu-panel h-100"><div class="card-body">
-      <h2 class="h6">Rentang Usia</h2>
+      <div class="kepala-grafik">
+        <h2 class="h6 mb-0">Rentang Usia</h2>
+        <a class="btn btn-sm btn-outline-secondary" href="<%= urlDaftar({ urut: 'usia', arah: 'asc' }) %>">Urut usia</a>
+      </div>
       <div class="grafik"><canvas id="grafik-usia"></canvas></div>
+      <details class="rincian-grafik">
+        <summary>Lihat rincian angka</summary>
+        <ul class="rincian-angka">
+          <% data.perRentangUsia.forEach((item) => { %>
+            <li>
+              <span class="rincian-nama"><%= item.label %></span>
+              <span class="rincian-jumlah"><%= item.jumlah %></span>
+            </li>
+          <% }) %>
+        </ul>
+      </details>
     </div></div>
   </div>
+
   <div class="col-12 col-lg-6">
     <div class="card kartu-panel h-100"><div class="card-body">
-      <h2 class="h6">Per Status</h2>
+      <div class="kepala-grafik">
+        <h2 class="h6 mb-0">Per Status</h2>
+        <a class="btn btn-sm btn-outline-secondary" href="<%= urlDaftar() %>">Lihat data</a>
+      </div>
       <div class="grafik"><canvas id="grafik-status"></canvas></div>
+      <details class="rincian-grafik">
+        <summary>Lihat rincian angka</summary>
+        <ul class="rincian-angka">
+          <% data.perStatus.forEach((item) => { %>
+            <li>
+              <a class="rincian-nama" href="<%= urlDaftar({ status: item.label !== 'Belum diisi' ? item.label : '' }) %>"><%= item.label %></a>
+              <span class="rincian-jumlah"><%= item.jumlah %></span>
+            </li>
+          <% }) %>
+        </ul>
+      </details>
     </div></div>
   </div>
-  <div class="col-12 col-lg-6">
+
+  <div class="col-12 col-lg-6" id="ulang-tahun">
     <div class="card kartu-panel h-100"><div class="card-body">
-      <h2 class="h6">Ulang Tahun Bulan Ini</h2>
+      <div class="kepala-grafik">
+        <h2 class="h6 mb-0">Ulang Tahun Bulan Ini</h2>
+        <span class="badge text-bg-light"><%= data.ulangTahunBulanIni.jumlah %> orang</span>
+      </div>
       <% if (!data.ulangTahunBulanIni.daftar.length) { %>
         <p class="text-secondary small mb-0">Tidak ada ulang tahun bulan ini.</p>
       <% } else { %>
-        <ul class="list-unstyled mb-0">
+        <ul class="list-unstyled mb-0 daftar-ultah">
           <% data.ulangTahunBulanIni.daftar.forEach((u) => { %>
             <li class="d-flex justify-content-between border-bottom py-2 small">
-              <span><%= u.nama %></span>
+              <a class="text-decoration-none" href="/generus/<%= encodeURIComponent(u.id) %>"><%= u.nama %></a>
               <span class="text-secondary">
                 <%= new Date(u.tanggal + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) %>
                 <% if (u.usia !== null) { %> · <%= u.usia %> th<% } %>
@@ -80,6 +182,26 @@
       <% } %>
     </div></div>
   </div>
+
+  <% const adaHobi = data.perKeterampilan.some((x) => x.label !== 'Belum diisi'); %>
+  <% if (adaHobi) { %>
+    <div class="col-12 col-lg-6">
+      <div class="card kartu-panel h-100"><div class="card-body">
+        <div class="kepala-grafik">
+          <h2 class="h6 mb-0">Hobi / Keterampilan</h2>
+          <span class="small text-secondary">Data terisi</span>
+        </div>
+        <ul class="rincian-angka">
+          <% data.perKeterampilan.filter((x) => x.label !== 'Belum diisi').forEach((item) => { %>
+            <li>
+              <span class="rincian-nama"><%= item.label %></span>
+              <span class="rincian-jumlah"><%= item.jumlah %></span>
+            </li>
+          <% }) %>
+        </ul>
+      </div></div>
+    </div>
+  <% } %>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>

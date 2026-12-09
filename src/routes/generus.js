@@ -48,6 +48,7 @@ function filtersFromQuery(query) {
     jenisKelamin: query.jenisKelamin || '',
     aktif: query.aktif || '',
     duplikat: query.duplikat || '',
+    foto: query.foto || '',
     urut: query.urut || 'nama',
     arah: query.arah || 'asc',
     halaman: query.halaman || 1,
@@ -81,6 +82,15 @@ router.get('/:id', requireAuth, (req, res, next) => {
   try {
     const detail = getGenerus(res.locals.currentUser, req.params.id);
     return res.render('generus/detail', { title: detail.baris.nama, detail });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.get('/:id/kartu', requireAuth, (req, res, next) => {
+  try {
+    const detail = getGenerus(res.locals.currentUser, req.params.id);
+    return res.render('generus/kartu', { title: `Kartu ${detail.baris.nama}`, baris: detail.baris, layout: false });
   } catch (err) {
     return next(err);
   }

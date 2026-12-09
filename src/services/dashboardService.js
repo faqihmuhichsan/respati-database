@@ -67,18 +67,28 @@ function getDashboard(user) {
     .filter(Boolean)
     .sort((a, b) => a.hari - b.hari);
 
+  const kelasHitung = hitungPer(rows, 'kelas');
+  const kelasMap = new Map(kelasHitung.map((item) => [item.label, item.jumlah]));
+  const perKelasRinci = CONFIG.KELAS_ORDER.map((label) => ({ label, jumlah: kelasMap.get(label) || 0 }));
+  for (const item of kelasHitung) {
+    if (!CONFIG.KELAS_ORDER.includes(item.label)) perKelasRinci.push(item);
+  }
+
   return {
     total: rows.length,
     aktif: active.length,
     nonaktif: rows.length - active.length,
     kemungkinanDuplikat: rows.filter((row) => row.kemungkinanDuplikat).length,
+    belumFoto: rows.filter((row) => !row.adaFoto).length,
     perJenisKelamin: hitungPer(rows, 'jenisKelamin'),
     perKelas: hitungPer(rows, 'kelas'),
+    perKelasRinci,
+    perKeterampilan: hitungPer(rows, 'keterampilan').slice(0, 8),
     perDesa: hitungPer(rows, 'desa'),
     perKelompok: hitungPer(rows, 'kelompok').slice(0, 10),
     perStatus: hitungPer(rows, 'status'),
     perRentangUsia: hitungRentangUsia(rows),
-    ulangTahunBulanIni: { jumlah: birthdays.length, daftar: birthdays.slice(0, 50) },
+    ulangTahunBulanIni: { jumlah: birthdays.length, daftar: birthdays.slice(0, 12) },
     lingkup: labelLingkup(user),
     diperbaruiPada: new Date().toISOString(),
   };

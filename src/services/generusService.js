@@ -56,8 +56,10 @@ function mapRow(row) {
     fotoId: row.foto_id || '',
     fotoPath: row.foto_path || '',
     noHP: row.no_hp || '',
+    adaFoto: Boolean((row.foto_path || '') || (row.foto_id || '')),
     aktif: Boolean(row.aktif),
     catatan: row.catatan || '',
+    keterampilan: row.keterampilan || '',
     kemungkinanDuplikat: Boolean(row.kemungkinan_duplikat),
     dibuatPada: row.dibuat_pada,
     diubahPada: row.diubah_pada,
@@ -73,11 +75,11 @@ function buildFilter(user, f = {}) {
   const cari = trimStr(f.cari);
   if (cari) {
     if (canViewSensitive(user)) {
-      clauses.push('(nama LIKE ? OR email LIKE ?)');
-      params.push(`%${cari}%`, `%${cari}%`);
+      clauses.push('(nama LIKE ? OR email LIKE ? OR keterampilan LIKE ?)');
+      params.push(`%${cari}%`, `%${cari}%`, `%${cari}%`);
     } else {
-      clauses.push('nama LIKE ?');
-      params.push(`%${cari}%`);
+      clauses.push('(nama LIKE ? OR keterampilan LIKE ?)');
+      params.push(`%${cari}%`, `%${cari}%`);
     }
   }
   if (trimStr(f.desa)) {
@@ -107,6 +109,9 @@ function buildFilter(user, f = {}) {
   }
   if (f.duplikat === 'true' || f.duplikat === true) {
     clauses.push('kemungkinan_duplikat = 1');
+  }
+  if (trimStr(f.foto) === 'kosong') {
+    clauses.push("(COALESCE(foto_path, '') = '' AND COALESCE(foto_id, '') = '')");
   }
   return { where: clauses.join(' AND '), params };
 }
@@ -201,6 +206,7 @@ function validateData(data) {
   }
   if (data.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) errors.push('Format email tidak benar.');
   if (data.noHP && !/^[0-9+\-\s]{8,20}$/.test(data.noHP)) errors.push('Nomor HP hanya boleh angka, 8 sampai 20 karakter.');
+  if (data.keterampilan && data.keterampilan.length > 80) errors.push('Hobi atau keterampilan maksimal 80 huruf.');
 
   const ref = getReference();
   const map = {
@@ -239,6 +245,7 @@ function normalizeInput(input) {
     kelompok: normalizeSpaces(d.kelompok),
     noHP: trimStr(d.noHP),
     catatan: trimStr(d.catatan),
+    keterampilan: trimStr(d.keterampilan),
     aktif: d.aktif === undefined ? true : d.aktif === true || d.aktif === 'true' || d.aktif === 'on' || d.aktif === '1',
   };
 }
@@ -322,24 +329,24 @@ function saveGenerus(user, input, fotoPath) {
     db.prepare(
       `UPDATE generus SET nama=?, email=?, tempat_lahir=?, tanggal_lahir=?, jenis_kelamin=?,
         status=?, kelas=?, desa=?, kelompok=?, foto_path=?, foto_id=?, no_hp=?, aktif=?, catatan=?,
-        kemungkinan_duplikat=?, diubah_pada=?, diubah_oleh=? WHERE id=?`
+        keterampilan=?, kemungkinan_duplikat=?, diubah_pada=?, diubah_oleh=? WHERE id=?`
     ).run(
       data.nama, data.email, data.tempatLahir, data.tanggalLahir, data.jenisKelamin,
       data.status, data.kelas, data.desa, data.kelompok, fotoPathFinal, fotoIdFinal, data.noHP,
-      data.aktif ? 1 : 0, data.catatan, dup, stamp, email, old.id
+      data.aktif ? 1 : 0, data.catatan, data.keterampilan, dup, stamp, email, old.id
     );
     writeLog({ email, aksi: CONFIG.ACTIONS.UPDATE, targetId: old.id, detail: `Ubah data ${data.nama}` });
   } else {
     id = nextId();
     db.prepare(
       `INSERT INTO generus (id, nama, email, tempat_lahir, tanggal_lahir, jenis_kelamin, status,
-        kelas, desa, kelompok, foto_path, foto_id, no_hp, aktif, catatan, kemungkinan_duplikat,
-        dibuat_pada, diubah_pada, diubah_oleh)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        kelas, desa, kelompok, foto_path, foto_id, no_hp, aktif, catatan, keterampilan,
+        kemungkinan_duplikat, dibuat_pada, diubah_pada, diubah_oleh)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     ).run(
       id, data.nama, data.email, data.tempatLahir, data.tanggalLahir, data.jenisKelamin,
       data.status, data.kelas, data.desa, data.kelompok, fotoPathFinal, fotoIdFinal, data.noHP,
-      data.aktif ? 1 : 0, data.catatan, dup, stamp, stamp, email
+      data.aktif ? 1 : 0, data.catatan, data.keterampilan, dup, stamp, stamp, email
     );
     writeLog({ email, aksi: CONFIG.ACTIONS.CREATE, targetId: id, detail: `Tambah data ${data.nama}` });
   }
