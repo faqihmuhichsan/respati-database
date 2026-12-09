@@ -1,0 +1,37 @@
+<%- include('../partials/head', { title }) %>
+<%
+  const tanggal = (iso) => iso ? new Date(iso + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : '—';
+%>
+
+<div class="row justify-content-center">
+  <div class="col-12 col-md-8 col-lg-6">
+    <div class="card kartu-panel">
+      <div class="card-body p-4">
+        <div class="text-center mb-3">
+          <span class="badge text-bg-light mb-2">Presensi Acara</span>
+          <h1 class="h4 mb-1"><%= acara.nama %></h1>
+          <div class="small text-secondary"><%= tanggal(acara.tanggal) %><% if (acara.lokasi) { %> · <%= acara.lokasi %><% } %></div>
+        </div>
+
+        <% if (!sah) { %>
+          <div class="alert alert-danger mb-0">
+            QR ini tidak berlaku atau sudah kedaluwarsa. Minta admin menampilkan QR acara yang baru, lalu pindai lagi.
+          </div>
+        <% } else if (sudah) { %>
+          <div class="alert alert-success mb-0">
+            Anda sudah tercatat hadir di acara ini. Terima kasih.
+          </div>
+          <a class="btn btn-outline-secondary w-100 mt-3" href="/presensi/saya">Lihat riwayat presensi</a>
+        <% } else { %>
+          <form method="post" action="/presensi/acara/<%= acara.id %>">
+            <input type="hidden" name="t" value="<%= token %>">
+            <button class="btn btn-teal w-100" type="submit"><i class="bi bi-check2-circle"></i> Saya hadir</button>
+          </form>
+          <p class="small text-secondary text-center mt-3 mb-0">Tekan tombol hanya bila Anda benar-benar hadir di acara ini.</p>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/foot') %>

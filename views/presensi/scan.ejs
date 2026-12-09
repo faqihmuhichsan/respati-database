@@ -1,0 +1,159 @@
+<%- include('../partials/head', { title }) %>
+<%
+  const tanggal = (iso) => iso ? new Date(iso + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : '—';
+%>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <a class="btn btn-sm btn-outline-secondary tombol-kembali" href="/presensi/<%= acara.id %>"><i class="bi bi-arrow-left"></i> Kembali ke acara</a>
+    <h1 class="h4 mb-0 mt-1">Pindai QR generus</h1>
+    <div class="small text-secondary"><%= acara.nama %> · <%= tanggal(acara.tanggal) %></div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-12 col-lg-6">
+    <div class="card kartu-panel">
+      <div class="card-body">
+        <div class="pemindai">
+          <video id="kamera" playsinline muted></video>
+          <div class="pemindai-bingkai" aria-hidden="true"></div>
+        </div>
+        <div class="d-flex flex-wrap gap-2 mt-3">
+          <button class="btn btn-teal btn-sm" type="button" id="tombol-mulai"><i class="bi bi-camera-video"></i> Nyalakan kamera</button>
+          <button class="btn btn-outline-secondary btn-sm" type="button" id="tombol-henti" disabled><i class="bi bi-stop-circle"></i> Hentikan</button>
+        </div>
+        <p class="small text-secondary mt-2 mb-0" id="status-kamera">Kamera belum menyala.</p>
+
+        <hr>
+
+        <form id="form-manual" class="row g-2 align-items-end">
+          <div class="col-8">
+            <label class="form-label small" for="kode">Atau ketik kode / ID generus</label>
+            <input class="form-control" id="kode" name="kode" placeholder="GNR-0001" autocomplete="off">
+          </div>
+          <div class="col-4">
+            <button class="btn btn-outline-secondary w-100" type="submit">Catat</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-6">
+    <div class="card kartu-panel h-100">
+      <div class="card-body">
+        <h2 class="h6 mb-2">Hasil pindai</h2>
+        <p class="small text-secondary">Setiap QR hanya dicatat satu kali per acara.</p>
+        <ul class="list-unstyled mb-0" id="hasil-pindai"></ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var video = document.getElementById('kamera');
+    var statusEl = document.getElementById('status-kamera');
+    var mulaiBtn = document.getElementById('tombol-mulai');
+    var hentiBtn = document.getElementById('tombol-henti');
+    var daftar = document.getElementById('hasil-pindai');
+    var form = document.getElementById('form-manual');
+    var input = document.getElementById('kode');
+    var stream = null;
+    var detektor = null;
+    var timer = null;
+    var terakhir = { kode: '', waktu: 0 };
+    var url = location.pathname;
+
+    function pesan(teks, jenis) {
+      var li = document.createElement('li');
+      li.className = 'border-bottom py-2';
+      var badge = jenis === 'baru' ? 'text-bg-success' : jenis === 'ulang' ? 'text-bg-warning' : 'text-bg-danger';
+      li.innerHTML = '<span class="badge ' + badge + '">' + (jenis === 'baru' ? 'Hadir' : jenis === 'ulang' ? 'Sudah' : 'Gagal') + '</span> ' +
+        '<span class="fw-semibold"></span><div class="small text-secondary"></div>';
+      li.querySelector('.fw-semibold').textContent = teks;
+      li.querySelector('.small').textContent = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+      daftar.insertBefore(li, daftar.firstChild);
+    }
+
+    function kirim(kode) {
+      var sekarang = Date.now();
+      if (kode === terakhir.kode && sekarang - terakhir.waktu < 4000) return;
+      terakhir = { kode: kode, waktu: sekarang };
+      fetch(url, {
+        method: 'POST',
+        headers: { 'content-type': 'application/x-www-form-urlencoded', 'accept': 'application/json' },
+        body: 'kode=' + encodeURIComponent(kode)
+      })
+        .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+        .then(function (hasil) {
+          if (hasil.ok && hasil.d.ok) pesan(hasil.d.pesan, hasil.d.baru ? 'baru' : 'ulang');
+          else pesan((hasil.d && hasil.d.pesan) || 'QR tidak dikenal.', 'gagal');
+          if (navigator.vibrate) navigator.vibrate(hasil.ok ? 60 : [60, 60, 60]);
+        })
+        .catch(function () { pesan('Gagal menghubungi server.', 'gagal'); });
+    }
+
+    function pindai() {
+      if (!detektor || video.readyState < 2) return;
+      detektor.detect(video).then(function (kode) {
+        if (kode && kode.length) kirim(kode[0].rawValue);
+      }).catch(function () {});
+    }
+
+    function mulai() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        statusEl.textContent = 'Browser ini tidak bisa membuka kamera. Pakai kolom kode di bawah.';
+        return;
+      }
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false })
+        .then(function (s) {
+          stream = s;
+          video.srcObject = s;
+          return video.play();
+        })
+        .then(function () {
+          mulaiBtn.disabled = true;
+          hentiBtn.disabled = false;
+          if ('BarcodeDetector' in window) {
+            detektor = new window.BarcodeDetector({ formats: ['qr_code'] });
+            timer = setInterval(pindai, 400);
+            statusEl.textContent = 'Kamera menyala. Arahkan ke QR generus.';
+          } else {
+            statusEl.textContent = 'Browser ini belum bisa membaca QR otomatis. Pakai kolom kode di bawah.';
+          }
+        })
+        .catch(function () {
+          statusEl.textContent = 'Kamera tidak bisa dibuka. Izinkan akses kamera, atau pakai kolom kode.';
+        });
+    }
+
+    function henti() {
+      if (timer) clearInterval(timer);
+      timer = null;
+      detektor = null;
+      if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
+      stream = null;
+      video.srcObject = null;
+      mulaiBtn.disabled = false;
+      hentiBtn.disabled = true;
+      statusEl.textContent = 'Kamera dimatikan.';
+    }
+
+    mulaiBtn.addEventListener('click', mulai);
+    hentiBtn.addEventListener('click', henti);
+    window.addEventListener('pagehide', henti);
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var kode = input.value.trim();
+      if (!kode) return;
+      kirim(kode);
+      input.value = '';
+      input.focus();
+    });
+  })();
+</script>
+
+<%- include('../partials/foot') %>

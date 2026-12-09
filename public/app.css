@@ -518,3 +518,52 @@ body.kursor-aktif .kursor-cincin { opacity: 1; }
 
 /* ---------- Halaman galat ---------- */
 .error-page { min-height: 100vh; background: var(--bg); display: flex; align-items: center; justify-content: center; padding: 24px; }
+
+/* ---------- Presensi QR ---------- */
+.qr-gambar {
+  width: 100%;
+  max-width: 300px;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+  padding: 8px;
+}
+.qr-kecil {
+  width: 96px;
+  height: 96px;
+  flex: none;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  padding: 4px;
+}
+.qr-panel {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #f8fbf8;
+}
+.angka-kecil { font-size: 26px; font-weight: 800; line-height: 1.1; }
+.tabel-gulir { max-height: 380px; overflow: auto; }
+.pemindai {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #0b1f16;
+  aspect-ratio: 4 / 3;
+}
+.pemindai video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pemindai-bingkai {
+  position: absolute;
+  inset: 16%;
+  border: 3px solid rgba(255, 255, 255, .9);
+  border-radius: 16px;
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, .22);
+  pointer-events: none;
+}
+details.card > summary { cursor: pointer; list-style: none; }
+details.card > summary::-webkit-details-marker { display: none; }

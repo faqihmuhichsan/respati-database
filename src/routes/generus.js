@@ -4,7 +4,7 @@ const fs = require('fs');
 const crypto = require('crypto');
 const multer = require('multer');
 const { CONFIG } = require('../config');
-const { requireAuth, requireManageData, requireRole, setFlash } = require('../middleware/auth');
+const { requireAuth, requireManageData, requireRole, requireStaff, setFlash } = require('../middleware/auth');
 const {
   listGenerus,
   getGenerus,
@@ -12,7 +12,9 @@ const {
   setActive,
   deletePermanent,
   getReference,
+  findRow,
 } = require('../services/generusService');
+const { qrDataUrl, kodeGenerus } = require('../services/presensiService');
 const { syncPhotosFromFolder } = require('../services/driveFolderService');
 
 const router = express.Router();
@@ -56,13 +58,13 @@ function filtersFromQuery(query) {
   };
 }
 
-router.get('/', requireAuth, (req, res) => {
+router.get('/', requireAuth, requireStaff, (req, res) => {
   const filters = filtersFromQuery(req.query);
   const hasil = listGenerus(res.locals.currentUser, filters);
   return res.render('generus/list', { title: 'Data Generus', filters, hasil });
 });
 
-router.get('/baru', requireAuth, requireManageData, (req, res) => {
+router.get('/baru', requireAuth, requireStaff, requireManageData, (req, res) => {
   const data = {
     id: '', nama: '', email: '', tempatLahir: '', tanggalLahir: '', jenisKelamin: '',
     status: '', kelas: '', desa: res.locals.currentUser.desa || '', kelompok: '', noHP: '',
@@ -78,25 +80,29 @@ router.get('/baru', requireAuth, requireManageData, (req, res) => {
   });
 });
 
-router.get('/:id', requireAuth, (req, res, next) => {
+router.get('/:id', requireAuth, async (req, res, next) => {
   try {
     const detail = getGenerus(res.locals.currentUser, req.params.id);
-    return res.render('generus/detail', { title: detail.baris.nama, detail });
+    const row = findRow(detail.baris.id);
+    const qr = row ? await qrDataUrl(kodeGenerus(row), 300) : '';
+    return res.render('generus/detail', { title: detail.baris.nama, detail, qr });
   } catch (err) {
     return next(err);
   }
 });
 
-router.get('/:id/kartu', requireAuth, (req, res, next) => {
+router.get('/:id/kartu', requireAuth, async (req, res, next) => {
   try {
     const detail = getGenerus(res.locals.currentUser, req.params.id);
-    return res.render('generus/kartu', { title: `Kartu ${detail.baris.nama}`, baris: detail.baris, layout: false });
+    const row = findRow(detail.baris.id);
+    const qr = row ? await qrDataUrl(kodeGenerus(row), 300) : '';
+    return res.render('generus/kartu', { title: `Kartu ${detail.baris.nama}`, baris: detail.baris, qr, layout: false });
   } catch (err) {
     return next(err);
   }
 });
 
-router.get('/:id/ubah', requireAuth, requireManageData, (req, res, next) => {
+router.get('/:id/ubah', requireAuth, requireStaff, requireManageData, (req, res, next) => {
   try {
     const detail = getGenerus(res.locals.currentUser, req.params.id);
     return res.render('generus/form', {
@@ -112,7 +118,7 @@ router.get('/:id/ubah', requireAuth, requireManageData, (req, res, next) => {
   }
 });
 
-router.post('/simpan', requireAuth, requireManageData, (req, res, next) => {
+router.post('/simpan', requireAuth, requireStaff, requireManageData, (req, res, next) => {
   upload.single('foto')(req, res, (uploadErr) => {
     if (uploadErr) {
       return res.status(400).render('generus/form', {
@@ -150,7 +156,7 @@ router.post('/simpan', requireAuth, requireManageData, (req, res, next) => {
   });
 });
 
-router.post('/sinkron-foto', requireAuth, requireRole(CONFIG.ROLES.SUPER_ADMIN), async (req, res) => {
+router.post('/sinkron-foto', requireAuth, requireStaff, requireRole(CONFIG.ROLES.SUPER_ADMIN), async (req, res) => {
   try {
     const hasil = await syncPhotosFromFolder(req.body.folder, { dryRun: false, email: res.locals.currentUser.email });
     setFlash(
@@ -164,7 +170,7 @@ router.post('/sinkron-foto', requireAuth, requireRole(CONFIG.ROLES.SUPER_ADMIN),
   res.redirect('/generus');
 });
 
-router.post('/:id/aktif', requireAuth, requireManageData, (req, res, next) => {
+router.post('/:id/aktif', requireAuth, requireStaff, requireManageData, (req, res, next) => {
   try {
     const aktif = req.body.aktif === 'true';
     setActive(res.locals.currentUser, req.params.id, aktif);
@@ -175,7 +181,7 @@ router.post('/:id/aktif', requireAuth, requireManageData, (req, res, next) => {
   }
 });
 
-router.post('/:id/hapus', requireAuth, requireRole(CONFIG.ROLES.SUPER_ADMIN), (req, res, next) => {
+router.post('/:id/hapus', requireAuth, requireStaff, requireRole(CONFIG.ROLES.SUPER_ADMIN), (req, res, next) => {
   try {
     deletePermanent(res.locals.currentUser, req.params.id);
     setFlash(req, 'success', 'Data dihapus permanen.');

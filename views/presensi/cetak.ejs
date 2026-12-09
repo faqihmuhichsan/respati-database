@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rekap Presensi <%= data.acara.nama %></title>
+  <style>
+    :root { --hijau: #0a6b3d; --hijau-tua: #04371f; --garis: #dfe9e2; --teks: #12271d; --redup: #647a6f; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 24px; background: #f3f7f3; color: var(--teks); font-family: "Plus Jakarta Sans", "Segoe UI", Arial, sans-serif; font-size: 11px; }
+    .lembar { max-width: 820px; margin: 0 auto; background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 18px 45px -30px rgba(10, 60, 35, .45); }
+    .kepala { display: flex; align-items: center; gap: 12px; padding: 16px 20px; background: linear-gradient(120deg, var(--hijau-tua), var(--hijau)); color: #fff; }
+    .kepala img { width: 42px; height: 42px; border-radius: 10px; background: #fff; padding: 2px; }
+    .kepala h1 { margin: 0; font-size: 17px; }
+    .kepala p { margin: 2px 0 0; font-size: 10px; opacity: .85; }
+    .kepala .kanan { margin-left: auto; text-align: right; font-size: 9.5px; line-height: 1.5; }
+    .isi { padding: 16px 20px 20px; }
+    .ringkas { display: flex; gap: 6px; margin-bottom: 12px; }
+    .kartu { flex: 1; border: 1px solid var(--garis); border-radius: 8px; padding: 7px 9px; background: #fbfdfb; }
+    .kartu b { display: block; font-size: 15px; color: var(--hijau-tua); }
+    .kartu small { color: var(--redup); font-size: 8px; text-transform: uppercase; letter-spacing: .05em; font-weight: 700; }
+    h2 { font-size: 11px; margin: 14px 0 6px; }
+    table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    thead th { background: var(--hijau-tua); color: #fff; font-size: 8px; text-transform: uppercase; letter-spacing: .04em; text-align: left; padding: 5px 6px; }
+    tbody td { padding: 4px 6px; border-bottom: 1px solid var(--garis); vertical-align: top; word-break: break-word; }
+    tbody tr:nth-child(even) td { background: #f8fbf8; }
+    .kaki { display: flex; justify-content: space-between; gap: 10px; margin-top: 12px; padding-top: 8px; border-top: 1px dashed var(--garis); color: var(--redup); font-size: 9px; }
+    .alat { display: flex; gap: 8px; justify-content: flex-end; max-width: 820px; margin: 0 auto 12px; }
+    .alat button { border: 1px solid var(--garis); background: #fff; border-radius: 9px; padding: 7px 13px; font-size: 11px; font-weight: 600; cursor: pointer; }
+    .alat button.utama { background: var(--hijau); border-color: var(--hijau); color: #fff; }
+    @page { size: A4 portrait; margin: 10mm; }
+    @media print {
+      body { padding: 0; background: #fff; }
+      .alat { display: none; }
+      .lembar { box-shadow: none; border-radius: 0; max-width: none; }
+      .kepala { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      thead { display: table-header-group; }
+      tr { page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="alat">
+    <button class="utama" onclick="window.print()">&#128424; Cetak</button>
+    <button onclick="window.close()">Tutup</button>
+  </div>
+
+  <div class="lembar">
+    <div class="kepala">
+      <img src="/logo.webp" alt="Logo Respati">
+      <div>
+        <h1>Rekap Presensi</h1>
+        <p><%= data.acara.nama %></p>
+      </div>
+      <div class="kanan">
+        <%= new Date(data.acara.tanggal + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) %><br>
+        <% if (data.acara.lokasi) { %><%= data.acara.lokasi %><br><% } %>
+        Dicetak <%= new Date().toLocaleString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) %>
+      </div>
+    </div>
+
+    <div class="isi">
+      <div class="ringkas">
+        <div class="kartu"><small>Hadir</small><b><%= data.hadir.length %></b></div>
+        <div class="kartu"><small>Belum hadir</small><b><%= data.belum.length %></b></div>
+        <div class="kartu"><small>Total aktif</small><b><%= data.totalAktif %></b></div>
+        <div class="kartu"><small>Kehadiran</small><b><%= data.persen %>%</b></div>
+      </div>
+
+      <h2>Daftar hadir (<%= data.hadir.length %>)</h2>
+      <% if (!data.hadir.length) { %>
+        <p>Belum ada yang hadir.</p>
+      <% } else { %>
+        <table>
+          <colgroup><col style="width:8%"><col style="width:30%"><col style="width:18%"><col style="width:18%"><col style="width:14%"><col style="width:12%"></colgroup>
+          <thead><tr><th>No</th><th>Nama</th><th>Desa</th><th>Kelompok</th><th>Waktu</th><th>Metode</th></tr></thead>
+          <tbody>
+            <% data.hadir.forEach((h, i) => { %>
+              <tr>
+                <td><%= i + 1 %></td>
+                <td><%= h.nama %><div style="color:#647a6f;font-size:8px"><%= h.id %></div></td>
+                <td><%= h.desa || '—' %></td>
+                <td><%= h.kelompok || '—' %></td>
+                <td><%= new Date(h.waktu).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) %></td>
+                <td><%= h.metode === 'MANDIRI' ? 'Mandiri' : 'Admin' %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      <% } %>
+
+      <h2>Belum hadir (<%= data.belum.length %>)</h2>
+      <% if (!data.belum.length) { %>
+        <p>Semua generus aktif sudah hadir.</p>
+      <% } else { %>
+        <table>
+          <colgroup><col style="width:8%"><col style="width:42%"><col style="width:25%"><col style="width:25%"></colgroup>
+          <thead><tr><th>No</th><th>Nama</th><th>Desa</th><th>Kelompok</th></tr></thead>
+          <tbody>
+            <% data.belum.forEach((b, i) => { %>
+              <tr>
+                <td><%= i + 1 %></td>
+                <td><%= b.nama %><div style="color:#647a6f;font-size:8px"><%= b.id %></div></td>
+                <td><%= b.desa || '—' %></td>
+                <td><%= b.kelompok || '—' %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      <% } %>
+
+      <div class="kaki">
+        <span>Muda-Mudi Daerah Purwokerto · Database Respati</span>
+        <span>Rekap presensi resmi</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-  <link rel="stylesheet" href="/app.css?v=10">
+  <link rel="stylesheet" href="/app.css?v=11">
 </head>
 <body>
 <%
@@ -19,7 +19,9 @@
   const diDaftar = halaman === '/generus';
   const diTambah = halaman === '/generus/baru' || halaman.endsWith('/ubah');
   const diPengguna = halaman.indexOf('/pengguna') === 0;
-  const bolehUbahData = currentUser && currentUser.peran !== roles.VIEWER;
+  const diPresensi = halaman.indexOf('/presensi') === 0;
+  const staf = currentUser && currentUser.peran !== roles.GENERUS;
+  const bolehUbahData = staf && currentUser.peran !== roles.VIEWER;
   const namaDepan = currentUser ? currentUser.nama.split(' ')[0] : '';
   const inisialDari = (nama) => String(nama || '?')
     .split(/\s+/).filter(Boolean).slice(0, 2).map((k) => k[0]).join('').toUpperCase() || '?';
@@ -34,7 +36,7 @@
   const daftarAkun = accounts || [];
 %>
 <aside class="sidebar d-none d-lg-flex">
-  <a class="sidebar-brand" href="/dashboard">
+  <a class="sidebar-brand" href="<%= staf ? '/dashboard' : '/presensi/saya' %>">
     <img src="/logo.webp" alt="Logo Respati" width="44" height="44">
     <span>
       <strong>Database Respati</strong>
@@ -44,20 +46,29 @@
 
   <nav class="sidebar-nav">
     <span class="nav-label">Menu</span>
-    <a class="nav-item <%= diDashboard ? 'aktif' : '' %>" href="/dashboard">
-      <i class="bi bi-grid-1x2"></i> Dashboard
-    </a>
-    <a class="nav-item <%= diDaftar ? 'aktif' : '' %>" href="/generus">
-      <i class="bi bi-people"></i> Data Generus
-    </a>
-    <% if (bolehUbahData) { %>
-      <a class="nav-item <%= diTambah ? 'aktif' : '' %>" href="/generus/baru">
-        <i class="bi bi-person-plus"></i> Tambah Generus
+    <% if (staf) { %>
+      <a class="nav-item <%= diDashboard ? 'aktif' : '' %>" href="/dashboard">
+        <i class="bi bi-grid-1x2"></i> Dashboard
       </a>
-    <% } %>
-    <% if (currentUser && currentUser.peran === roles.SUPER_ADMIN) { %>
-      <a class="nav-item <%= diPengguna ? 'aktif' : '' %>" href="/pengguna">
-        <i class="bi bi-person-gear"></i> Kelola Pengguna
+      <a class="nav-item <%= diDaftar ? 'aktif' : '' %>" href="/generus">
+        <i class="bi bi-people"></i> Data Generus
+      </a>
+      <% if (bolehUbahData) { %>
+        <a class="nav-item <%= diTambah ? 'aktif' : '' %>" href="/generus/baru">
+          <i class="bi bi-person-plus"></i> Tambah Generus
+        </a>
+      <% } %>
+      <a class="nav-item <%= diPresensi ? 'aktif' : '' %>" href="/presensi">
+        <i class="bi bi-qr-code-scan"></i> Presensi Acara
+      </a>
+      <% if (currentUser && currentUser.peran === roles.SUPER_ADMIN) { %>
+        <a class="nav-item <%= diPengguna ? 'aktif' : '' %>" href="/pengguna">
+          <i class="bi bi-person-gear"></i> Kelola Pengguna
+        </a>
+      <% } %>
+    <% } else { %>
+      <a class="nav-item <%= diPresensi ? 'aktif' : '' %>" href="/presensi/saya">
+        <i class="bi bi-qr-code"></i> Presensi Saya
       </a>
     <% } %>
   </nav>
@@ -107,7 +118,7 @@
 </aside>
 
 <header class="appbar d-lg-none">
-  <a class="appbar-brand" href="/dashboard">
+  <a class="appbar-brand" href="<%= staf ? '/dashboard' : '/presensi/saya' %>">
     <img src="/logo.webp" alt="Logo Respati" width="34" height="34">
     <span>Database Respati</span>
   </a>

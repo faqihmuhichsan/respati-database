@@ -7,23 +7,34 @@
   const aktifDaftar = halamanKaki === '/generus';
   const aktifTambah = halamanKaki === '/generus/baru' || halamanKaki.endsWith('/ubah');
   const aktifPengguna = halamanKaki.indexOf('/pengguna') === 0;
-  const bolehUbahKaki = currentUser && currentUser.peran !== roles.VIEWER;
+  const aktifPresensi = halamanKaki.indexOf('/presensi') === 0;
+  const stafKaki = currentUser && currentUser.peran !== roles.GENERUS;
+  const bolehUbahKaki = stafKaki && currentUser.peran !== roles.VIEWER;
 %>
 <nav class="bottomnav d-lg-none">
-  <a class="<%= aktifDashboard ? 'aktif' : '' %>" href="/dashboard">
-    <i class="bi bi-grid-1x2"></i><span>Dashboard</span>
-  </a>
-  <a class="<%= aktifDaftar ? 'aktif' : '' %>" href="/generus">
-    <i class="bi bi-people"></i><span>Data</span>
-  </a>
-  <% if (bolehUbahKaki) { %>
-    <a class="<%= aktifTambah ? 'aktif' : '' %>" href="/generus/baru">
-      <i class="bi bi-person-plus"></i><span>Tambah</span>
+  <% if (stafKaki) { %>
+    <a class="<%= aktifDashboard ? 'aktif' : '' %>" href="/dashboard">
+      <i class="bi bi-grid-1x2"></i><span>Dashboard</span>
     </a>
-  <% } %>
-  <% if (currentUser && currentUser.peran === roles.SUPER_ADMIN) { %>
-    <a class="<%= aktifPengguna ? 'aktif' : '' %>" href="/pengguna">
-      <i class="bi bi-person-gear"></i><span>Pengguna</span>
+    <a class="<%= aktifDaftar ? 'aktif' : '' %>" href="/generus">
+      <i class="bi bi-people"></i><span>Data</span>
+    </a>
+    <% if (bolehUbahKaki) { %>
+      <a class="<%= aktifTambah ? 'aktif' : '' %>" href="/generus/baru">
+        <i class="bi bi-person-plus"></i><span>Tambah</span>
+      </a>
+    <% } %>
+    <a class="<%= aktifPresensi ? 'aktif' : '' %>" href="/presensi">
+      <i class="bi bi-qr-code-scan"></i><span>Presensi</span>
+    </a>
+    <% if (currentUser && currentUser.peran === roles.SUPER_ADMIN) { %>
+      <a class="<%= aktifPengguna ? 'aktif' : '' %>" href="/pengguna">
+        <i class="bi bi-person-gear"></i><span>Pengguna</span>
+      </a>
+    <% } %>
+  <% } else { %>
+    <a class="<%= aktifPresensi ? 'aktif' : '' %>" href="/presensi/saya">
+      <i class="bi bi-qr-code"></i><span>Presensi Saya</span>
     </a>
   <% } %>
 </nav>

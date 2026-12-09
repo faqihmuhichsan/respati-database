@@ -4,6 +4,7 @@
  */
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 const Database = require('better-sqlite3');
 const { CONFIG } = require('./config');
 
@@ -84,6 +85,31 @@ function migrate(database) {
     CREATE INDEX IF NOT EXISTS idx_generus_tgl ON generus(tanggal_lahir);
     CREATE INDEX IF NOT EXISTS idx_log_waktu ON log(waktu);
     CREATE INDEX IF NOT EXISTS idx_log_target ON log(target_id);
+
+    CREATE TABLE IF NOT EXISTS acara (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      nama TEXT NOT NULL,
+      tanggal TEXT NOT NULL,
+      lokasi TEXT,
+      aktif INTEGER NOT NULL DEFAULT 1,
+      dibuat_pada TEXT NOT NULL,
+      dibuat_oleh TEXT
+    );
+
+    CREATE TABLE IF NOT EXISTS presensi (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      acara_id INTEGER NOT NULL,
+      generus_id TEXT NOT NULL,
+      waktu TEXT NOT NULL,
+      metode TEXT NOT NULL DEFAULT 'MANDIRI',
+      dicatat_oleh TEXT,
+      UNIQUE(acara_id, generus_id),
+      FOREIGN KEY (acara_id) REFERENCES acara(id) ON DELETE CASCADE,
+      FOREIGN KEY (generus_id) REFERENCES generus(id) ON DELETE CASCADE
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_presensi_acara ON presensi(acara_id);
+    CREATE INDEX IF NOT EXISTS idx_presensi_generus ON presensi(generus_id);
   `);
 
   // Kolom baru untuk database lama: tambah hanya bila belum ada.
@@ -93,6 +119,32 @@ function migrate(database) {
   }
   if (!columns.includes('keterampilan')) {
     database.exec('ALTER TABLE generus ADD COLUMN keterampilan TEXT');
+  }
+  if (!columns.includes('qr_token')) {
+    database.exec('ALTER TABLE generus ADD COLUMN qr_token TEXT');
+  }
+
+  // Akun generus memakai username (ID generus), bukan email.
+  const userColumns = database.prepare('PRAGMA table_info(pengguna)').all().map((col) => col.name);
+  if (!userColumns.includes('username')) {
+    database.exec('ALTER TABLE pengguna ADD COLUMN username TEXT');
+  }
+  if (!userColumns.includes('generus_id')) {
+    database.exec('ALTER TABLE pengguna ADD COLUMN generus_id TEXT');
+  }
+  database.exec(`
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_pengguna_username ON pengguna(username);
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_pengguna_generus ON pengguna(generus_id);
+  `);
+
+  // Setiap generus butuh token QR tetap untuk presensi.
+  const tanpaToken = database.prepare("SELECT id FROM generus WHERE COALESCE(qr_token, '') = ''").all();
+  if (tanpaToken.length) {
+    const isi = database.prepare('UPDATE generus SET qr_token = ? WHERE id = ?');
+    const tx = database.transaction(() => {
+      for (const row of tanpaToken) isi.run(crypto.randomBytes(9).toString('hex'), row.id);
+    });
+    tx();
   }
 }
 

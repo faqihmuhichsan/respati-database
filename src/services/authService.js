@@ -9,17 +9,26 @@ function findUserByEmail(email) {
   return db.prepare('SELECT * FROM pengguna WHERE email = ?').get(normalizeEmail(email));
 }
 
+/** Login boleh pakai email (admin) atau username/ID generus (GNR-0001). */
+function findUserByLogin(identifier) {
+  const db = getDb();
+  const s = trimStr(identifier);
+  if (!s) return null;
+  if (s.includes('@')) return db.prepare('SELECT * FROM pengguna WHERE email = ?').get(normalizeEmail(s));
+  return db.prepare('SELECT * FROM pengguna WHERE username = ?').get(s.toUpperCase());
+}
+
 function sanitizeUser(user) {
   if (!user) return null;
   const { password_hash, ...rest } = user;
-  return rest;
+  return { ...rest, generusId: user.generus_id || '' };
 }
 
-async function verifyLogin(email, password) {
-  const user = findUserByEmail(email);
-  if (!user || !user.aktif) return { ok: false, reason: 'Email atau password salah.' };
+async function verifyLogin(identifier, password) {
+  const user = findUserByLogin(identifier);
+  if (!user || !user.aktif) return { ok: false, reason: 'Email/ID atau password salah.' };
   const match = await bcrypt.compare(String(password || ''), user.password_hash);
-  if (!match) return { ok: false, reason: 'Email atau password salah.' };
+  if (!match) return { ok: false, reason: 'Email/ID atau password salah.' };
   writeLog({ email: user.email, aksi: CONFIG.ACTIONS.LOGIN, targetId: String(user.id), detail: 'Login berhasil' });
   return { ok: true, user: sanitizeUser(user) };
 }
@@ -55,6 +64,9 @@ function scopeGenerusWhere(user) {
   if (user.peran === CONFIG.ROLES.ADMIN_KELOMPOK) {
     return { clause: 'desa = ? AND kelompok = ?', params: [user.desa || '', user.kelompok || ''] };
   }
+  if (user.peran === CONFIG.ROLES.GENERUS) {
+    return { clause: 'id = ?', params: [user.generusId || ''] };
+  }
   return { clause: '1=0', params: [] };
 }
 
@@ -63,6 +75,7 @@ function canAccessGenerus(user, row) {
   if (user.peran === CONFIG.ROLES.SUPER_ADMIN || user.peran === CONFIG.ROLES.VIEWER) return true;
   if (user.peran === CONFIG.ROLES.ADMIN_DESA) return row.desa === user.desa;
   if (user.peran === CONFIG.ROLES.ADMIN_KELOMPOK) return row.desa === user.desa && row.kelompok === user.kelompok;
+  if (user.peran === CONFIG.ROLES.GENERUS) return row.id === user.generusId;
   return false;
 }
 
@@ -99,7 +112,45 @@ async function updateUserPassword(userId, newPassword) {
 
 function listUsers() {
   const db = getDb();
-  return db.prepare('SELECT id, email, nama, peran, desa, kelompok, aktif, dibuat_pada, diubah_pada FROM pengguna ORDER BY peran, nama').all();
+  return db
+    .prepare('SELECT id, email, username, generus_id, nama, peran, desa, kelompok, aktif, dibuat_pada, diubah_pada FROM pengguna ORDER BY peran, nama')
+    .all();
+}
+
+/** Password awal generus: tanggal lahir DDMMYYYY, atau respati123 bila kosong. */
+function passwordAwalGenerus(row) {
+  const iso = trimStr(row.tanggal_lahir);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso.slice(8, 10) + iso.slice(5, 7) + iso.slice(0, 4);
+  return 'respati123';
+}
+
+/** Buat akun untuk semua generus yang belum punya akun. Aman dijalankan ulang. */
+async function createGenerusAccounts() {
+  const db = getDb();
+  const rows = db
+    .prepare(
+      `SELECT g.id, g.nama, g.desa, g.kelompok, g.tanggal_lahir
+       FROM generus g LEFT JOIN pengguna p ON p.generus_id = g.id
+       WHERE p.id IS NULL ORDER BY g.id`
+    )
+    .all();
+  const insert = db.prepare(
+    `INSERT INTO pengguna (email, username, generus_id, nama, password_hash, peran, desa, kelompok, aktif, dibuat_pada, diubah_pada)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)`
+  );
+  let dibuat = 0;
+  for (const row of rows) {
+    const username = String(row.id).toUpperCase();
+    const email = `${String(row.id).toLowerCase()}@generus.local`;
+    const hash = await bcrypt.hash(passwordAwalGenerus(row), 8);
+    try {
+      insert.run(email, username, row.id, row.nama, hash, CONFIG.ROLES.GENERUS, row.desa, row.kelompok, nowIso(), nowIso());
+      dibuat += 1;
+    } catch (err) {
+      // Lewati bila username atau email sudah dipakai.
+    }
+  }
+  return { dibuat, belumPunya: rows.length };
 }
 
 function setUserActive(userId, aktif) {
@@ -174,4 +225,7 @@ module.exports = {
   updateUserPassword,
   listUsers,
   setUserActive,
+  findUserByLogin,
+  createGenerusAccounts,
+  passwordAwalGenerus,
 };

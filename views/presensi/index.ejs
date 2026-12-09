@@ -1,0 +1,79 @@
+<%- include('../partials/head', { title }) %>
+<%
+  const tanggal = (iso) => iso ? new Date(iso + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : '—';
+  const hariIni = new Date().toISOString().slice(0, 10);
+  const bolehUbah = currentUser.peran !== roles.VIEWER;
+%>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <h1 class="h4 mb-0">Presensi Acara</h1>
+    <p class="small text-secondary mb-0">Buat acara, tampilkan QR, lalu catat kehadiran generus.</p>
+  </div>
+  <% if (bolehUbah) { %>
+    <button class="btn btn-teal btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#form-acara" aria-expanded="false">
+      <i class="bi bi-plus-lg"></i> Acara baru
+    </button>
+  <% } %>
+</div>
+
+<% if (bolehUbah) { %>
+  <div class="collapse mb-3" id="form-acara">
+    <div class="card kartu-panel">
+      <div class="card-body">
+        <h2 class="h6 mb-3">Buat acara</h2>
+        <form method="post" action="/presensi/acara" class="row g-2 align-items-end">
+          <div class="col-12 col-md-4">
+            <label class="form-label small" for="nama">Nama acara</label>
+            <input class="form-control" id="nama" name="nama" maxlength="100" placeholder="Contoh: Pengajian Rutin" required>
+          </div>
+          <div class="col-6 col-md-3">
+            <label class="form-label small" for="tanggal">Tanggal</label>
+            <input class="form-control" id="tanggal" name="tanggal" type="date" value="<%= hariIni %>" required>
+          </div>
+          <div class="col-6 col-md-3">
+            <label class="form-label small" for="lokasi">Lokasi</label>
+            <input class="form-control" id="lokasi" name="lokasi" maxlength="100" placeholder="Opsional">
+          </div>
+          <div class="col-12 col-md-2">
+            <button class="btn btn-teal w-100" type="submit">Simpan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+<% } %>
+
+<% if (!daftar.length) { %>
+  <div class="card kartu-panel"><div class="card-body text-center py-5">
+    <p class="text-secondary mb-0">Belum ada acara. Buat acara pertama untuk mulai presensi.</p>
+  </div></div>
+<% } else { %>
+  <div class="row g-3">
+    <% daftar.forEach((a) => { %>
+      <div class="col-12 col-md-6 col-xl-4">
+        <div class="card kartu-panel h-100">
+          <div class="card-body d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+              <div>
+                <h2 class="h6 mb-1"><%= a.nama %></h2>
+                <div class="small text-secondary"><%= tanggal(a.tanggal) %><% if (a.lokasi) { %> · <%= a.lokasi %><% } %></div>
+              </div>
+              <% if (a.aktif) { %><span class="badge text-bg-success">Dibuka</span><% } else { %><span class="badge text-bg-secondary">Ditutup</span><% } %>
+            </div>
+            <div class="d-flex align-items-baseline gap-2 mt-3">
+              <span class="angka-kecil"><%= a.hadir %></span>
+              <span class="small text-secondary">dari <%= a.totalAktif %> generus aktif</span>
+            </div>
+            <div class="progress mt-2" role="progressbar" aria-label="Kehadiran" aria-valuenow="<%= a.totalAktif ? Math.round((a.hadir / a.totalAktif) * 100) : 0 %>" aria-valuemin="0" aria-valuemax="100" style="height:6px">
+              <div class="progress-bar bg-success" style="width:<%= a.totalAktif ? Math.round((a.hadir / a.totalAktif) * 100) : 0 %>%"></div>
+            </div>
+            <a class="btn btn-outline-secondary btn-sm mt-3 align-self-start" href="/presensi/<%= a.id %>">Buka acara <i class="bi bi-arrow-right"></i></a>
+          </div>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+<% } %>
+
+<%- include('../partials/foot') %>

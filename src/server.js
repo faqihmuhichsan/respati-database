@@ -36,6 +36,7 @@ app.use('/', require('./routes/dashboard'));
 app.use('/generus', require('./routes/generus'));
 app.use('/pengguna', require('./routes/users'));
 app.use('/export', require('./routes/export'));
+app.use('/presensi', require('./routes/presensi'));
 
 // Nama file unduhan dari nama generus. Buang karakter yang dilarang sistem.
 function namaUnduhan(req, ext) {

@@ -8,7 +8,9 @@ const {
   updateUserPassword,
   deleteUser,
   getUserById,
+  createGenerusAccounts,
 } = require('../services/authService');
+const { getDb } = require('../db');
 const { writeLog } = require('../services/logService');
 const { getReference } = require('../services/generusService');
 
@@ -16,7 +18,27 @@ const router = express.Router();
 router.use(requireRole(CONFIG.ROLES.SUPER_ADMIN));
 
 router.get('/', (req, res) => {
-  res.render('users/list', { title: 'Kelola Pengguna', daftar: listUsers() });
+  const daftar = listUsers();
+  const totalGenerus = getDb().prepare('SELECT COUNT(*) AS c FROM generus').get().c;
+  const akunGenerus = daftar.filter((u) => u.peran === CONFIG.ROLES.GENERUS).length;
+  res.render('users/list', { title: 'Kelola Pengguna', daftar, totalGenerus, akunGenerus });
+});
+
+// Buat akun login untuk semua generus yang belum punya. Aman diulang.
+router.post('/akun-generus', async (req, res, next) => {
+  try {
+    const hasil = await createGenerusAccounts();
+    setFlash(
+      req,
+      'success',
+      hasil.dibuat
+        ? `${hasil.dibuat} akun generus dibuat. Username = ID generus, password = tanggal lahir (DDMMYYYY).`
+        : 'Semua generus sudah punya akun.'
+    );
+    return res.redirect('/pengguna');
+  } catch (err) {
+    return next(err);
+  }
 });
 
 router.get('/baru', (req, res) => {

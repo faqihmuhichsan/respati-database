@@ -6,7 +6,10 @@ Gratis: tidak perlu layanan berbayar.
 
 ## Fitur
 
-- Login email + password. Peran: SUPER_ADMIN, ADMIN_DESA, ADMIN_KELOMPOK, VIEWER.
+- Login email + password. Peran: SUPER_ADMIN, ADMIN_DESA, ADMIN_KELOMPOK, VIEWER, GENERUS.
+- Presensi QR per acara: QR acara berganti tiap 30 detik, atau admin memindai QR pribadi generus.
+- Akun generus: username = ID generus, password awal = tanggal lahir (DDMMYYYY).
+- Rekap presensi per acara: hadir, belum hadir, CSV, dan halaman cetak.
 - Dashboard: kartu angka bisa diklik untuk membuka daftar, rincian angka di bawah tiap grafik, per kelas dengan jumlah, ulang tahun bulan ini.
 - Kartu profil per generus (halaman cetak A6) dari halaman detail.
 - Data generus: cari, filter desa/kelompok/kelas/status/jenis kelamin, urut, halaman di server.
@@ -70,6 +73,19 @@ Syarat:
 - Foto Drive diambil lewat server (`/foto-drive/...`) supaya tidak diblokir browser,
   lalu disimpan di `data/uploads/drive-cache/`.
 - Nama yang tidak cocok tidak diubah. Perbaiki nama file di Drive, lalu sinkronkan lagi.
+
+## Presensi QR
+
+1. Admin membuka menu **Presensi Acara**, lalu membuat acara (nama, tanggal, lokasi).
+2. Halaman acara menampilkan QR besar. QR berganti otomatis tiap 30 detik.
+3. Generus masuk dengan ID (contoh `GNR-0001`) dan password tanggal lahir (`DDMMYYYY`).
+   Bila tanggal lahir kosong, password awal `respati123`.
+4. Generus memindai QR acara dengan kamera HP, lalu menekan **Saya hadir**.
+5. Admin juga bisa memindai QR pribadi generus dari kartu profil. Buka **Pindai QR generus**.
+6. Rekap acara bisa dilihat, diunduh sebagai CSV, atau dicetak.
+
+SUPER_ADMIN membuat akun generus di **Kelola Pengguna** > **Buat akun yang belum ada**.
+Setiap generus hanya bisa melihat data dan presensinya sendiri.
 
 ## Struktur
 

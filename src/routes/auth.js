@@ -22,10 +22,26 @@ function noteFailure(email) {
   else attempts.set(email, { count: 1, until: Date.now() + 15 * 60 * 1000 });
 }
 
+function halamanAwal(user) {
+  return user && user.peran === CONFIG.ROLES.GENERUS ? '/presensi/saya' : '/dashboard';
+}
+
+// Hanya tujuan di dalam aplikasi yang boleh dipakai setelah login.
+function tujuanAman(next) {
+  const s = String(next || '');
+  return s.startsWith('/') && !s.startsWith('//') ? s : '';
+}
+
 router.get('/login', (req, res) => {
   const tambah = req.query.tambah === '1';
-  if (res.locals.currentUser && !tambah) return res.redirect('/dashboard');
-  return res.render('login', { title: tambah ? 'Tambah Akun' : 'Masuk', error: null, email: '', tambah });
+  if (res.locals.currentUser && !tambah) return res.redirect(halamanAwal(res.locals.currentUser));
+  return res.render('login', {
+    title: tambah ? 'Tambah Akun' : 'Masuk',
+    error: null,
+    email: '',
+    tambah,
+    next: tujuanAman(req.query.next),
+  });
 });
 
 router.get('/lupa-password', (req, res) => {
@@ -43,12 +59,19 @@ router.post('/login', async (req, res, next) => {
         error: 'Terlalu banyak percobaan. Tunggu 15 menit lalu coba lagi.',
         email,
         tambah: false,
+        next: tujuanAman(req.body.next),
       });
     }
     const result = await verifyLogin(email, password);
     if (!result.ok) {
       noteFailure(email);
-      return res.status(401).render('login', { title: 'Masuk', error: result.reason, email, tambah: false });
+      return res.status(401).render('login', {
+        title: 'Masuk',
+        error: result.reason,
+        email,
+        tambah: false,
+        next: tujuanAman(req.body.next),
+      });
     }
     attempts.delete(email);
     const user = sanitizeUser(result.user);
@@ -56,6 +79,8 @@ router.post('/login', async (req, res, next) => {
     const account = {
       id: user.id,
       email: user.email,
+      username: user.username || '',
+      generusId: user.generusId || '',
       nama: user.nama,
       peran: user.peran,
       desa: user.desa || '',
@@ -73,7 +98,7 @@ router.post('/login', async (req, res, next) => {
     delete req.session.user;
 
     setFlash(req, 'success', `Selamat datang, ${user.nama}.`);
-    return res.redirect('/dashboard');
+    return res.redirect(tujuanAman(req.body.next) || halamanAwal(user));
   } catch (err) {
     return next(err);
   }
@@ -90,7 +115,7 @@ router.post('/ganti-akun/:id', (req, res) => {
   }
   req.session.activeId = target.id;
   setFlash(req, 'success', `Sekarang memakai akun ${target.nama}.`);
-  return res.redirect('/dashboard');
+  return res.redirect(halamanAwal(target));
 });
 
 router.post('/logout', (req, res) => {

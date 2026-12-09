@@ -1,0 +1,161 @@
+<%- include('../partials/head', { title }) %>
+<%
+  const tanggal = (iso) => iso ? new Date(iso + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : '—';
+  const waktu = (iso) => iso ? new Date(iso).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : '—';
+  const bolehUbah = currentUser.peran !== roles.VIEWER;
+  const a = data.acara;
+%>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <a class="btn btn-sm btn-outline-secondary tombol-kembali" href="/presensi"><i class="bi bi-arrow-left"></i> Semua acara</a>
+    <h1 class="h4 mb-0 mt-1"><%= a.nama %></h1>
+    <div class="small text-secondary"><%= tanggal(a.tanggal) %><% if (a.lokasi) { %> · <%= a.lokasi %><% } %></div>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <% if (bolehUbah) { %>
+      <a class="btn btn-teal btn-sm" href="/presensi/<%= a.id %>/scan"><i class="bi bi-qr-code-scan"></i> Pindai QR generus</a>
+    <% } %>
+    <a class="btn btn-outline-secondary btn-sm" href="/presensi/<%= a.id %>/cetak" target="_blank" rel="noopener"><i class="bi bi-printer"></i> Cetak</a>
+    <a class="btn btn-outline-secondary btn-sm" href="/presensi/<%= a.id %>/rekap.csv"><i class="bi bi-filetype-csv"></i> CSV</a>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-12 col-lg-5">
+    <div class="card kartu-panel h-100">
+      <div class="card-body text-center">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h2 class="h6 mb-0">QR Acara</h2>
+          <% if (a.aktif) { %><span class="badge text-bg-success">Dibuka</span><% } else { %><span class="badge text-bg-secondary">Ditutup</span><% } %>
+        </div>
+        <img class="qr-gambar" id="qr-presensi" src="<%= qr %>" alt="QR presensi <%= a.nama %>" width="300" height="300">
+        <p class="small text-secondary mt-3 mb-1">QR berganti otomatis. Generus memindai layar ini dengan HP.</p>
+        <p class="small mb-0">Berlaku <strong id="sisa-qr"><%= sisa %></strong> detik lagi</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-7">
+    <div class="row g-3">
+      <div class="col-4">
+        <div class="card kartu-panel h-100"><div class="card-body">
+          <div class="small text-secondary">Hadir</div>
+          <div class="angka-kecil text-success"><%= data.hadir.length %></div>
+        </div></div>
+      </div>
+      <div class="col-4">
+        <div class="card kartu-panel h-100"><div class="card-body">
+          <div class="small text-secondary">Belum hadir</div>
+          <div class="angka-kecil"><%= data.belum.length %></div>
+        </div></div>
+      </div>
+      <div class="col-4">
+        <div class="card kartu-panel h-100"><div class="card-body">
+          <div class="small text-secondary">Kehadiran</div>
+          <div class="angka-kecil"><%= data.persen %>%</div>
+        </div></div>
+      </div>
+    </div>
+
+    <div class="card kartu-panel mt-3">
+      <div class="card-body">
+        <h2 class="h6 mb-2">Daftar hadir</h2>
+        <% if (!data.hadir.length) { %>
+          <p class="text-secondary small mb-0">Belum ada yang hadir.</p>
+        <% } else { %>
+          <div class="tabel-gulir">
+            <table class="table table-sm align-middle mb-0">
+              <thead><tr><th>Nama</th><th>Desa / Kelompok</th><th>Waktu</th><th>Metode</th></tr></thead>
+              <tbody>
+                <% data.hadir.forEach((h) => { %>
+                  <tr>
+                    <td><div class="fw-semibold"><%= h.nama %></div><div class="small text-secondary"><%= h.id %></div></td>
+                    <td class="small"><%= h.desa || '—' %> / <%= h.kelompok || '—' %></td>
+                    <td class="small"><%= waktu(h.waktu) %></td>
+                    <td class="small"><%= h.metode === 'MANDIRI' ? 'Mandiri' : 'Admin' %></td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
+      </div>
+    </div>
+
+    <% if (bolehUbah) { %>
+      <div class="d-flex flex-wrap gap-2 mt-3">
+        <form method="post" action="/presensi/<%= a.id %>/aktif" class="m-0">
+          <input type="hidden" name="aktif" value="<%= a.aktif ? 'false' : 'true' %>">
+          <button class="btn btn-sm <%= a.aktif ? 'btn-outline-danger' : 'btn-outline-success' %>" type="submit">
+            <%= a.aktif ? 'Tutup acara' : 'Buka acara lagi' %>
+          </button>
+        </form>
+        <% if (currentUser.peran === roles.SUPER_ADMIN) { %>
+          <form method="post" action="/presensi/<%= a.id %>/hapus" class="m-0" onsubmit="return confirm('Hapus acara ini beserta daftar presensinya?');">
+            <button class="btn btn-sm btn-outline-danger" type="submit"><i class="bi bi-trash"></i> Hapus acara</button>
+          </form>
+        <% } %>
+      </div>
+    <% } %>
+  </div>
+</div>
+
+<% if (data.belum.length) { %>
+  <details class="card kartu-panel mt-3">
+    <summary class="card-body py-3 fw-semibold">Belum hadir (<%= data.belum.length %> orang)</summary>
+    <div class="card-body pt-0">
+      <div class="tabel-gulir">
+        <table class="table table-sm align-middle mb-0">
+          <thead><tr><th>Nama</th><th>Desa</th><th>Kelompok</th></tr></thead>
+          <tbody>
+            <% data.belum.forEach((b) => { %>
+              <tr>
+                <td><div class="fw-semibold"><%= b.nama %></div><div class="small text-secondary"><%= b.id %></div></td>
+                <td class="small"><%= b.desa || '—' %></td>
+                <td class="small"><%= b.kelompok || '—' %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </details>
+<% } %>
+
+<script>
+  (function () {
+    var gambar = document.getElementById('qr-presensi');
+    var sisaEl = document.getElementById('sisa-qr');
+    if (!gambar || !sisaEl) return;
+    var sisa = Number(sisaEl.textContent) || 30;
+    var sedangMuat = false;
+
+    function muat() {
+      if (sedangMuat) return;
+      sedangMuat = true;
+      fetch(location.pathname + '/qr.json', { headers: { 'accept': 'application/json' } })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (d && d.ok) {
+            gambar.src = d.dataUrl;
+            sisa = d.sisa;
+            sisaEl.textContent = sisa;
+          }
+        })
+        .catch(function () {})
+        .then(function () { sedangMuat = false; });
+    }
+
+    setInterval(function () {
+      sisa -= 1;
+      if (sisa <= 0) {
+        muat();
+        sisa = 30;
+      }
+      sisaEl.textContent = Math.max(sisa, 0);
+    }, 1000);
+  })();
+</script>
+
+<%- include('../partials/foot') %>

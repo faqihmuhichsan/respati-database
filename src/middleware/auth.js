@@ -34,7 +34,7 @@ function injectUser(req, res, next) {
     if (raw.length) {
       const db = getDb();
       const cari = db.prepare(
-        'SELECT id, email, nama, peran, desa, kelompok, aktif, password_hash FROM pengguna WHERE id = ?'
+        'SELECT id, email, username, generus_id, nama, peran, desa, kelompok, aktif, password_hash FROM pengguna WHERE id = ?'
       );
       for (const item of raw) {
         if (!item || !item.id) continue;
@@ -45,6 +45,8 @@ function injectUser(req, res, next) {
         accounts.push({
           id: row.id,
           email: row.email,
+          username: row.username || '',
+          generusId: row.generus_id || '',
           nama: row.nama,
           peran: row.peran,
           desa: row.desa || '',
@@ -108,9 +110,19 @@ function requireManageData(req, res, next) {
   return requireRole(CONFIG.ROLES.SUPER_ADMIN, CONFIG.ROLES.ADMIN_DESA, CONFIG.ROLES.ADMIN_KELOMPOK)(req, res, next);
 }
 
+// Staf = semua peran selain generus. Viewer hanya boleh melihat.
+function requireStaff(req, res, next) {
+  return requireRole(
+    CONFIG.ROLES.SUPER_ADMIN,
+    CONFIG.ROLES.ADMIN_DESA,
+    CONFIG.ROLES.ADMIN_KELOMPOK,
+    CONFIG.ROLES.VIEWER
+  )(req, res, next);
+}
+
 function setFlash(req, type, message) {
   if (!req.session) return;
   req.session.flash = { type, message };
 }
 
-module.exports = { injectUser, requireAuth, requireRole, requireManageData, setFlash };
+module.exports = { injectUser, requireAuth, requireRole, requireManageData, requireStaff, setFlash };

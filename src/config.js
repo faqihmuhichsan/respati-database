@@ -31,7 +31,11 @@ const CONFIG = {
     ADMIN_DESA: 'ADMIN_DESA',
     ADMIN_KELOMPOK: 'ADMIN_KELOMPOK',
     VIEWER: 'VIEWER',
+    GENERUS: 'GENERUS',
   },
+
+  // QR acara berganti setiap jendela waktu ini (detik).
+  PRESENSI_WINDOW_SECONDS: 30,
 
   // Satu sumber label peran untuk semua halaman.
   ROLE_LABELS: {
@@ -39,6 +43,7 @@ const CONFIG = {
     ADMIN_DESA: 'Admin Desa',
     ADMIN_KELOMPOK: 'Admin Kelompok',
     VIEWER: 'Viewer',
+    GENERUS: 'Generus',
   },
 
   ACTIONS: {
@@ -47,6 +52,7 @@ const CONFIG = {
     DELETE: 'HAPUS',
     IMPORT: 'IMPORT',
     LOGIN: 'LOGIN',
+    PRESENSI: 'PRESENSI',
   },
 
   TABLES: {

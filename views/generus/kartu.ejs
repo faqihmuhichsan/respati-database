@@ -115,6 +115,19 @@
       font-weight: 700;
       margin: 0 4px 4px 0;
     }
+    .qr-kartu {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 18px 14px;
+      padding: 8px 10px;
+      border: 1px solid var(--garis);
+      border-radius: 12px;
+      background: #fbfdfb;
+    }
+    .qr-kartu img { width: 62px; height: 62px; display: block; }
+    .qr-kartu strong { display: block; font-size: 10.5px; }
+    .qr-kartu small { display: block; font-size: 9px; color: var(--redup); line-height: 1.35; }
     .kaki {
       padding: 12px 18px 16px;
       border-top: 1px dashed var(--garis);
@@ -196,6 +209,16 @@
         <span class="chip"><%= baris.aktif ? 'Aktif' : 'Nonaktif' %></span>
       </div>
     </div>
+
+    <% if (typeof qr !== 'undefined' && qr) { %>
+      <div class="qr-kartu">
+        <img src="<%= qr %>" alt="QR presensi <%= baris.nama %>">
+        <div>
+          <strong>QR Presensi</strong>
+          <small>Tunjukkan ke admin saat acara.</small>
+        </div>
+      </div>
+    <% } %>
 
     <div class="kaki">
       <span><%= orgName %></span>
