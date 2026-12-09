@@ -47,8 +47,15 @@ function namaUnduhan(req, ext) {
   return `${dasar}${ext}`;
 }
 
+// Unduh foto hanya untuk admin. Viewer tetap bisa melihat foto di halaman.
+function bolehUnduh(req, res) {
+  const user = res.locals.currentUser;
+  return Boolean(user && user.peran !== CONFIG.ROLES.VIEWER);
+}
+
 function kirimFoto(req, res, filePath, type) {
   if (req.query.unduh === '1') {
+    if (!bolehUnduh(req, res)) return res.status(403).end();
     const ext = path.extname(filePath) || (type === 'image/png' ? '.png' : '.jpg');
     res.setHeader('Content-Disposition', `attachment; filename="${namaUnduhan(req, ext)}"`);
   }
@@ -92,6 +99,7 @@ app.get('/foto-drive/:id', requireAuth, async (req, res) => {
     fotoDriveGagal.delete(id);
     res.setHeader('Cache-Control', 'private, max-age=604800');
     if (req.query.unduh === '1') {
+      if (!bolehUnduh(req, res)) return res.status(403).end();
       res.setHeader('Content-Disposition', `attachment; filename="${namaUnduhan(req, '.jpg')}"`);
     }
     return res.type(type).send(buffer);
