@@ -152,7 +152,36 @@ function rekapAcara(acaraId, user) {
     )
     .all(acara.id, ...scope.params);
   const totalAktif = hadir.length + belum.length;
-  return { acara, hadir, belum, totalAktif, persen: totalAktif ? Math.round((hadir.length / totalAktif) * 100) : 0 };
+  // Kehadiran per jenis kelamin, memakai lingkup wilayah yang sama.
+  const perJenisKelamin = {};
+  for (const jk of ['Laki-Laki', 'Perempuan']) {
+    const total = db
+      .prepare(
+        `SELECT COUNT(*) AS c FROM generus
+         WHERE aktif = 1 AND jenis_kelamin = ? AND ${scope.clause}`
+      )
+      .get(jk, ...scope.params).c;
+    const hadirJk = db
+      .prepare(
+        `SELECT COUNT(*) AS c FROM presensi p JOIN generus g ON g.id = p.generus_id
+         WHERE p.acara_id = ? AND g.jenis_kelamin = ?
+           AND g.id IN (SELECT id FROM generus WHERE ${scope.clause})`
+      )
+      .get(acara.id, jk, ...scope.params).c;
+    perJenisKelamin[jk] = {
+      hadir: hadirJk,
+      total,
+      persen: total ? Math.round((hadirJk / total) * 100) : 0,
+    };
+  }
+  return {
+    acara,
+    hadir,
+    belum,
+    totalAktif,
+    persen: totalAktif ? Math.round((hadir.length / totalAktif) * 100) : 0,
+    perJenisKelamin,
+  };
 }
 
 function riwayatGenerus(generusId) {

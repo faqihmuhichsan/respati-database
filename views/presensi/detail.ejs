@@ -66,6 +66,20 @@
       </div>
     </div>
 
+    <div class="row g-3 mt-0">
+      <% [['Laki-Laki', 'Laki-laki', 'bi-gender-male'], ['Perempuan', 'Perempuan', 'bi-gender-female']].forEach(([kunci, label, ikon]) => {
+        const jk = data.perJenisKelamin[kunci] || { hadir: 0, total: 0, persen: 0 };
+      %>
+        <div class="col-6">
+          <div class="card kartu-panel h-100"><div class="card-body">
+            <div class="small text-secondary"><i class="bi <%= ikon %>"></i> Kehadiran <%= label %></div>
+            <div class="angka-kecil"><%= jk.persen %>%</div>
+            <div class="small text-secondary"><%= jk.hadir %> dari <%= jk.total %> orang</div>
+          </div></div>
+        </div>
+      <% }) %>
+    </div>
+
     <div class="card kartu-panel mt-3">
       <div class="card-body">
         <h2 class="h6 mb-2">Daftar hadir</h2>
