@@ -1,13 +1,20 @@
 <%- include('../partials/head', { title }) %>
 
 <%
+  // Semua filter aktif dipakai ulang di setiap tautan dan tombol.
+  const filterAktif = { cari: filters.cari, desa: filters.desa, kelompok: filters.kelompok, kelas: filters.kelas,
+    status: filters.status, jenisKelamin: filters.jenisKelamin, aktif: filters.aktif, duplikat: filters.duplikat,
+    foto: filters.foto, urut: filters.urut, arah: filters.arah };
   const qs = (extra = {}) => {
     const params = new URLSearchParams();
-    const merged = { cari: filters.cari, desa: filters.desa, kelompok: filters.kelompok, kelas: filters.kelas,
-      status: filters.status, jenisKelamin: filters.jenisKelamin, aktif: filters.aktif, duplikat: filters.duplikat,
-      urut: filters.urut, arah: filters.arah, ukuran: filters.ukuran, ...extra };
+    const merged = { ...filterAktif, ukuran: filters.ukuran, ...extra };
     Object.entries(merged).forEach(([k, v]) => { if (v !== '' && v !== null && v !== undefined) params.set(k, v); });
     return '/generus?' + params.toString();
+  };
+  const urlEkspor = (path) => {
+    const params = new URLSearchParams();
+    Object.entries(filterAktif).forEach(([k, v]) => { if (v !== '' && v !== null && v !== undefined) params.set(k, v); });
+    return path + '?' + params.toString();
   };
   const inisial = (nama) => {
     const parts = String(nama || '').trim().split(/\s+/).filter(Boolean);
@@ -21,13 +28,13 @@
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
   <h1 class="h4 mb-0">Data Generus</h1>
   <div class="d-flex flex-wrap gap-2">
-    <a class="btn btn-outline-secondary btn-sm" href="/export/csv?<%= new URLSearchParams({ cari: filters.cari, desa: filters.desa, kelompok: filters.kelompok, kelas: filters.kelas, status: filters.status, jenisKelamin: filters.jenisKelamin, aktif: filters.aktif, urut: filters.urut, arah: filters.arah }).toString() %>">
+    <a class="btn btn-outline-secondary btn-sm" href="<%= urlEkspor('/export/csv') %>">
       <i class="bi bi-filetype-csv"></i> CSV
     </a>
-    <a class="btn btn-outline-secondary btn-sm" href="/export/xlsx?<%= new URLSearchParams({ cari: filters.cari, desa: filters.desa, kelompok: filters.kelompok, kelas: filters.kelas, status: filters.status, jenisKelamin: filters.jenisKelamin, aktif: filters.aktif, urut: filters.urut, arah: filters.arah }).toString() %>">
+    <a class="btn btn-outline-secondary btn-sm" href="<%= urlEkspor('/export/xlsx') %>">
       <i class="bi bi-file-earmark-excel"></i> XLSX
     </a>
-    <a class="btn btn-outline-secondary btn-sm" target="_blank" rel="noopener" href="/export/cetak?<%= new URLSearchParams({ cari: filters.cari, desa: filters.desa, kelompok: filters.kelompok, kelas: filters.kelas, status: filters.status, jenisKelamin: filters.jenisKelamin, aktif: filters.aktif, urut: filters.urut, arah: filters.arah }).toString() %>">
+    <a class="btn btn-outline-secondary btn-sm" target="_blank" rel="noopener" href="<%= urlEkspor('/export/cetak') %>">
       <i class="bi bi-printer"></i> Cetak
     </a>
     <% if (hasil.bolehUbah) { %>
@@ -118,6 +125,8 @@
       </div>
       <input type="hidden" name="urut" value="<%= filters.urut %>">
       <input type="hidden" name="arah" value="<%= filters.arah %>">
+      <input type="hidden" name="duplikat" value="<%= filters.duplikat %>">
+      <input type="hidden" name="foto" value="<%= filters.foto %>">
     </form>
   </div>
 </div>

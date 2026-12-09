@@ -65,6 +65,7 @@ function filterTitle(filters = {}) {
   if (filters.aktif === 'true') parts.push('hanya aktif');
   if (filters.aktif === 'false') parts.push('hanya nonaktif');
   if (trimStr(filters.foto) === 'kosong') parts.push('belum ada foto');
+  if (filters.duplikat === 'true' || filters.duplikat === true) parts.push('kemungkinan duplikat');
   return parts.length ? `Filter: ${parts.join(', ')}` : 'Semua data';
 }
 
