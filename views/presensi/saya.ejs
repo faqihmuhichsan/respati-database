@@ -15,6 +15,16 @@
   </div>
 </div>
 
+<% if (passwordBawaan) { %>
+  <div class="alert alert-warning d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div>
+      <div class="fw-semibold"><i class="bi bi-exclamation-triangle"></i> Password Anda masih password awal.</div>
+      <div class="small">Password awal orang lain mudah ditebak. Ganti dengan password sendiri supaya akun Anda aman.</div>
+    </div>
+    <a class="btn btn-warning btn-sm" href="/akun/password"><i class="bi bi-key"></i> Ganti sekarang</a>
+  </div>
+<% } %>
+
 <div class="row g-3">
   <div class="col-12 col-lg-5">
     <div class="card kartu-panel h-100">

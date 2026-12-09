@@ -114,6 +114,12 @@
         <div class="col-auto">
           <button class="btn btn-teal btn-sm" type="submit">Cari</button>
         </div>
+        <div class="col-12">
+          <span class="small text-secondary">
+            <span class="badge text-bg-warning"><i class="bi bi-key"></i> Password awal</span>
+            berarti akun itu masih memakai password tanggal lahir dan perlu diganti.
+          </span>
+        </div>
         <% if (cari) { %>
           <div class="col-auto">
             <a class="btn btn-outline-secondary btn-sm" href="/pengguna?jenis=generus">Hapus pencarian</a>
@@ -141,6 +147,9 @@
               <td>
                 <div class="fw-semibold"><%= u.nama %></div>
                 <div class="small text-secondary"><%= u.username || u.generus_id || '—' %></div>
+                <% if (u.passwordBawaan) { %>
+                  <span class="badge text-bg-warning"><i class="bi bi-key"></i> Password awal</span>
+                <% } %>
               </td>
               <td class="small">Desa <%= u.desa || '—' %><br>Kelompok <%= u.kelompok || '—' %></td>
               <td>

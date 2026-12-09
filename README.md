@@ -10,6 +10,7 @@ Gratis: tidak perlu layanan berbayar.
 - Presensi QR per acara: QR acara berganti tiap 30 detik, atau admin memindai QR pribadi generus.
 - Akun generus: username = ID generus, password awal = tanggal lahir (DDMMYYYY).
 - Ganti password sendiri untuk semua akun: menu akun > **Ganti password** (`/akun/password`).
+- Tanda **Password awal** untuk akun yang masih memakai password tanggal lahir: di tab Akun generus dan di halaman Presensi Saya.
 - Kelola Pengguna dibagi dua tab: **Staf** dan **Akun generus**. Tab akun generus punya pencarian dan halaman 25 baris.
 - Rekap presensi per acara: hadir, belum hadir, CSV, dan halaman cetak.
 - Dashboard: kartu angka bisa diklik untuk membuka daftar, rincian angka di bawah tiap grafik, per kelas dengan jumlah, ulang tahun bulan ini.
@@ -97,6 +98,13 @@ Sesudah ganti, sesi di browser itu tetap masuk.
 
 Halaman `/akun/password` terbuka untuk semua peran yang sudah masuk.
 Isi password lama, password baru (minimal 6 karakter), lalu ulangi password baru.
+
+Sistem menyimpan tanda `password_bawaan` di tabel `pengguna`:
+1 = masih password awal, 0 = sudah diganti, kosong = belum diperiksa.
+Pemeriksaan mencocokkan password dengan tanggal lahir (DDMMYYYY) atau `respati123`,
+lalu hasilnya disimpan supaya tidak dihitung ulang.
+Tanda muncul di tab **Akun generus** dan sebagai peringatan di halaman **Presensi Saya**.
+Tanda hilang setelah password diganti lewat `/akun/password` atau oleh admin.
 
 ## Struktur
 

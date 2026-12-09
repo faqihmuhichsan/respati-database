@@ -4,6 +4,7 @@ const { requireRole, setFlash } = require('../middleware/auth');
 const {
   listStaffAccounts,
   listGenerusAccounts,
+  masihPasswordBawaan,
   createUser,
   updateUser,
   updateUserPassword,
@@ -18,23 +19,36 @@ const { getReference } = require('../services/generusService');
 const router = express.Router();
 router.use(requireRole(CONFIG.ROLES.SUPER_ADMIN));
 
-router.get('/', (req, res) => {
-  const jenis = req.query.jenis === 'generus' ? 'generus' : 'staf';
-  const cari = String(req.query.cari || '').trim();
-  const db = getDb();
-  const totalGenerus = db.prepare('SELECT COUNT(*) AS c FROM generus').get().c;
-  const akunGenerus = db
-    .prepare('SELECT COUNT(*) AS c FROM pengguna WHERE peran = ?')
-    .get(CONFIG.ROLES.GENERUS).c;
-  res.render('users/list', {
-    title: 'Kelola Pengguna',
-    jenis,
-    cari,
-    daftar: jenis === 'generus' ? [] : listStaffAccounts(),
-    generus: jenis === 'generus' ? listGenerusAccounts({ cari, halaman: req.query.halaman, ukuran: req.query.ukuran }) : null,
-    totalGenerus,
-    akunGenerus,
-  });
+router.get('/', async (req, res, next) => {
+  try {
+    const jenis = req.query.jenis === 'generus' ? 'generus' : 'staf';
+    const cari = String(req.query.cari || '').trim();
+    const db = getDb();
+    const totalGenerus = db.prepare('SELECT COUNT(*) AS c FROM generus').get().c;
+    const akunGenerus = db
+      .prepare('SELECT COUNT(*) AS c FROM pengguna WHERE peran = ?')
+      .get(CONFIG.ROLES.GENERUS).c;
+    const generus = jenis === 'generus'
+      ? listGenerusAccounts({ cari, halaman: req.query.halaman, ukuran: req.query.ukuran })
+      : null;
+    if (generus) {
+      for (const u of generus.rows) {
+        u.passwordBawaan = await masihPasswordBawaan(u);
+        delete u.password_hash;
+      }
+    }
+    return res.render('users/list', {
+      title: 'Kelola Pengguna',
+      jenis,
+      cari,
+      daftar: jenis === 'generus' ? [] : listStaffAccounts(),
+      generus,
+      totalGenerus,
+      akunGenerus,
+    });
+  } catch (err) {
+    return next(err);
+  }
 });
 
 // Buat akun login untuk semua generus yang belum punya. Aman diulang.

@@ -132,6 +132,10 @@ function migrate(database) {
   if (!userColumns.includes('generus_id')) {
     database.exec('ALTER TABLE pengguna ADD COLUMN generus_id TEXT');
   }
+  // 1 = masih memakai password awal, 0 = sudah diganti, NULL = belum diperiksa.
+  if (!userColumns.includes('password_bawaan')) {
+    database.exec('ALTER TABLE pengguna ADD COLUMN password_bawaan INTEGER');
+  }
   database.exec(`
     CREATE UNIQUE INDEX IF NOT EXISTS idx_pengguna_username ON pengguna(username);
     CREATE UNIQUE INDEX IF NOT EXISTS idx_pengguna_generus ON pengguna(generus_id);

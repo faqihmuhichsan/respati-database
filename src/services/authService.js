@@ -98,8 +98,8 @@ async function createUser(input) {
   const hash = await bcrypt.hash(password, 10);
   const t = nowIso();
   const info = db.prepare(
-    `INSERT INTO pengguna (email, nama, password_hash, peran, desa, kelompok, aktif, dibuat_pada, diubah_pada)
-     VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?)`
+    `INSERT INTO pengguna (email, nama, password_hash, peran, desa, kelompok, aktif, dibuat_pada, diubah_pada, password_bawaan)
+     VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?, 0)`
   ).run(email, nama, hash, peran, desa, kelompok, t, t);
   return info.lastInsertRowid;
 }
@@ -107,7 +107,33 @@ async function createUser(input) {
 async function updateUserPassword(userId, newPassword) {
   const db = getDb();
   const hash = await bcrypt.hash(String(newPassword || ''), 10);
-  db.prepare('UPDATE pengguna SET password_hash = ?, diubah_pada = ? WHERE id = ?').run(hash, nowIso(), userId);
+  db.prepare('UPDATE pengguna SET password_hash = ?, diubah_pada = ?, password_bawaan = 0 WHERE id = ?')
+    .run(hash, nowIso(), userId);
+}
+
+/**
+ * Apakah akun ini masih memakai password awal (tanggal lahir atau respati123)?
+ * Hasil disimpan di kolom password_bawaan, jadi bcrypt hanya jalan sekali.
+ */
+async function masihPasswordBawaan(user) {
+  if (!user) return false;
+  if (user.password_bawaan !== null && user.password_bawaan !== undefined) {
+    return Number(user.password_bawaan) === 1;
+  }
+  const db = getDb();
+  const generus = user.generus_id
+    ? db.prepare('SELECT tanggal_lahir FROM generus WHERE id = ?').get(user.generus_id)
+    : null;
+  const kandidat = [...new Set([passwordAwalGenerus(generus || {}), 'respati123'])];
+  let bawaan = 0;
+  for (const kata of kandidat) {
+    if (await bcrypt.compare(kata, String(user.password_hash || ''))) {
+      bawaan = 1;
+      break;
+    }
+  }
+  db.prepare('UPDATE pengguna SET password_bawaan = ? WHERE id = ?').run(bawaan, user.id);
+  return bawaan === 1;
 }
 
 function listUsers() {
@@ -144,7 +170,8 @@ function listGenerusAccounts({ cari = '', halaman = 1, ukuran = 25 } = {}) {
   const page = Math.min(Math.max(Number(halaman) || 1, 1), totalPages);
   const rows = db
     .prepare(
-      `SELECT id, email, username, generus_id, nama, peran, desa, kelompok, aktif, dibuat_pada
+      `SELECT id, email, username, generus_id, nama, peran, desa, kelompok, aktif, dibuat_pada,
+              password_hash, password_bawaan
        FROM pengguna WHERE ${clause} ORDER BY username LIMIT ? OFFSET ?`
     )
     .all(...params, pageSize, (page - 1) * pageSize);
@@ -181,8 +208,8 @@ async function createGenerusAccounts() {
     )
     .all();
   const insert = db.prepare(
-    `INSERT INTO pengguna (email, username, generus_id, nama, password_hash, peran, desa, kelompok, aktif, dibuat_pada, diubah_pada)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)`
+    `INSERT INTO pengguna (email, username, generus_id, nama, password_hash, peran, desa, kelompok, aktif, dibuat_pada, diubah_pada, password_bawaan)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, 1)`
   );
   let dibuat = 0;
   for (const row of rows) {
@@ -277,4 +304,5 @@ module.exports = {
   findUserByLogin,
   createGenerusAccounts,
   passwordAwalGenerus,
+  masihPasswordBawaan,
 };

@@ -2,6 +2,7 @@ const express = require('express');
 const { CONFIG } = require('../config');
 const { requireAuth, requireRole, requireManageData, requireStaff, setFlash } = require('../middleware/auth');
 const { findRow } = require('../services/generusService');
+const { getUserById, masihPasswordBawaan } = require('../services/authService');
 const {
   listAcara,
   getAcara,
@@ -39,6 +40,7 @@ router.get('/saya', requireAuth, requireRole(CONFIG.ROLES.GENERUS), async (req, 
       title: 'Presensi Saya',
       baris: row,
       qr,
+      passwordBawaan: await masihPasswordBawaan(getUserById(res.locals.currentUser.id)),
       riwayat: riwayatGenerus(row.id),
     });
   } catch (err) {
