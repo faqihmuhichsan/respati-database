@@ -68,7 +68,8 @@
     }
     .kartu b { display: block; font-size: 19px; color: var(--hijau-tua); line-height: 1.1; }
     .kartu small { color: var(--redup); font-size: 10px; text-transform: uppercase; letter-spacing: .06em; font-weight: 700; }
-    table { width: 100%; border-collapse: collapse; }
+    table { width: 100%; min-width: 860px; border-collapse: collapse; table-layout: fixed; }
+    .tabel-wrap { overflow-x: auto; }
     thead th {
       background: var(--hijau-tua);
       color: #fff;
@@ -76,14 +77,16 @@
       text-transform: uppercase;
       letter-spacing: .05em;
       text-align: left;
-      padding: 8px 8px;
-      white-space: nowrap;
+      padding: 7px 6px;
+      line-height: 1.25;
     }
     thead th:first-child { border-radius: 8px 0 0 8px; }
     thead th:last-child { border-radius: 0 8px 8px 0; }
-    tbody td { padding: 7px 8px; border-bottom: 1px solid var(--garis); vertical-align: top; }
+    tbody td { padding: 6px 7px; border-bottom: 1px solid var(--garis); vertical-align: top; word-break: break-word; overflow-wrap: anywhere; }
     tbody tr:nth-child(even) td { background: #f8fbf8; }
     tbody td:first-child { font-weight: 700; color: var(--hijau); white-space: nowrap; }
+    tbody td:nth-child(2) { font-weight: 600; }
+    .tengah { text-align: center; }
     .nonaktif { color: #b21b26; font-weight: 700; }
     .kaki {
       display: flex;
@@ -113,21 +116,34 @@
       cursor: pointer;
     }
     .alat button.utama { background: var(--hijau); border-color: var(--hijau); color: #fff; }
+    .petunjuk { max-width: 1100px; margin: 0 auto 12px; font-size: 10.5px; color: var(--redup); }
     .kosong { padding: 30px; text-align: center; color: var(--redup); }
-    @page { size: A4 landscape; margin: 10mm; }
+    @page { size: A4 landscape; margin: 8mm; }
     @media print {
       body { padding: 0; background: #fff; font-size: 9.5px; }
-      .alat { display: none; }
+      .alat, .petunjuk { display: none; }
       .lembar { box-shadow: none; border-radius: 0; max-width: none; }
-      .kepala { -webkit-print-color-adjust: exact; print-color-adjust: exact; padding: 12px 14px; }
-      .kepala img { width: 40px; height: 40px; }
-      .isi { padding: 12px 0 0; }
+      .tabel-wrap { overflow: visible; }
+      table { min-width: 0; }
+      .kepala { -webkit-print-color-adjust: exact; print-color-adjust: exact; padding: 10px 12px; }
+      .kepala img { width: 38px; height: 38px; }
+      .kepala h1 { font-size: 15px; }
+      .kepala p { font-size: 9.5px; }
+      .kepala .tanggal { font-size: 9px; }
+      .isi { padding: 8px 0 0; }
+      .filter { margin-bottom: 8px; }
+      .filter span { padding: 3px 8px; font-size: 9px; }
+      .ringkas { gap: 5px; margin-bottom: 10px; }
+      .kartu { padding: 5px 8px; border-radius: 8px; }
+      .kartu b { font-size: 12px; }
+      .kartu small { font-size: 7.5px; }
       thead { display: table-header-group; }
       tr { page-break-inside: avoid; }
-      .kartu { padding: 6px 9px; }
-      .kartu b { font-size: 14px; }
-      table { font-size: 9px; }
-      thead th, tbody td { padding: 4px 5px; }
+      table { font-size: 8.5px; }
+      thead th { padding: 4px 5px; font-size: 7.5px; }
+      tbody td { padding: 3px 5px; }
+      tbody td:first-child, .nonaktif { color: #0a6b3d; }
+      .kaki { margin-top: 8px; padding-top: 6px; font-size: 8px; }
     }
   </style>
 </head>
@@ -136,6 +152,7 @@
     <button class="utama" onclick="window.print()">&#128424; Cetak</button>
     <button onclick="window.close()">Tutup</button>
   </div>
+  <p class="petunjuk">Tabel ini memakai kolom ringkas agar muat satu halaman. Data lengkap ada di CSV/XLSX. Di dialog cetak, matikan "Headers and footers" supaya URL tidak ikut tercetak.</p>
 
   <div class="lembar">
     <header class="kepala">
@@ -164,30 +181,41 @@
       <% if (!data.rows.length) { %>
         <p class="kosong">Tidak ada data untuk dicetak.</p>
       <% } else { %>
-        <table>
-          <thead>
-            <tr><% data.columns.forEach((col) => { %><th><%= col.label %></th><% }) %></tr>
-          </thead>
-          <tbody>
-            <% data.rows.forEach((row) => { %>
-              <tr>
-                <% data.columns.forEach((col) => { %>
-                  <td>
-                    <% if (col.key === 'aktif') { %>
-                      <span class="<%= row.aktif ? '' : 'nonaktif' %>"><%= row.aktif ? 'Aktif' : 'Nonaktif' %></span>
-                    <% } else if (col.key === 'kemungkinanDuplikat') { %>
-                      <%= row.kemungkinanDuplikat ? 'Ya' : 'Tidak' %>
-                    <% } else if (col.key === 'usia') { %>
-                      <%= row.usia === null ? '' : row.usia %>
-                    <% } else { %>
-                      <%= row[col.key] || '' %>
-                    <% } %>
-                  </td>
-                <% }) %>
-              </tr>
-            <% }) %>
-          </tbody>
-        </table>
+        <%
+          // Kolom ringkas: data penting saja supaya tabel tidak terpotong.
+          const labelSingkat = { jenisKelamin: 'JK', aktif: 'Aktif' };
+          const kolomCetak = data.columns
+            .filter((col) => ['id', 'nama', 'jenisKelamin', 'usia', 'kelas', 'status', 'desa', 'kelompok', 'aktif'].includes(col.key))
+            .map((col) => ({ ...col, label: labelSingkat[col.key] || col.label }));
+          const lebar = { id: '9%', nama: '19%', jenisKelamin: '8%', usia: '5%', kelas: '11%', status: '14%', desa: '11%', kelompok: '15%', aktif: '8%' };
+        %>
+        <div class="tabel-wrap">
+          <table>
+            <colgroup>
+              <% kolomCetak.forEach((col) => { %><col style="width:<%= lebar[col.key] %>"><% }) %>
+            </colgroup>
+            <thead>
+              <tr><% kolomCetak.forEach((col) => { %><th><%= col.label %></th><% }) %></tr>
+            </thead>
+            <tbody>
+              <% data.rows.forEach((row) => { %>
+                <tr>
+                  <% kolomCetak.forEach((col) => { %>
+                    <td<% if (col.key === 'usia' || col.key === 'aktif' || col.key === 'jenisKelamin') { %> class="tengah"<% } %>>
+                      <% if (col.key === 'aktif') { %>
+                        <span class="<%= row.aktif ? '' : 'nonaktif' %>"><%= row.aktif ? 'Aktif' : 'Nonaktif' %></span>
+                      <% } else if (col.key === 'usia') { %>
+                        <%= row.usia === null ? '—' : row.usia %>
+                      <% } else { %>
+                        <%= row[col.key] || '—' %>
+                      <% } %>
+                    </td>
+                  <% }) %>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
       <% } %>
 
       <div class="kaki">
