@@ -35,6 +35,7 @@ app.use('/', require('./routes/auth'));
 app.use('/', require('./routes/dashboard'));
 app.use('/generus', require('./routes/generus'));
 app.use('/pengguna', require('./routes/users'));
+app.use('/akun', require('./routes/akun'));
 app.use('/export', require('./routes/export'));
 app.use('/presensi', require('./routes/presensi'));
 

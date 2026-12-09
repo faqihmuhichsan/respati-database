@@ -549,6 +549,17 @@ body.kursor-aktif .kursor-cincin { opacity: 1; }
 }
 .angka-kecil { font-size: 26px; font-weight: 800; line-height: 1.1; }
 .tabel-gulir { max-height: 380px; overflow: auto; }
+.daftar-tab .nav-link {
+  color: var(--green-700);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-weight: 600;
+  font-size: 14px;
+}
+.daftar-tab .nav-link.active {
+  background: var(--green-700);
+  color: #fff;
+}
 .pemindai {
   position: relative;
   border-radius: 14px;

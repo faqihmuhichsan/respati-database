@@ -2,7 +2,8 @@ const express = require('express');
 const { CONFIG } = require('../config');
 const { requireRole, setFlash } = require('../middleware/auth');
 const {
-  listUsers,
+  listStaffAccounts,
+  listGenerusAccounts,
   createUser,
   updateUser,
   updateUserPassword,
@@ -18,10 +19,22 @@ const router = express.Router();
 router.use(requireRole(CONFIG.ROLES.SUPER_ADMIN));
 
 router.get('/', (req, res) => {
-  const daftar = listUsers();
-  const totalGenerus = getDb().prepare('SELECT COUNT(*) AS c FROM generus').get().c;
-  const akunGenerus = daftar.filter((u) => u.peran === CONFIG.ROLES.GENERUS).length;
-  res.render('users/list', { title: 'Kelola Pengguna', daftar, totalGenerus, akunGenerus });
+  const jenis = req.query.jenis === 'generus' ? 'generus' : 'staf';
+  const cari = String(req.query.cari || '').trim();
+  const db = getDb();
+  const totalGenerus = db.prepare('SELECT COUNT(*) AS c FROM generus').get().c;
+  const akunGenerus = db
+    .prepare('SELECT COUNT(*) AS c FROM pengguna WHERE peran = ?')
+    .get(CONFIG.ROLES.GENERUS).c;
+  res.render('users/list', {
+    title: 'Kelola Pengguna',
+    jenis,
+    cari,
+    daftar: jenis === 'generus' ? [] : listStaffAccounts(),
+    generus: jenis === 'generus' ? listGenerusAccounts({ cari, halaman: req.query.halaman, ukuran: req.query.ukuran }) : null,
+    totalGenerus,
+    akunGenerus,
+  });
 });
 
 // Buat akun login untuk semua generus yang belum punya. Aman diulang.
@@ -35,7 +48,7 @@ router.post('/akun-generus', async (req, res, next) => {
         ? `${hasil.dibuat} akun generus dibuat. Username = ID generus, password = tanggal lahir (DDMMYYYY).`
         : 'Semua generus sudah punya akun.'
     );
-    return res.redirect('/pengguna');
+    return res.redirect('/pengguna?jenis=generus');
   } catch (err) {
     return next(err);
   }
@@ -104,7 +117,7 @@ router.post('/:id/aktif', (req, res, next) => {
       currentEmail: res.locals.currentUser.email,
     });
     setFlash(req, 'success', req.body.aktif === 'true' ? 'Pengguna diaktifkan.' : 'Pengguna dinonaktifkan.');
-    return res.redirect('/pengguna');
+    return res.redirect(target.peran === CONFIG.ROLES.GENERUS ? '/pengguna?jenis=generus' : '/pengguna');
   } catch (err) {
     return next(err);
   }
@@ -117,7 +130,7 @@ router.post('/:id/hapus', (req, res, next) => {
     deleteUser(target.id, res.locals.currentUser.email);
     writeLog({ email: res.locals.currentUser.email, aksi: CONFIG.ACTIONS.DELETE, targetId: null, detail: `Hapus pengguna ${target.email}` });
     setFlash(req, 'success', `Pengguna ${target.email} dihapus.`);
-    return res.redirect('/pengguna');
+    return res.redirect(target.peran === CONFIG.ROLES.GENERUS ? '/pengguna?jenis=generus' : '/pengguna');
   } catch (err) {
     return next(err);
   }

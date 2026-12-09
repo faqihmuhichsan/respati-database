@@ -9,6 +9,8 @@ Gratis: tidak perlu layanan berbayar.
 - Login email + password. Peran: SUPER_ADMIN, ADMIN_DESA, ADMIN_KELOMPOK, VIEWER, GENERUS.
 - Presensi QR per acara: QR acara berganti tiap 30 detik, atau admin memindai QR pribadi generus.
 - Akun generus: username = ID generus, password awal = tanggal lahir (DDMMYYYY).
+- Ganti password sendiri untuk semua akun: menu akun > **Ganti password** (`/akun/password`).
+- Kelola Pengguna dibagi dua tab: **Staf** dan **Akun generus**. Tab akun generus punya pencarian dan halaman 25 baris.
 - Rekap presensi per acara: hadir, belum hadir, CSV, dan halaman cetak.
 - Dashboard: kartu angka bisa diklik untuk membuka daftar, rincian angka di bawah tiap grafik, per kelas dengan jumlah, ulang tahun bulan ini.
 - Kartu profil per generus (halaman cetak A6) dari halaman detail.
@@ -86,6 +88,15 @@ Syarat:
 
 SUPER_ADMIN membuat akun generus di **Kelola Pengguna** > **Buat akun yang belum ada**.
 Setiap generus hanya bisa melihat data dan presensinya sendiri.
+
+Setiap akun bisa mengganti password sendiri lewat menu akun (kanan bawah) > **Ganti password**,
+atau tombol **Ganti password** di halaman Presensi Saya. Password lama harus benar.
+Sesudah ganti, sesi di browser itu tetap masuk.
+
+## Ganti password sendiri
+
+Halaman `/akun/password` terbuka untuk semua peran yang sudah masuk.
+Isi password lama, password baru (minimal 6 karakter), lalu ulangi password baru.
 
 ## Struktur
 

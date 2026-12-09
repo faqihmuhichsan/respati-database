@@ -4,12 +4,20 @@
     SUPER_ADMIN: 'Admin Respati',
     ADMIN_DESA: 'Admin Desa',
     ADMIN_KELOMPOK: 'Admin Kelompok',
-    VIEWER: 'Viewer'
+    VIEWER: 'Viewer',
+    GENERUS: 'Generus'
   };
   const lingkup = (u) => {
     if (u.peran === 'SUPER_ADMIN' || u.peran === 'VIEWER') return 'Semua data';
     if (u.peran === 'ADMIN_DESA') return 'Desa ' + (u.desa || '—');
     return 'Desa ' + (u.desa || '—') + ', Kelompok ' + (u.kelompok || '—');
+  };
+  const urlGenerus = (extra = {}) => {
+    const params = new URLSearchParams();
+    params.set('jenis', 'generus');
+    const merged = { cari, ukuran: generus ? generus.pageSize : 25, ...extra };
+    Object.entries(merged).forEach(([k, v]) => { if (v !== '' && v !== null && v !== undefined) params.set(k, v); });
+    return '/pengguna?' + params.toString();
   };
 %>
 
@@ -28,6 +36,7 @@
       <div class="small text-secondary">
         <%= akunGenerus %> dari <%= totalGenerus %> generus sudah punya akun.
         Username = ID generus. Password awal = tanggal lahir (DDMMYYYY), atau respati123 bila tanggal lahir kosong.
+        Generus bisa mengganti password sendiri di menu Ganti password.
       </div>
     </div>
     <form method="post" action="/pengguna/akun-generus" class="m-0" onsubmit="return confirm('Buat akun untuk semua generus yang belum punya akun?');">
@@ -38,79 +47,136 @@
   </div>
 </div>
 
-<div class="card kartu-panel">
-  <div class="table-responsive d-none d-md-block">
-    <table class="table table-hover align-middle mb-0">
-      <thead>
-        <tr>
-          <th>Nama dan email</th>
-          <th>Peran</th>
-          <th>Lingkup</th>
-          <th>Status</th>
-          <th class="text-end">Aksi</th>
-        </tr>
-      </thead>
-      <tbody>
-        <% if (!daftar.length) { %>
-          <tr><td colspan="5" class="text-center py-4 text-secondary">Belum ada pengguna.</td></tr>
-        <% } %>
-        <% daftar.forEach((u) => { %>
-          <tr>
-            <td>
-              <div class="fw-semibold"><%= u.nama %><% if (u.email === currentUser.email) { %> <span class="badge text-bg-info">Anda</span><% } %></div>
-              <div class="small text-secondary"><%= u.username ? u.username + ' · ' : '' %><%= u.email %></div>
-            </td>
-            <td><%= labelPeran[u.peran] || u.peran %></td>
-            <td><%= lingkup(u) %></td>
-            <td>
-              <% if (u.aktif) { %><span class="badge text-bg-success">Aktif</span><% } else { %><span class="badge text-bg-secondary">Nonaktif</span><% } %>
-            </td>
-            <td class="text-end text-nowrap">
-              <a class="btn btn-sm btn-outline-secondary" href="/pengguna/<%= u.id %>/ubah">Ubah</a>
-              <form method="post" action="/pengguna/<%= u.id %>/aktif" class="d-inline m-0">
-                <input type="hidden" name="aktif" value="<%= u.aktif ? 'false' : 'true' %>">
-                <button class="btn btn-sm btn-outline-secondary" type="submit" <%= u.email === currentUser.email ? 'disabled' : '' %>>
-                  <%= u.aktif ? 'Nonaktifkan' : 'Aktifkan' %>
-                </button>
-              </form>
-              <form method="post" action="/pengguna/<%= u.id %>/hapus" class="d-inline m-0" onsubmit="return confirm('Hapus pengguna ini? Email ini tidak bisa masuk lagi.');">
-                <button class="btn btn-sm btn-outline-danger" type="submit" <%= u.email === currentUser.email ? 'disabled' : '' %>>Hapus</button>
-              </form>
-            </td>
-          </tr>
-        <% }) %>
-      </tbody>
-    </table>
-  </div>
+<ul class="nav nav-pills daftar-tab mb-3">
+  <li class="nav-item">
+    <a class="nav-link <%= jenis === 'staf' ? 'active' : '' %>" href="/pengguna">Staf</a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link <%= jenis === 'generus' ? 'active' : '' %>" href="/pengguna?jenis=generus">Akun generus (<%= akunGenerus %>)</a>
+  </li>
+</ul>
 
-  <div class="d-md-none p-2">
-    <% if (!daftar.length) { %>
-      <p class="text-center text-secondary py-4 mb-0">Belum ada pengguna.</p>
-    <% } %>
-    <% daftar.forEach((u) => { %>
-      <div class="kartu-generus">
-        <div class="d-flex justify-content-between align-items-start gap-2">
-          <div>
-            <div class="fw-semibold"><%= u.nama %><% if (u.email === currentUser.email) { %> <span class="badge text-bg-info">Anda</span><% } %></div>
-            <div class="small text-secondary"><%= u.email %></div>
-          </div>
-          <% if (u.aktif) { %><span class="badge text-bg-success">Aktif</span><% } else { %><span class="badge text-bg-secondary">Nonaktif</span><% } %>
-        </div>
-        <div class="small mt-2"><%= labelPeran[u.peran] || u.peran %></div>
-        <div class="small text-secondary"><%= lingkup(u) %></div>
-        <div class="d-flex flex-wrap gap-2 mt-2">
-          <a class="btn btn-sm btn-outline-secondary" href="/pengguna/<%= u.id %>/ubah">Ubah</a>
-          <form method="post" action="/pengguna/<%= u.id %>/aktif" class="m-0">
-            <input type="hidden" name="aktif" value="<%= u.aktif ? 'false' : 'true' %>">
-            <button class="btn btn-sm btn-outline-secondary" type="submit" <%= u.email === currentUser.email ? 'disabled' : '' %>><%= u.aktif ? 'Nonaktifkan' : 'Aktifkan' %></button>
-          </form>
-          <form method="post" action="/pengguna/<%= u.id %>/hapus" class="m-0" onsubmit="return confirm('Hapus pengguna ini? Email ini tidak bisa masuk lagi.');">
-            <button class="btn btn-sm btn-outline-danger" type="submit" <%= u.email === currentUser.email ? 'disabled' : '' %>>Hapus</button>
-          </form>
-        </div>
-      </div>
-    <% }) %>
+<% if (jenis === 'staf') { %>
+  <div class="card kartu-panel">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Nama dan email</th>
+            <th>Peran</th>
+            <th>Lingkup</th>
+            <th>Status</th>
+            <th class="text-end">Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (!daftar.length) { %>
+            <tr><td colspan="5" class="text-center py-4 text-secondary">Belum ada akun staf.</td></tr>
+          <% } %>
+          <% daftar.forEach((u) => { %>
+            <tr>
+              <td>
+                <div class="fw-semibold"><%= u.nama %><% if (u.email === currentUser.email) { %> <span class="badge text-bg-info">Anda</span><% } %></div>
+                <div class="small text-secondary"><%= u.email %></div>
+              </td>
+              <td><%= labelPeran[u.peran] || u.peran %></td>
+              <td><%= lingkup(u) %></td>
+              <td>
+                <% if (u.aktif) { %><span class="badge text-bg-success">Aktif</span><% } else { %><span class="badge text-bg-secondary">Nonaktif</span><% } %>
+              </td>
+              <td class="text-end text-nowrap">
+                <a class="btn btn-sm btn-outline-secondary" href="/pengguna/<%= u.id %>/ubah">Ubah</a>
+                <form method="post" action="/pengguna/<%= u.id %>/aktif" class="d-inline m-0">
+                  <input type="hidden" name="aktif" value="<%= u.aktif ? 'false' : 'true' %>">
+                  <button class="btn btn-sm btn-outline-secondary" type="submit" <%= u.email === currentUser.email ? 'disabled' : '' %>>
+                    <%= u.aktif ? 'Nonaktifkan' : 'Aktifkan' %>
+                  </button>
+                </form>
+                <form method="post" action="/pengguna/<%= u.id %>/hapus" class="d-inline m-0" onsubmit="return confirm('Hapus pengguna ini? Email ini tidak bisa masuk lagi.');">
+                  <button class="btn btn-sm btn-outline-danger" type="submit" <%= u.email === currentUser.email ? 'disabled' : '' %>>Hapus</button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
   </div>
-</div>
+<% } else { %>
+  <div class="card kartu-panel">
+    <div class="card-body">
+      <form method="get" action="/pengguna" class="row g-2 align-items-end m-0">
+        <input type="hidden" name="jenis" value="generus">
+        <div class="col-12 col-sm-6 col-lg-4">
+          <label class="form-label small" for="cari">Cari nama atau ID</label>
+          <input class="form-control form-control-sm" type="search" id="cari" name="cari" value="<%= cari %>" placeholder="GNR-0001 atau nama">
+        </div>
+        <div class="col-auto">
+          <button class="btn btn-teal btn-sm" type="submit">Cari</button>
+        </div>
+        <% if (cari) { %>
+          <div class="col-auto">
+            <a class="btn btn-outline-secondary btn-sm" href="/pengguna?jenis=generus">Hapus pencarian</a>
+          </div>
+        <% } %>
+      </form>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Nama dan ID</th>
+            <th>Desa dan kelompok</th>
+            <th>Status</th>
+            <th class="text-end">Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (!generus.rows.length) { %>
+            <tr><td colspan="4" class="text-center py-4 text-secondary"><%= cari ? 'Akun tidak ditemukan.' : 'Belum ada akun generus.' %></td></tr>
+          <% } %>
+          <% generus.rows.forEach((u) => { %>
+            <tr>
+              <td>
+                <div class="fw-semibold"><%= u.nama %></div>
+                <div class="small text-secondary"><%= u.username || u.generus_id || '—' %></div>
+              </td>
+              <td class="small">Desa <%= u.desa || '—' %><br>Kelompok <%= u.kelompok || '—' %></td>
+              <td>
+                <% if (u.aktif) { %><span class="badge text-bg-success">Aktif</span><% } else { %><span class="badge text-bg-secondary">Nonaktif</span><% } %>
+              </td>
+              <td class="text-end text-nowrap">
+                <a class="btn btn-sm btn-outline-secondary" href="/pengguna/<%= u.id %>/ubah">Ubah</a>
+                <form method="post" action="/pengguna/<%= u.id %>/aktif" class="d-inline m-0">
+                  <input type="hidden" name="aktif" value="<%= u.aktif ? 'false' : 'true' %>">
+                  <button class="btn btn-sm btn-outline-secondary" type="submit"><%= u.aktif ? 'Nonaktifkan' : 'Aktifkan' %></button>
+                </form>
+                <form method="post" action="/pengguna/<%= u.id %>/hapus" class="d-inline m-0" onsubmit="return confirm('Hapus akun generus ini? Akun ini tidak bisa masuk lagi.');">
+                  <button class="btn btn-sm btn-outline-danger" type="submit">Hapus</button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 p-3 border-top">
+      <span class="small text-secondary">
+        <% if (generus.total) { %>
+          Menampilkan <%= (generus.page - 1) * generus.pageSize + 1 %>–<%= Math.min(generus.page * generus.pageSize, generus.total) %> dari <%= generus.total %>
+        <% } else { %>
+          Tidak ada akun
+        <% } %>
+      </span>
+      <div class="d-flex align-items-center gap-2">
+        <a class="btn btn-sm btn-outline-secondary <%= generus.page <= 1 ? 'disabled' : '' %>" href="<%= urlGenerus({ halaman: generus.page - 1 }) %>" aria-label="Sebelumnya"><i class="bi bi-chevron-left"></i></a>
+        <span class="small text-secondary">Halaman <%= generus.page %> / <%= generus.totalPages %></span>
+        <a class="btn btn-sm btn-outline-secondary <%= generus.page >= generus.totalPages ? 'disabled' : '' %>" href="<%= urlGenerus({ halaman: generus.page + 1 }) %>" aria-label="Berikutnya"><i class="bi bi-chevron-right"></i></a>
+      </div>
+    </div>
+  </div>
+<% } %>
 
 <%- include('../partials/foot') %>

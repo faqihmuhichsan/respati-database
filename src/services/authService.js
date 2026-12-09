@@ -117,6 +117,52 @@ function listUsers() {
     .all();
 }
 
+/** Akun staf (semua peran selain generus). Jumlahnya kecil, tampil semua. */
+function listStaffAccounts() {
+  return getDb()
+    .prepare(
+      `SELECT id, email, username, generus_id, nama, peran, desa, kelompok, aktif, dibuat_pada, diubah_pada
+       FROM pengguna WHERE peran <> ? ORDER BY peran, nama`
+    )
+    .all(CONFIG.ROLES.GENERUS);
+}
+
+/** Akun generus: dicari per nama/ID dan dibagi per halaman. */
+function listGenerusAccounts({ cari = '', halaman = 1, ukuran = 25 } = {}) {
+  const db = getDb();
+  const where = ['peran = ?'];
+  const params = [CONFIG.ROLES.GENERUS];
+  const kata = trimStr(cari);
+  if (kata) {
+    where.push('(nama LIKE ? OR username LIKE ?)');
+    params.push(`%${kata}%`, `%${kata.toUpperCase()}%`);
+  }
+  const clause = where.join(' AND ');
+  const total = db.prepare(`SELECT COUNT(*) AS c FROM pengguna WHERE ${clause}`).get(...params).c;
+  const pageSize = Math.min(Math.max(Number(ukuran) || 25, 10), 100);
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  const page = Math.min(Math.max(Number(halaman) || 1, 1), totalPages);
+  const rows = db
+    .prepare(
+      `SELECT id, email, username, generus_id, nama, peran, desa, kelompok, aktif, dibuat_pada
+       FROM pengguna WHERE ${clause} ORDER BY username LIMIT ? OFFSET ?`
+    )
+    .all(...params, pageSize, (page - 1) * pageSize);
+  return { rows, total, page, pageSize, totalPages, cari: kata };
+}
+
+/** Ganti password sendiri. Password lama harus benar. */
+async function changeOwnPassword(userId, passwordLama, passwordBaru) {
+  const baru = String(passwordBaru || '');
+  if (baru.length < 6) throw new Error('Password baru minimal 6 karakter.');
+  const user = getUserById(userId);
+  if (!user) throw new Error('Pengguna tidak ditemukan.');
+  const cocok = await bcrypt.compare(String(passwordLama || ''), user.password_hash);
+  if (!cocok) throw new Error('Password lama salah.');
+  await updateUserPassword(user.id, baru);
+  return getUserById(user.id);
+}
+
 /** Password awal generus: tanggal lahir DDMMYYYY, atau respati123 bila kosong. */
 function passwordAwalGenerus(row) {
   const iso = trimStr(row.tanggal_lahir);
@@ -224,6 +270,9 @@ module.exports = {
   createUser,
   updateUserPassword,
   listUsers,
+  listStaffAccounts,
+  listGenerusAccounts,
+  changeOwnPassword,
   setUserActive,
   findUserByLogin,
   createGenerusAccounts,

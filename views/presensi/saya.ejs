@@ -9,7 +9,10 @@
     <h1 class="h4 mb-0">Presensi Saya</h1>
     <span class="small text-secondary"><%= baris.nama %> · <%= baris.id %></span>
   </div>
-  <a class="btn btn-outline-secondary btn-sm" href="/generus/<%= encodeURIComponent(baris.id) %>"><i class="bi bi-person-vcard"></i> Kartu profil</a>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-outline-secondary btn-sm" href="/generus/<%= encodeURIComponent(baris.id) %>"><i class="bi bi-person-vcard"></i> Kartu profil</a>
+    <a class="btn btn-outline-secondary btn-sm" href="/akun/password"><i class="bi bi-key"></i> Ganti password</a>
+  </div>
 </div>
 
 <div class="row g-3">
