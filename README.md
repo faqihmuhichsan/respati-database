@@ -10,7 +10,9 @@ Gratis: tidak perlu layanan berbayar.
 - Dashboard: total, aktif, per kelas/desa/kelompok/status, rentang usia, ulang tahun bulan ini.
 - Data generus: cari, filter desa/kelompok/kelas/status/jenis kelamin, urut, halaman di server.
 - Tambah, ubah, nonaktifkan (soft delete), dan hapus permanen (SUPER_ADMIN).
-- Foto generus: unggah JPG/PNG/WEBP/GIF maksimal 2 MB.
+- Foto generus: unggah JPG/PNG/WEBP/GIF maksimal 2 MB, atau tempel link Google Drive.
+- Ambil foto banyak sekaligus dari folder Google Drive, dicocokkan dengan nama generus.
+- Tampilan memakai warna logo Respati: hijau tua, hijau muda, kuning, dan merah.
 - Export CSV, XLSX, dan halaman cetak. Filter ikut terbawa.
 - Kelola pengguna (SUPER_ADMIN): peran, wilayah, aktif/nonaktif, ganti password.
 - Log aktivitas: tambah, ubah, hapus, login.
@@ -42,6 +44,30 @@ npm run import:awal -- --replace  # ganti semua data generus dengan data awal
 ```
 
 Bila port 8080 dipakai program lain, ubah `PORT` di `.env`.
+
+## Foto dari Google Drive
+
+**Satu orang:** buka data generus, klik Ubah, lalu isi kolom "Atau link foto Google Drive"
+ dengan link berbagi (`https://drive.google.com/file/d/.../view`). Foto unggahan tetap dipakai lebih dulu.
+
+**Banyak sekaligus:** buka halaman Data Generus sebagai SUPER_ADMIN, buka panel
+"Ambil foto dari folder Google Drive", tempel link folder, lalu klik Sinkronkan foto.
+Cara lain lewat terminal:
+
+```bash
+npm run sync:foto -- "https://drive.google.com/drive/folders/XXXX" --dry   # uji saja
+npm run sync:foto -- "https://drive.google.com/drive/folders/XXXX"         # simpan
+```
+
+Syarat:
+
+- Folder dibagikan "Siapa saja yang memiliki link".
+- Nama file memakai nama generus, contoh `Salinan 123 - Budi Santoso.jpg`.
+  Bagian setelah tanda ` - ` yang dicocokkan. Huruf besar/kecil dan spasi diabaikan.
+- Foto yang sudah diunggah ke server tidak ditimpa.
+- Foto Drive diambil lewat server (`/foto-drive/...`) supaya tidak diblokir browser,
+  lalu disimpan di `data/uploads/drive-cache/`.
+- Nama yang tidak cocok tidak diubah. Perbaiki nama file di Drive, lalu sinkronkan lagi.
 
 ## Struktur
 
@@ -79,7 +105,7 @@ Prasyarat: akun Fly.io dan `flyctl` sudah terpasang (`fly version`).
 4. Isi rahasia:
    ```bash
    fly secrets set SESSION_SECRET="$(openssl rand -hex 32)"
-   fly secrets set ADMIN_EMAIL="email-anda@gmail.com" ADMIN_NAME="Super Admin" ADMIN_PASSWORD="password-awal-yang-kuat"
+   fly secrets set ADMIN_EMAIL="email-anda@gmail.com" ADMIN_NAME="Admin Respati" ADMIN_PASSWORD="password-awal-yang-kuat"
    ```
 5. Deploy:
    ```bash

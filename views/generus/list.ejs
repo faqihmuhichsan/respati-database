@@ -36,6 +36,26 @@
   </div>
 </div>
 
+<% if (currentUser.peran === roles.SUPER_ADMIN) { %>
+  <details class="card kartu-panel mb-3">
+    <summary class="card-body py-2 small fw-semibold" style="cursor:pointer">
+      <i class="bi bi-images text-teal"></i> Ambil foto dari folder Google Drive
+    </summary>
+    <div class="card-body pt-0">
+      <form method="post" action="/generus/sinkron-foto" class="row g-2 align-items-end">
+        <div class="col-12 col-lg-9">
+          <label class="form-label small" for="folder">Link folder Drive</label>
+          <input class="form-control" id="folder" name="folder" placeholder="https://drive.google.com/drive/folders/..." required>
+          <div class="form-text">Folder harus dibagikan "Siapa saja yang memiliki link". Nama file dicocokkan dengan nama generus, contoh: "Salinan 123 - Budi Santoso.jpg".</div>
+        </div>
+        <div class="col-12 col-lg-3">
+          <button class="btn btn-teal w-100" type="submit">Sinkronkan foto</button>
+        </div>
+      </form>
+    </div>
+  </details>
+<% } %>
+
 <div class="card kartu-panel mb-3">
   <div class="card-body">
     <form method="get" action="/generus" class="row g-2">
@@ -53,7 +73,7 @@
       <div class="col-6 col-lg-2">
         <label class="form-label small" for="kelompok">Kelompok</label>
         <select class="form-select" id="kelompok" name="kelompok">
-          <option value="">Semua kelompok</option>
+          <option value="">Semua</option>
           <% ref.KELOMPOK.forEach((v) => { %><option value="<%= v %>" <%= filters.kelompok === v ? 'selected' : '' %>><%= v %></option><% }) %>
         </select>
       </div>
@@ -125,7 +145,7 @@
             <td>
               <div class="d-flex align-items-center gap-2">
                 <% if (fotoUrl(b)) { %>
-                  <img class="foto-bulat" src="<%= fotoUrl(b) %>" alt="Foto <%= b.nama %>" loading="lazy">
+                  <img class="foto-bulat" src="<%= fotoUrl(b) %>" data-inisial="<%= inisial(b.nama) %>" alt="Foto <%= b.nama %>" loading="lazy">
                 <% } else { %>
                   <div class="foto-bulat inisial"><%= inisial(b.nama) %></div>
                 <% } %>
@@ -155,7 +175,7 @@
       <div class="kartu-generus">
         <div class="d-flex gap-2 align-items-start">
           <% if (fotoUrl(b)) { %>
-            <img class="foto-bulat" src="<%= fotoUrl(b) %>" alt="Foto <%= b.nama %>" loading="lazy">
+            <img class="foto-bulat" src="<%= fotoUrl(b) %>" data-inisial="<%= inisial(b.nama) %>" alt="Foto <%= b.nama %>" loading="lazy">
           <% } else { %>
             <div class="foto-bulat inisial"><%= inisial(b.nama) %></div>
           <% } %>

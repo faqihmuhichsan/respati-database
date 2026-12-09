@@ -71,8 +71,8 @@ async function createUser(input) {
   const email = normalizeEmail(input.email);
   const nama = trimStr(input.nama);
   const peran = trimStr(input.peran);
-  const desa = trimStr(input.desa) || null;
-  const kelompok = trimStr(input.kelompok) || null;
+  let desa = trimStr(input.desa) || null;
+  let kelompok = trimStr(input.kelompok) || null;
   const password = String(input.password || '');
   if (!email || !nama || !peran || !password) throw new Error('Email, nama, peran, dan password wajib diisi.');
   if (!Object.values(CONFIG.ROLES).includes(peran)) throw new Error('Peran tidak valid.');

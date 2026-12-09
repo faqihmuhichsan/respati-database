@@ -13,6 +13,7 @@ const {
   toISODate,
   nowIso,
   parseGenerusNumber,
+  extractDriveFileId,
 } = require('../utils/helpers');
 const { writeLog, listLogsByTarget } = require('./logService');
 const { canViewSensitive, scopeGenerusWhere } = require('./authService');
@@ -303,7 +304,14 @@ function saveGenerus(user, input, fotoPath) {
   const errors = validateData(data);
   if (errors.length) throw new Error(errors.join(' '));
 
-  const fotoFinal = fotoPath || (old ? old.foto_path : '') || '';
+  // Foto unggahan menang. Bila kosong, link Drive yang diisi dipakai.
+  let fotoPathFinal = fotoPath || (old ? old.foto_path : '') || '';
+  let fotoIdFinal = old ? old.foto_id || '' : '';
+  const linkId = extractDriveFileId(input.fotoLink);
+  if (linkId) {
+    fotoIdFinal = linkId;
+    fotoPathFinal = '';
+  }
   const warnings = duplicateWarnings(data, data.id);
   const dup = warnings.length ? 1 : 0;
   const stamp = nowIso();
@@ -313,11 +321,11 @@ function saveGenerus(user, input, fotoPath) {
   if (old) {
     db.prepare(
       `UPDATE generus SET nama=?, email=?, tempat_lahir=?, tanggal_lahir=?, jenis_kelamin=?,
-        status=?, kelas=?, desa=?, kelompok=?, foto_path=?, no_hp=?, aktif=?, catatan=?,
+        status=?, kelas=?, desa=?, kelompok=?, foto_path=?, foto_id=?, no_hp=?, aktif=?, catatan=?,
         kemungkinan_duplikat=?, diubah_pada=?, diubah_oleh=? WHERE id=?`
     ).run(
       data.nama, data.email, data.tempatLahir, data.tanggalLahir, data.jenisKelamin,
-      data.status, data.kelas, data.desa, data.kelompok, fotoFinal, data.noHP,
+      data.status, data.kelas, data.desa, data.kelompok, fotoPathFinal, fotoIdFinal, data.noHP,
       data.aktif ? 1 : 0, data.catatan, dup, stamp, email, old.id
     );
     writeLog({ email, aksi: CONFIG.ACTIONS.UPDATE, targetId: old.id, detail: `Ubah data ${data.nama}` });
@@ -325,12 +333,12 @@ function saveGenerus(user, input, fotoPath) {
     id = nextId();
     db.prepare(
       `INSERT INTO generus (id, nama, email, tempat_lahir, tanggal_lahir, jenis_kelamin, status,
-        kelas, desa, kelompok, foto_path, no_hp, aktif, catatan, kemungkinan_duplikat,
+        kelas, desa, kelompok, foto_path, foto_id, no_hp, aktif, catatan, kemungkinan_duplikat,
         dibuat_pada, diubah_pada, diubah_oleh)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     ).run(
       id, data.nama, data.email, data.tempatLahir, data.tanggalLahir, data.jenisKelamin,
-      data.status, data.kelas, data.desa, data.kelompok, fotoFinal, data.noHP,
+      data.status, data.kelas, data.desa, data.kelompok, fotoPathFinal, fotoIdFinal, data.noHP,
       data.aktif ? 1 : 0, data.catatan, dup, stamp, stamp, email
     );
     writeLog({ email, aksi: CONFIG.ACTIONS.CREATE, targetId: id, detail: `Tambah data ${data.nama}` });

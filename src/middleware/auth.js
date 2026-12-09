@@ -3,45 +3,80 @@ const { getDb } = require('../db');
 const { getReference } = require('../services/generusService');
 
 /**
- * Cek akun setiap permintaan. Sesi langsung mati bila akun dinonaktifkan,
- * dihapus, atau password diganti (sidik password berubah).
+ * Satu browser boleh menyimpan beberapa akun (peran berbeda) sekaligus.
+ * Sesi akun langsung mati bila akun dinonaktifkan, dihapus, atau password
+ * diganti (sidik password berubah). Akun lain tetap masuk.
  */
+function publicAccount(account) {
+  if (!account) return null;
+  const { fp, ...rest } = account;
+  return rest;
+}
+
 function injectUser(req, res, next) {
   res.locals.currentUser = null;
   res.locals.appName = CONFIG.APP_NAME;
   res.locals.orgName = CONFIG.ORG_NAME;
+  res.locals.adminContact = CONFIG.ADMIN_CONTACT;
   res.locals.roles = CONFIG.ROLES;
+  res.locals.roleLabels = CONFIG.ROLE_LABELS;
+  res.locals.path = req.path;
   res.locals.ref = null;
   res.locals.flash = req.session ? req.session.flash || null : null;
   if (req.session) req.session.flash = null;
 
-  if (req.session && req.session.user) {
-    const row = getDb()
-      .prepare('SELECT id, email, nama, peran, desa, kelompok, aktif, password_hash FROM pengguna WHERE id = ?')
-      .get(req.session.user.id);
-    const fingerprint = row ? String(row.password_hash).slice(-16) : '';
-    if (!row || !row.aktif || fingerprint !== req.session.user.fp) {
-      req.session = null;
-      res.locals.flash = null;
-    } else {
-      const user = {
-        id: row.id,
-        email: row.email,
-        nama: row.nama,
-        peran: row.peran,
-        desa: row.desa || '',
-        kelompok: row.kelompok || '',
-      };
-      req.session.user = { ...user, fp: fingerprint };
-      req.user = user;
-      res.locals.currentUser = user;
+  const accounts = [];
+  let activeId = null;
+
+  if (req.session) {
+    const session = req.session;
+    const raw = Array.isArray(session.accounts) ? session.accounts : session.user ? [session.user] : [];
+    if (raw.length) {
+      const db = getDb();
+      const cari = db.prepare(
+        'SELECT id, email, nama, peran, desa, kelompok, aktif, password_hash FROM pengguna WHERE id = ?'
+      );
+      for (const item of raw) {
+        if (!item || !item.id) continue;
+        const row = cari.get(item.id);
+        if (!row || !row.aktif) continue;
+        const fp = String(row.password_hash).slice(-16);
+        if (item.fp && item.fp !== fp) continue;
+        accounts.push({
+          id: row.id,
+          email: row.email,
+          nama: row.nama,
+          peran: row.peran,
+          desa: row.desa || '',
+          kelompok: row.kelompok || '',
+          fp,
+        });
+      }
+
+      if (accounts.length) {
+        activeId = session.activeId;
+        if (!accounts.some((a) => a.id === activeId)) activeId = accounts[0].id;
+        session.accounts = accounts;
+        session.activeId = activeId;
+        delete session.user;
+        const aktif = accounts.find((a) => a.id === activeId);
+        req.user = publicAccount(aktif);
+        res.locals.currentUser = req.user;
+      } else {
+        req.session = null;
+        res.locals.flash = null;
+      }
     }
   }
+
+  res.locals.accounts = accounts.map(publicAccount);
+  res.locals.activeAccountId = activeId;
+
   // Foto lokal diutamakan. Foto lama dari Drive tetap ditampilkan.
   res.locals.fotoUrl = (row) => {
     if (!row) return '';
     if (row.fotoPath) return `/foto/${encodeURIComponent(row.fotoPath)}`;
-    if (row.fotoId) return `https://drive.google.com/thumbnail?id=${encodeURIComponent(row.fotoId)}&sz=w400`;
+    if (row.fotoId) return `/foto-drive/${encodeURIComponent(row.fotoId)}`;
     return '';
   };
   try {
@@ -63,7 +98,7 @@ function requireRole(...roles) {
     const user = res.locals.currentUser;
     if (!user) return res.redirect('/login');
     if (!roles.includes(user.peran)) {
-      return res.status(403).render('error', { title: 'Akses ditolak', message: 'Akun Anda tidak berhak membuka halaman ini.' });
+      return res.status(403).render('error', { title: 'Akses ditolak', status: 403, message: 'Akun Anda tidak berhak membuka halaman ini.' });
     }
     return next();
   };

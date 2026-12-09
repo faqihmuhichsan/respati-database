@@ -13,6 +13,7 @@ const {
   deletePermanent,
   getReference,
 } = require('../services/generusService');
+const { syncPhotosFromFolder } = require('../services/driveFolderService');
 
 const router = express.Router();
 
@@ -137,6 +138,20 @@ router.post('/simpan', requireAuth, requireManageData, (req, res, next) => {
       });
     }
   });
+});
+
+router.post('/sinkron-foto', requireAuth, requireRole(CONFIG.ROLES.SUPER_ADMIN), async (req, res) => {
+  try {
+    const hasil = await syncPhotosFromFolder(req.body.folder, { dryRun: false, email: res.locals.currentUser.email });
+    setFlash(
+      req,
+      'success',
+      `Sinkron foto selesai: ${hasil.matched.length} foto cocok dari ${hasil.totalFile} foto di folder. ${hasil.tanpaFoto.length} generus belum punya foto cocok.`
+    );
+  } catch (err) {
+    setFlash(req, 'danger', err.message);
+  }
+  res.redirect('/generus');
 });
 
 router.post('/:id/aktif', requireAuth, requireManageData, (req, res, next) => {

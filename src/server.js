@@ -18,7 +18,7 @@ app.set('views', path.join(ROOT_DIR, 'views'));
 app.disable('x-powered-by');
 
 app.use(express.urlencoded({ extended: false, limit: '1mb' }));
-app.use(express.static(path.join(ROOT_DIR, 'public'), { maxAge: '1h' }));
+app.use(express.static(path.join(ROOT_DIR, 'public'), { maxAge: CONFIG.NODE_ENV === 'production' ? '7d' : 0 }));
 app.use(
   cookieSession({
     name: 'respati.sid',
@@ -44,8 +44,43 @@ app.get('/foto/:file', requireAuth, (req, res) => {
   return res.sendFile(filePath);
 });
 
+// Foto Drive diambil lewat server. Browser memblokir tautan lh3 langsung.
+const FOTO_DRIVE_CACHE = path.join(CONFIG.UPLOAD_DIR, 'drive-cache');
+const fotoDriveGagal = new Map();
+
+app.get('/foto-drive/:id', requireAuth, async (req, res) => {
+  const id = String(req.params.id || '');
+  if (!/^[A-Za-z0-9_-]{10,}$/.test(id)) return res.status(400).end();
+  const gagal = fotoDriveGagal.get(id);
+  if (gagal && Date.now() - gagal < 60 * 60 * 1000) return res.status(404).end();
+
+  const cacheFile = path.join(FOTO_DRIVE_CACHE, `${id}.jpg`);
+  if (fs.existsSync(cacheFile)) {
+    res.setHeader('Cache-Control', 'private, max-age=604800');
+    return res.sendFile(cacheFile);
+  }
+
+  try {
+    const response = await fetch(`https://drive.google.com/thumbnail?id=${id}&sz=w400`, {
+      redirect: 'follow',
+      headers: { 'user-agent': 'Mozilla/5.0' },
+    });
+    const type = response.headers.get('content-type') || '';
+    if (!response.ok || !type.startsWith('image/')) throw new Error('Bukan gambar');
+    const buffer = Buffer.from(await response.arrayBuffer());
+    fs.mkdirSync(FOTO_DRIVE_CACHE, { recursive: true });
+    fs.writeFileSync(cacheFile, buffer);
+    fotoDriveGagal.delete(id);
+    res.setHeader('Cache-Control', 'private, max-age=604800');
+    return res.type(type).send(buffer);
+  } catch (err) {
+    fotoDriveGagal.set(id, Date.now());
+    return res.status(404).end();
+  }
+});
+
 app.use((req, res) => {
-  res.status(404).render('error', { title: 'Tidak ditemukan', message: 'Halaman tidak ditemukan.' });
+  res.status(404).render('error', { title: 'Tidak ditemukan', status: 404, message: 'Halaman tidak ditemukan.' });
 });
 
 app.use((err, req, res, next) => {
@@ -53,7 +88,11 @@ app.use((err, req, res, next) => {
   const status = err.status || 400;
   const message = err.message || 'Terjadi kesalahan. Coba lagi.';
   if (status >= 500) console.error(err);
-  return res.status(status).render('error', { title: 'Galat', message });
+  return res.status(status).render('error', {
+    title: status === 404 ? 'Tidak ditemukan' : 'Galat',
+    status,
+    message,
+  });
 });
 
 getDb();

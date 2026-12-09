@@ -9,6 +9,8 @@ const ROOT_DIR = path.resolve(__dirname, '..');
 const CONFIG = {
   APP_NAME: 'Database Respati',
   ORG_NAME: 'Muda-Mudi Daerah Purwokerto',
+  // Kontak Admin Respati untuk halaman lupa password. Boleh kosong.
+  ADMIN_CONTACT: process.env.ADMIN_CONTACT || '',
   PORT: Number(process.env.PORT || 8080),
   HOST: '0.0.0.0',
   NODE_ENV: process.env.NODE_ENV || 'development',
@@ -29,6 +31,14 @@ const CONFIG = {
     ADMIN_DESA: 'ADMIN_DESA',
     ADMIN_KELOMPOK: 'ADMIN_KELOMPOK',
     VIEWER: 'VIEWER',
+  },
+
+  // Satu sumber label peran untuk semua halaman.
+  ROLE_LABELS: {
+    SUPER_ADMIN: 'Admin Respati',
+    ADMIN_DESA: 'Admin Desa',
+    ADMIN_KELOMPOK: 'Admin Kelompok',
+    VIEWER: 'Viewer',
   },
 
   ACTIONS: {

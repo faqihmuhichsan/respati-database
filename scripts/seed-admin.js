@@ -10,7 +10,7 @@ const { normalizeEmail, trimStr, nowIso } = require('../src/utils/helpers');
 
 async function main() {
   const email = normalizeEmail(process.env.ADMIN_EMAIL);
-  const nama = trimStr(process.env.ADMIN_NAME) || 'Super Admin';
+  const nama = trimStr(process.env.ADMIN_NAME) || 'Admin Respati';
   const password = String(process.env.ADMIN_PASSWORD || '');
 
   if (!email || !password) {

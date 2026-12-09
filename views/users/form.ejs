@@ -26,10 +26,10 @@
         <div class="col-12 col-md-6">
           <label class="form-label" for="peran">Peran</label>
           <select class="form-select" id="peran" name="peran">
-            <option value="VIEWER" <%= data.peran === 'VIEWER' ? 'selected' : '' %>>Viewer — hanya melihat</option>
-            <option value="ADMIN_KELOMPOK" <%= data.peran === 'ADMIN_KELOMPOK' ? 'selected' : '' %>>Admin Kelompok — ubah data kelompoknya</option>
-            <option value="ADMIN_DESA" <%= data.peran === 'ADMIN_DESA' ? 'selected' : '' %>>Admin Desa — ubah data desanya</option>
-            <option value="SUPER_ADMIN" <%= data.peran === 'SUPER_ADMIN' ? 'selected' : '' %>>Super Admin — semua data dan pengguna</option>
+            <option value="VIEWER" <%= data.peran === 'VIEWER' ? 'selected' : '' %>><%= roleLabels.VIEWER %> — hanya melihat</option>
+            <option value="ADMIN_KELOMPOK" <%= data.peran === 'ADMIN_KELOMPOK' ? 'selected' : '' %>><%= roleLabels.ADMIN_KELOMPOK %> — ubah data kelompoknya</option>
+            <option value="ADMIN_DESA" <%= data.peran === 'ADMIN_DESA' ? 'selected' : '' %>><%= roleLabels.ADMIN_DESA %> — ubah data desanya</option>
+            <option value="SUPER_ADMIN" <%= data.peran === 'SUPER_ADMIN' ? 'selected' : '' %>><%= roleLabels.SUPER_ADMIN %> — semua data dan pengguna</option>
           </select>
         </div>
         <div class="col-12 col-md-6">

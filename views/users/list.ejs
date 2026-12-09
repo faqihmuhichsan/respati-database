@@ -1,11 +1,6 @@
 <%- include('../partials/head', { title }) %>
 <%
-  const labelPeran = {
-    SUPER_ADMIN: 'Super Admin',
-    ADMIN_DESA: 'Admin Desa',
-    ADMIN_KELOMPOK: 'Admin Kelompok',
-    VIEWER: 'Viewer'
-  };
+  const labelPeran = roleLabels;
   const lingkup = (u) => {
     if (u.peran === 'SUPER_ADMIN' || u.peran === 'VIEWER') return 'Semua data';
     if (u.peran === 'ADMIN_DESA') return 'Desa ' + (u.desa || '—');
@@ -22,7 +17,7 @@
 </div>
 
 <div class="card kartu-panel">
-  <div class="table-responsive">
+  <div class="table-responsive d-none d-md-block">
     <table class="table table-hover align-middle mb-0">
       <thead>
         <tr>
@@ -64,6 +59,35 @@
         <% }) %>
       </tbody>
     </table>
+  </div>
+
+  <div class="d-md-none p-2">
+    <% if (!daftar.length) { %>
+      <p class="text-center text-secondary py-4 mb-0">Belum ada pengguna.</p>
+    <% } %>
+    <% daftar.forEach((u) => { %>
+      <div class="kartu-generus">
+        <div class="d-flex justify-content-between align-items-start gap-2">
+          <div>
+            <div class="fw-semibold"><%= u.nama %><% if (u.email === currentUser.email) { %> <span class="badge text-bg-info">Anda</span><% } %></div>
+            <div class="small text-secondary"><%= u.email %></div>
+          </div>
+          <% if (u.aktif) { %><span class="badge text-bg-success">Aktif</span><% } else { %><span class="badge text-bg-secondary">Nonaktif</span><% } %>
+        </div>
+        <div class="small mt-2"><%= labelPeran[u.peran] || u.peran %></div>
+        <div class="small text-secondary"><%= lingkup(u) %></div>
+        <div class="d-flex flex-wrap gap-2 mt-2">
+          <a class="btn btn-sm btn-outline-secondary" href="/pengguna/<%= u.id %>/ubah">Ubah</a>
+          <form method="post" action="/pengguna/<%= u.id %>/aktif" class="m-0">
+            <input type="hidden" name="aktif" value="<%= u.aktif ? 'false' : 'true' %>">
+            <button class="btn btn-sm btn-outline-secondary" type="submit" <%= u.email === currentUser.email ? 'disabled' : '' %>><%= u.aktif ? 'Nonaktifkan' : 'Aktifkan' %></button>
+          </form>
+          <form method="post" action="/pengguna/<%= u.id %>/hapus" class="m-0" onsubmit="return confirm('Hapus pengguna ini? Email ini tidak bisa masuk lagi.');">
+            <button class="btn btn-sm btn-outline-danger" type="submit" <%= u.email === currentUser.email ? 'disabled' : '' %>>Hapus</button>
+          </form>
+        </div>
+      </div>
+    <% }) %>
   </div>
 </div>
 

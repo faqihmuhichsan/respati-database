@@ -23,8 +23,14 @@ function noteFailure(email) {
 }
 
 router.get('/login', (req, res) => {
+  const tambah = req.query.tambah === '1';
+  if (res.locals.currentUser && !tambah) return res.redirect('/dashboard');
+  return res.render('login', { title: tambah ? 'Tambah Akun' : 'Masuk', error: null, email: '', tambah });
+});
+
+router.get('/lupa-password', (req, res) => {
   if (res.locals.currentUser) return res.redirect('/dashboard');
-  return res.render('login', { title: 'Masuk', error: null, email: '' });
+  return res.render('lupa-password', { title: 'Lupa Password' });
 });
 
 router.post('/login', async (req, res, next) => {
@@ -46,7 +52,7 @@ router.post('/login', async (req, res, next) => {
     attempts.delete(email);
     const user = sanitizeUser(result.user);
     const row = require('../db').getDb().prepare('SELECT password_hash FROM pengguna WHERE id = ?').get(user.id);
-    req.session.user = {
+    const account = {
       id: user.id,
       email: user.email,
       nama: user.nama,
@@ -55,6 +61,16 @@ router.post('/login', async (req, res, next) => {
       kelompok: user.kelompok || '',
       fp: String(row.password_hash).slice(-16),
     };
+
+    // Tambah atau perbarui akun di browser ini. Akun lain tidak terpengaruh.
+    const accounts = Array.isArray(req.session.accounts) ? req.session.accounts.slice() : [];
+    const index = accounts.findIndex((a) => a.id === account.id);
+    if (index >= 0) accounts[index] = account;
+    else accounts.push(account);
+    req.session.accounts = accounts;
+    req.session.activeId = account.id;
+    delete req.session.user;
+
     setFlash(req, 'success', `Selamat datang, ${user.nama}.`);
     return res.redirect('/dashboard');
   } catch (err) {
@@ -62,7 +78,31 @@ router.post('/login', async (req, res, next) => {
   }
 });
 
+// Pindah akun tanpa login ulang.
+router.post('/ganti-akun/:id', (req, res) => {
+  const id = Number(req.params.id);
+  const accounts = req.session && Array.isArray(req.session.accounts) ? req.session.accounts : [];
+  const target = accounts.find((a) => a.id === id);
+  if (!target) {
+    setFlash(req, 'danger', 'Akun itu tidak ada di browser ini. Silakan masuk lagi.');
+    return res.redirect('/login');
+  }
+  req.session.activeId = target.id;
+  setFlash(req, 'success', `Sekarang memakai akun ${target.nama}.`);
+  return res.redirect('/dashboard');
+});
+
 router.post('/logout', (req, res) => {
+  const semua = req.body && req.body.semua === '1';
+  if (!semua && req.session && Array.isArray(req.session.accounts)) {
+    const rest = req.session.accounts.filter((a) => a.id !== req.session.activeId);
+    if (rest.length) {
+      req.session.accounts = rest;
+      req.session.activeId = rest[0].id;
+      setFlash(req, 'success', `Akun ini keluar. Sekarang memakai akun ${rest[0].nama}.`);
+      return res.redirect('/dashboard');
+    }
+  }
   req.session = null;
   res.redirect('/login');
 });

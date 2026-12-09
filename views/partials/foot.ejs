@@ -1,7 +1,49 @@
+  </div>
 </main>
-<footer class="text-center text-secondary small py-4">
+
+<%
+  const halamanKaki = path || '';
+  const aktifDashboard = halamanKaki === '/dashboard';
+  const aktifDaftar = halamanKaki === '/generus';
+  const aktifTambah = halamanKaki === '/generus/baru' || halamanKaki.endsWith('/ubah');
+  const aktifPengguna = halamanKaki.indexOf('/pengguna') === 0;
+  const bolehUbahKaki = currentUser && currentUser.peran !== roles.VIEWER;
+%>
+<nav class="bottomnav d-lg-none">
+  <a class="<%= aktifDashboard ? 'aktif' : '' %>" href="/dashboard">
+    <i class="bi bi-grid-1x2"></i><span>Dashboard</span>
+  </a>
+  <a class="<%= aktifDaftar ? 'aktif' : '' %>" href="/generus">
+    <i class="bi bi-people"></i><span>Data</span>
+  </a>
+  <% if (bolehUbahKaki) { %>
+    <a class="<%= aktifTambah ? 'aktif' : '' %>" href="/generus/baru">
+      <i class="bi bi-person-plus"></i><span>Tambah</span>
+    </a>
+  <% } %>
+  <% if (currentUser && currentUser.peran === roles.SUPER_ADMIN) { %>
+    <a class="<%= aktifPengguna ? 'aktif' : '' %>" href="/pengguna">
+      <i class="bi bi-person-gear"></i><span>Pengguna</span>
+    </a>
+  <% } %>
+</nav>
+
+<footer class="app-footer d-none d-lg-block">
   <%= orgName %> · Data disimpan di server sendiri
 </footer>
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/app.js?v=2"></script>
+<script>
+  // Foto yang gagal dimuat diganti inisial nama.
+  document.querySelectorAll('img.foto-bulat, img.foto-besar').forEach(function (img) {
+    img.addEventListener('error', function () {
+      var div = document.createElement('div');
+      div.className = (img.classList.contains('foto-besar') ? 'foto-besar' : 'foto-bulat') + ' inisial';
+      div.textContent = img.getAttribute('data-inisial') || '?';
+      img.replaceWith(div);
+    }, { once: true });
+  });
+</script>
 </body>
 </html>

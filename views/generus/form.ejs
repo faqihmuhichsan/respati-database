@@ -80,6 +80,13 @@
             <img class="foto-besar mt-2" src="<%= fotoUrl(data) %>" alt="Foto saat ini">
           <% } %>
         </div>
+        <div class="col-12 col-md-6">
+          <label class="form-label" for="fotoLink">Atau link foto Google Drive</label>
+          <input class="form-control" id="fotoLink" name="fotoLink" maxlength="300" autocomplete="off"
+            value="<%= data.fotoId ? 'https://drive.google.com/file/d/' + data.fotoId + '/view' : '' %>"
+            placeholder="https://drive.google.com/file/d/...">
+          <div class="form-text">Tempel link berbagi foto. Foto yang diunggah dipakai lebih dulu.</div>
+        </div>
         <div class="col-12">
           <label class="form-label" for="catatan">Catatan</label>
           <textarea class="form-control" id="catatan" name="catatan" rows="2" maxlength="300"><%= data.catatan || '' %></textarea>

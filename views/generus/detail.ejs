@@ -36,9 +36,9 @@
 
 <div class="card kartu-panel">
   <div class="card-body">
-    <div class="d-flex gap-3 align-items-center mb-3">
+    <div class="detail-hero mb-3">
       <% if (fotoUrl(b)) { %>
-        <img class="foto-besar" src="<%= fotoUrl(b) %>" alt="Foto <%= b.nama %>">
+        <img class="foto-besar" src="<%= fotoUrl(b) %>" data-inisial="<%= inisial(b.nama) %>" alt="Foto <%= b.nama %>">
       <% } else { %>
         <div class="foto-besar inisial"><%= inisial(b.nama) %></div>
       <% } %>
@@ -61,7 +61,7 @@
       <div class="col-6 col-md-4"><div class="small text-secondary">Tempat lahir</div><div><%= b.tempatLahir || '—' %></div></div>
       <div class="col-6 col-md-4"><div class="small text-secondary">Tanggal lahir</div><div><%= tanggal(b.tanggalLahir) %></div></div>
       <div class="col-6 col-md-4"><div class="small text-secondary">Usia</div><div><%= b.usia === null ? '—' : b.usia + ' tahun' %></div></div>
-      <div class="col-6 col-md-4"><div class="small text-secondary">Email</div><div><%= b.email || '—' %></div></div>
+      <div class="col-6 col-md-4"><div class="small text-secondary">Email</div><div class="text-break"><%= b.email || '—' %></div></div>
       <div class="col-6 col-md-4"><div class="small text-secondary">No HP</div><div><%= b.noHP || '—' %></div></div>
       <div class="col-6 col-md-4"><div class="small text-secondary">Diubah</div><div><%= waktu(b.diubahPada) %> · <%= b.diubahOleh || '—' %></div></div>
     </div>

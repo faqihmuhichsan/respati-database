@@ -16,11 +16,11 @@
   ]; %>
   <% cards.forEach(([label, value, icon]) => { %>
     <div class="col-6 col-lg-2">
-      <div class="card kartu-panel h-100">
+      <div class="card kartu-panel stat-card h-100">
         <div class="card-body">
-          <div class="d-flex justify-content-between align-items-start">
-            <span class="small text-secondary"><%= label %></span>
-            <i class="bi bi-<%= icon %> text-teal"></i>
+          <div class="stat-top">
+            <span class="stat-label"><%= label %></span>
+            <span class="stat-icon"><i class="bi bi-<%= icon %>"></i></span>
           </div>
           <div class="angka"><%= value %></div>
         </div>
