@@ -1,0 +1,194 @@
+<%- include('../partials/head', { title }) %>
+
+<%
+  const qs = (extra = {}) => {
+    const params = new URLSearchParams();
+    const merged = { cari: filters.cari, desa: filters.desa, kelompok: filters.kelompok, kelas: filters.kelas,
+      status: filters.status, jenisKelamin: filters.jenisKelamin, aktif: filters.aktif, duplikat: filters.duplikat,
+      urut: filters.urut, arah: filters.arah, ukuran: filters.ukuran, ...extra };
+    Object.entries(merged).forEach(([k, v]) => { if (v !== '' && v !== null && v !== undefined) params.set(k, v); });
+    return '/generus?' + params.toString();
+  };
+  const inisial = (nama) => {
+    const parts = String(nama || '').trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) return '?';
+    return ((parts[0][0] || '') + (parts[1] ? parts[1][0] : '')).toUpperCase();
+  };
+  const sortLink = (kolom) => qs({ urut: kolom, arah: filters.urut === kolom && filters.arah === 'asc' ? 'desc' : 'asc', halaman: 1 });
+  const arrow = (kolom) => filters.urut === kolom ? (filters.arah === 'asc' ? '▲' : '▼') : '';
+%>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h4 mb-0">Data Generus</h1>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-outline-secondary btn-sm" href="/export/csv?<%= new URLSearchParams({ cari: filters.cari, desa: filters.desa, kelompok: filters.kelompok, kelas: filters.kelas, status: filters.status, jenisKelamin: filters.jenisKelamin, aktif: filters.aktif, urut: filters.urut, arah: filters.arah }).toString() %>">
+      <i class="bi bi-filetype-csv"></i> CSV
+    </a>
+    <a class="btn btn-outline-secondary btn-sm" href="/export/xlsx?<%= new URLSearchParams({ cari: filters.cari, desa: filters.desa, kelompok: filters.kelompok, kelas: filters.kelas, status: filters.status, jenisKelamin: filters.jenisKelamin, aktif: filters.aktif, urut: filters.urut, arah: filters.arah }).toString() %>">
+      <i class="bi bi-file-earmark-excel"></i> XLSX
+    </a>
+    <a class="btn btn-outline-secondary btn-sm" target="_blank" rel="noopener" href="/export/cetak?<%= new URLSearchParams({ cari: filters.cari, desa: filters.desa, kelompok: filters.kelompok, kelas: filters.kelas, status: filters.status, jenisKelamin: filters.jenisKelamin, aktif: filters.aktif, urut: filters.urut, arah: filters.arah }).toString() %>">
+      <i class="bi bi-printer"></i> Cetak
+    </a>
+    <% if (hasil.bolehUbah) { %>
+      <a class="btn btn-teal btn-sm" href="/generus/baru"><i class="bi bi-plus-lg"></i> Tambah</a>
+    <% } %>
+  </div>
+</div>
+
+<div class="card kartu-panel mb-3">
+  <div class="card-body">
+    <form method="get" action="/generus" class="row g-2">
+      <div class="col-12 col-lg-4">
+        <label class="form-label small" for="cari">Cari nama</label>
+        <input class="form-control" type="search" id="cari" name="cari" value="<%= filters.cari %>" placeholder="Ketik nama...">
+      </div>
+      <div class="col-6 col-lg-2">
+        <label class="form-label small" for="desa">Desa</label>
+        <select class="form-select" id="desa" name="desa">
+          <option value="">Semua desa</option>
+          <% ref.DESA.forEach((v) => { %><option value="<%= v %>" <%= filters.desa === v ? 'selected' : '' %>><%= v %></option><% }) %>
+        </select>
+      </div>
+      <div class="col-6 col-lg-2">
+        <label class="form-label small" for="kelompok">Kelompok</label>
+        <select class="form-select" id="kelompok" name="kelompok">
+          <option value="">Semua kelompok</option>
+          <% ref.KELOMPOK.forEach((v) => { %><option value="<%= v %>" <%= filters.kelompok === v ? 'selected' : '' %>><%= v %></option><% }) %>
+        </select>
+      </div>
+      <div class="col-6 col-lg-2">
+        <label class="form-label small" for="kelas">Kelas</label>
+        <select class="form-select" id="kelas" name="kelas">
+          <option value="">Semua kelas</option>
+          <% ref.KELAS.forEach((v) => { %><option value="<%= v %>" <%= filters.kelas === v ? 'selected' : '' %>><%= v %></option><% }) %>
+        </select>
+      </div>
+      <div class="col-6 col-lg-2">
+        <label class="form-label small" for="status">Status</label>
+        <select class="form-select" id="status" name="status">
+          <option value="">Semua status</option>
+          <% ref.STATUS.forEach((v) => { %><option value="<%= v %>" <%= filters.status === v ? 'selected' : '' %>><%= v %></option><% }) %>
+        </select>
+      </div>
+      <div class="col-6 col-lg-2">
+        <label class="form-label small" for="jenisKelamin">Jenis kelamin</label>
+        <select class="form-select" id="jenisKelamin" name="jenisKelamin">
+          <option value="">Semua</option>
+          <% ref.JENIS_KELAMIN.forEach((v) => { %><option value="<%= v %>" <%= filters.jenisKelamin === v ? 'selected' : '' %>><%= v %></option><% }) %>
+        </select>
+      </div>
+      <div class="col-6 col-lg-2">
+        <label class="form-label small" for="aktif">Status data</label>
+        <select class="form-select" id="aktif" name="aktif">
+          <option value="">Semua</option>
+          <option value="true" <%= filters.aktif === 'true' ? 'selected' : '' %>>Aktif</option>
+          <option value="false" <%= filters.aktif === 'false' ? 'selected' : '' %>>Nonaktif</option>
+        </select>
+      </div>
+      <div class="col-6 col-lg-2">
+        <label class="form-label small" for="ukuran">Baris</label>
+        <select class="form-select" id="ukuran" name="ukuran">
+          <% [10, 20, 50, 100].forEach((n) => { %><option value="<%= n %>" <%= Number(filters.ukuran) === n ? 'selected' : '' %>><%= n %></option><% }) %>
+        </select>
+      </div>
+      <div class="col-12 col-lg-2 d-flex align-items-end gap-2">
+        <button class="btn btn-teal flex-grow-1" type="submit">Terapkan</button>
+        <a class="btn btn-outline-secondary" href="/generus" title="Reset"><i class="bi bi-arrow-counterclockwise"></i></a>
+      </div>
+      <input type="hidden" name="urut" value="<%= filters.urut %>">
+      <input type="hidden" name="arah" value="<%= filters.arah %>">
+    </form>
+  </div>
+</div>
+
+<div class="card kartu-panel">
+  <div class="table-responsive d-none d-md-block">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th><a class="sort-link" href="<%= sortLink('nama') %>">Nama <%= arrow('nama') %></a></th>
+          <th><a class="sort-link" href="<%= sortLink('desa') %>">Desa <%= arrow('desa') %></a></th>
+          <th><a class="sort-link" href="<%= sortLink('kelompok') %>">Kelompok <%= arrow('kelompok') %></a></th>
+          <th><a class="sort-link" href="<%= sortLink('kelas') %>">Kelas <%= arrow('kelas') %></a></th>
+          <th><a class="sort-link" href="<%= sortLink('status') %>">Status <%= arrow('status') %></a></th>
+          <th><a class="sort-link" href="<%= sortLink('usia') %>">Usia <%= arrow('usia') %></a></th>
+          <th class="text-end">Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (!hasil.rows.length) { %>
+          <tr><td colspan="7" class="text-center py-4 text-secondary">Tidak ada data yang cocok.</td></tr>
+        <% } %>
+        <% hasil.rows.forEach((b) => { %>
+          <tr>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <% if (fotoUrl(b)) { %>
+                  <img class="foto-bulat" src="<%= fotoUrl(b) %>" alt="Foto <%= b.nama %>" loading="lazy">
+                <% } else { %>
+                  <div class="foto-bulat inisial"><%= inisial(b.nama) %></div>
+                <% } %>
+                <div>
+                  <div class="fw-semibold"><%= b.nama %></div>
+                  <% if (b.email) { %><div class="small text-secondary"><%= b.email %></div><% } %>
+                </div>
+              </div>
+            </td>
+            <td><%= b.desa || '—' %></td>
+            <td><%= b.kelompok || '—' %></td>
+            <td><%= b.kelas || '—' %></td>
+            <td><%= b.status || '—' %></td>
+            <td><%= b.usia === null ? '—' : b.usia %></td>
+            <td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="/generus/<%= encodeURIComponent(b.id) %>">Lihat</a></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="d-md-none p-2">
+    <% if (!hasil.rows.length) { %>
+      <p class="text-center text-secondary py-4 mb-0">Tidak ada data yang cocok.</p>
+    <% } %>
+    <% hasil.rows.forEach((b) => { %>
+      <div class="kartu-generus">
+        <div class="d-flex gap-2 align-items-start">
+          <% if (fotoUrl(b)) { %>
+            <img class="foto-bulat" src="<%= fotoUrl(b) %>" alt="Foto <%= b.nama %>" loading="lazy">
+          <% } else { %>
+            <div class="foto-bulat inisial"><%= inisial(b.nama) %></div>
+          <% } %>
+          <div class="flex-grow-1">
+            <div class="fw-semibold"><%= b.nama %></div>
+            <div class="small text-secondary"><%= b.desa || '—' %> · <%= b.kelompok || '—' %></div>
+            <div class="mt-1 d-flex flex-wrap gap-1">
+              <span class="badge text-bg-light"><%= b.kelas || '—' %></span>
+              <span class="badge text-bg-light"><%= b.status || '—' %></span>
+              <span class="badge text-bg-light"><%= b.usia === null ? 'Usia ?' : b.usia + ' th' %></span>
+              <% if (!b.aktif) { %><span class="badge text-bg-secondary">Nonaktif</span><% } %>
+            </div>
+          </div>
+          <a class="btn btn-sm btn-outline-secondary" href="/generus/<%= encodeURIComponent(b.id) %>">Lihat</a>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 p-3 border-top">
+    <span class="small text-secondary">
+      <% if (hasil.total) { %>
+        Menampilkan <%= (hasil.page - 1) * hasil.pageSize + 1 %>–<%= Math.min(hasil.page * hasil.pageSize, hasil.total) %> dari <%= hasil.total %>
+      <% } else { %>
+        Tidak ada data
+      <% } %>
+    </span>
+    <div class="d-flex align-items-center gap-2">
+      <a class="btn btn-sm btn-outline-secondary <%= hasil.page <= 1 ? 'disabled' : '' %>" href="<%= qs({ halaman: hasil.page - 1 }) %>" aria-label="Sebelumnya"><i class="bi bi-chevron-left"></i></a>
+      <span class="small text-secondary">Halaman <%= hasil.page %> / <%= hasil.totalPages %></span>
+      <a class="btn btn-sm btn-outline-secondary <%= hasil.page >= hasil.totalPages ? 'disabled' : '' %>" href="<%= qs({ halaman: hasil.page + 1 }) %>" aria-label="Berikutnya"><i class="bi bi-chevron-right"></i></a>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/foot') %>

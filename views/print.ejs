@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <title>Data Generus Daerah Purwokerto</title>
+  <style>
+    body { font-family: Arial, Helvetica, sans-serif; margin: 24px; color: #111; }
+    h1 { font-size: 18px; margin: 0 0 4px; }
+    .info { font-size: 12px; color: #555; margin-bottom: 12px; }
+    table { border-collapse: collapse; width: 100%; font-size: 11px; }
+    th, td { border: 1px solid #999; padding: 4px 6px; text-align: left; }
+    th { background: #eee; }
+    .toolbar { margin-bottom: 16px; }
+    @media print { .toolbar { display: none; } body { margin: 8mm; } }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <button onclick="window.print()">Cetak</button>
+    <button onclick="window.close()">Tutup</button>
+  </div>
+  <h1>Data Generus Daerah Purwokerto</h1>
+  <div class="info"><%= data.title %> · <%= data.total %> data</div>
+  <table>
+    <thead>
+      <tr><% data.columns.forEach((col) => { %><th><%= col.label %></th><% }) %></tr>
+    </thead>
+    <tbody>
+      <% data.rows.forEach((row) => { %>
+        <tr>
+          <% data.columns.forEach((col) => { %>
+            <td><% if (col.key === 'aktif') { %><%= row.aktif ? 'Aktif' : 'Nonaktif' %><% } else if (col.key === 'kemungkinanDuplikat') { %><%= row.kemungkinanDuplikat ? 'Ya' : 'Tidak' %><% } else if (col.key === 'usia') { %><%= row.usia === null ? '' : row.usia %><% } else { %><%= row[col.key] || '' %><% } %></td>
+          <% }) %>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</body>
+</html>

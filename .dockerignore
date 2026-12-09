@@ -1,0 +1,12 @@
+node_modules
+npm-debug.log
+.git
+.env
+.env.*
+data/*.db
+data/*.db-shm
+data/*.db-wal
+data/uploads/*
+legacy-appsscript
+.cloud-attachments
+.freebuff

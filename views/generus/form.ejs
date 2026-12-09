@@ -1,0 +1,119 @@
+<%- include('../partials/head', { title }) %>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0"><%= mode === 'baru' ? 'Tambah Generus' : 'Ubah Generus' %></h1>
+  <a class="btn btn-outline-secondary btn-sm" href="<%= mode === 'ubah' && data.id ? '/generus/' + encodeURIComponent(data.id) : '/generus' %>">Batal</a>
+</div>
+
+<% if (error) { %>
+  <div class="alert alert-danger"><%= error %></div>
+<% } %>
+<% if (peringatan && peringatan.length) { %>
+  <div class="alert alert-warning"><%= peringatan.join(' ') %></div>
+<% } %>
+
+<div class="card kartu-panel">
+  <div class="card-body">
+    <form method="post" action="/generus/simpan" enctype="multipart/form-data" novalidate>
+      <input type="hidden" name="id" value="<%= data.id || '' %>">
+      <div class="row g-3">
+        <div class="col-12 col-md-6">
+          <label class="form-label" for="nama">Nama <span class="text-danger">*</span></label>
+          <input class="form-control" id="nama" name="nama" maxlength="120" autocomplete="off" value="<%= data.nama || '' %>" required>
+        </div>
+        <div class="col-12 col-md-6">
+          <label class="form-label" for="email">Email</label>
+          <input class="form-control" type="email" id="email" name="email" maxlength="120" autocomplete="off" value="<%= data.email || '' %>">
+        </div>
+        <div class="col-12 col-md-6">
+          <label class="form-label" for="tempatLahir">Tempat lahir</label>
+          <input class="form-control" id="tempatLahir" name="tempatLahir" maxlength="120" autocomplete="off" value="<%= data.tempatLahir || '' %>">
+        </div>
+        <div class="col-12 col-md-6">
+          <label class="form-label" for="tanggalLahir">Tanggal lahir <span class="text-danger">*</span></label>
+          <input class="form-control" type="date" id="tanggalLahir" name="tanggalLahir" value="<%= data.tanggalLahir || '' %>">
+        </div>
+        <div class="col-6 col-md-4">
+          <label class="form-label" for="jenisKelamin">Jenis kelamin</label>
+          <select class="form-select" id="jenisKelamin" name="jenisKelamin">
+            <option value="">Pilih...</option>
+            <% referensi.JENIS_KELAMIN.forEach((v) => { %><option value="<%= v %>" <%= data.jenisKelamin === v ? 'selected' : '' %>><%= v %></option><% }) %>
+          </select>
+        </div>
+        <div class="col-6 col-md-4">
+          <label class="form-label" for="kelas">Kelas</label>
+          <select class="form-select" id="kelas" name="kelas">
+            <option value="">Pilih...</option>
+            <% referensi.KELAS.forEach((v) => { %><option value="<%= v %>" <%= data.kelas === v ? 'selected' : '' %>><%= v %></option><% }) %>
+          </select>
+        </div>
+        <div class="col-12 col-md-4">
+          <label class="form-label" for="status">Status</label>
+          <select class="form-select" id="status" name="status">
+            <option value="">Pilih...</option>
+            <% referensi.STATUS.forEach((v) => { %><option value="<%= v %>" <%= data.status === v ? 'selected' : '' %>><%= v %></option><% }) %>
+          </select>
+        </div>
+        <div class="col-6 col-md-6">
+          <label class="form-label" for="desa">Desa</label>
+          <select class="form-select" id="desa" name="desa">
+            <option value="">Pilih...</option>
+            <% referensi.DESA.forEach((v) => { %><option value="<%= v %>" <%= data.desa === v ? 'selected' : '' %>><%= v %></option><% }) %>
+          </select>
+        </div>
+        <div class="col-6 col-md-6">
+          <label class="form-label" for="kelompok">Kelompok</label>
+          <select class="form-select" id="kelompok" name="kelompok">
+            <option value="">Pilih...</option>
+            <% referensi.KELOMPOK.forEach((v) => { %><option value="<%= v %>" <%= data.kelompok === v ? 'selected' : '' %>><%= v %></option><% }) %>
+          </select>
+        </div>
+        <div class="col-12 col-md-6">
+          <label class="form-label" for="noHP">No HP</label>
+          <input class="form-control" id="noHP" name="noHP" maxlength="20" inputmode="tel" autocomplete="off" value="<%= data.noHP || '' %>">
+        </div>
+        <div class="col-12 col-md-6">
+          <label class="form-label" for="foto">Foto</label>
+          <input class="form-control" id="foto" name="foto" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
+          <div class="form-text">Maksimal 2 MB. JPG, PNG, WEBP, atau GIF.</div>
+          <% if (fotoUrl(data)) { %>
+            <img class="foto-besar mt-2" src="<%= fotoUrl(data) %>" alt="Foto saat ini">
+          <% } %>
+        </div>
+        <div class="col-12">
+          <label class="form-label" for="catatan">Catatan</label>
+          <textarea class="form-control" id="catatan" name="catatan" rows="2" maxlength="300"><%= data.catatan || '' %></textarea>
+        </div>
+        <div class="col-12">
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="aktif" name="aktif" <%= data.aktif ? 'checked' : '' %>>
+            <label class="form-check-label" for="aktif">Aktif</label>
+          </div>
+        </div>
+      </div>
+      <div class="mt-4 d-flex gap-2">
+        <button class="btn btn-teal" type="submit">Simpan</button>
+        <a class="btn btn-outline-secondary" href="<%= mode === 'ubah' && data.id ? '/generus/' + encodeURIComponent(data.id) : '/generus' %>">Batal</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  // Kelompok mengikuti desa yang dipilih.
+  const INDUK = <%- JSON.stringify(referensi.KELOMPOK_INDUK) %>;
+  const KELOMPOK = <%- JSON.stringify(referensi.KELOMPOK) %>;
+  const desa = document.getElementById('desa');
+  const kelompok = document.getElementById('kelompok');
+  function perbaruiKelompok() {
+    const induk = desa.value;
+    const pilihan = induk ? KELOMPOK.filter((k) => INDUK[k] === induk) : KELOMPOK;
+    const lama = kelompok.value;
+    kelompok.innerHTML = '<option value="">Pilih...</option>' + pilihan.map((k) =>
+      '<option value="' + k.replace(/"/g, '&quot;') + '">' + k.replace(/</g, '&lt;') + '</option>').join('');
+    if (pilihan.includes(lama)) kelompok.value = lama;
+  }
+  desa.addEventListener('change', perbaruiKelompok);
+</script>
+
+<%- include('../partials/foot') %>

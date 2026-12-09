@@ -1,0 +1,68 @@
+<%- include('../partials/head', { title }) %>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0"><%= mode === 'baru' ? 'Tambah Pengguna' : 'Ubah Pengguna' %></h1>
+  <a class="btn btn-outline-secondary btn-sm" href="/pengguna">Batal</a>
+</div>
+
+<% if (error) { %>
+  <div class="alert alert-danger"><%= error %></div>
+<% } %>
+
+<div class="card kartu-panel">
+  <div class="card-body">
+    <form method="post" action="/pengguna/simpan" novalidate>
+      <input type="hidden" name="id" value="<%= data.id || '' %>">
+      <div class="row g-3">
+        <div class="col-12 col-md-6">
+          <label class="form-label" for="email">Email <span class="text-danger">*</span></label>
+          <input class="form-control" type="email" id="email" name="email" maxlength="120" value="<%= data.email || '' %>" <%= mode === 'ubah' ? 'readonly' : 'required' %>>
+          <% if (mode === 'ubah') { %><div class="form-text">Email tidak bisa diubah.</div><% } %>
+        </div>
+        <div class="col-12 col-md-6">
+          <label class="form-label" for="nama">Nama <span class="text-danger">*</span></label>
+          <input class="form-control" id="nama" name="nama" maxlength="120" value="<%= data.nama || '' %>" required>
+        </div>
+        <div class="col-12 col-md-6">
+          <label class="form-label" for="peran">Peran</label>
+          <select class="form-select" id="peran" name="peran">
+            <option value="VIEWER" <%= data.peran === 'VIEWER' ? 'selected' : '' %>>Viewer — hanya melihat</option>
+            <option value="ADMIN_KELOMPOK" <%= data.peran === 'ADMIN_KELOMPOK' ? 'selected' : '' %>>Admin Kelompok — ubah data kelompoknya</option>
+            <option value="ADMIN_DESA" <%= data.peran === 'ADMIN_DESA' ? 'selected' : '' %>>Admin Desa — ubah data desanya</option>
+            <option value="SUPER_ADMIN" <%= data.peran === 'SUPER_ADMIN' ? 'selected' : '' %>>Super Admin — semua data dan pengguna</option>
+          </select>
+        </div>
+        <div class="col-12 col-md-6">
+          <label class="form-label" for="password"><%= mode === 'baru' ? 'Password' : 'Password baru (kosongkan bila tidak diubah)' %></label>
+          <input class="form-control" type="password" id="password" name="password" autocomplete="new-password" <%= mode === 'baru' ? 'required minlength="6"' : 'minlength="6"' %>>
+        </div>
+        <div class="col-12 col-md-6">
+          <label class="form-label" for="desa">Desa</label>
+          <select class="form-select" id="desa" name="desa">
+            <option value="">—</option>
+            <% referensi.DESA.forEach((v) => { %><option value="<%= v %>" <%= data.desa === v ? 'selected' : '' %>><%= v %></option><% }) %>
+          </select>
+        </div>
+        <div class="col-12 col-md-6">
+          <label class="form-label" for="kelompok">Kelompok</label>
+          <select class="form-select" id="kelompok" name="kelompok">
+            <option value="">—</option>
+            <% referensi.KELOMPOK.forEach((v) => { %><option value="<%= v %>" <%= data.kelompok === v ? 'selected' : '' %>><%= v %></option><% }) %>
+          </select>
+        </div>
+        <div class="col-12">
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="aktif" name="aktif" <%= data.aktif ? 'checked' : '' %>>
+            <label class="form-check-label" for="aktif">Aktif</label>
+          </div>
+        </div>
+      </div>
+      <div class="mt-4 d-flex gap-2">
+        <button class="btn btn-teal" type="submit">Simpan</button>
+        <a class="btn btn-outline-secondary" href="/pengguna">Batal</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<%- include('../partials/foot') %>

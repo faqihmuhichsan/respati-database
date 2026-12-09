@@ -1,0 +1,163 @@
+const express = require('express');
+const path = require('path');
+const fs = require('fs');
+const crypto = require('crypto');
+const multer = require('multer');
+const { CONFIG } = require('../config');
+const { requireAuth, requireManageData, requireRole, setFlash } = require('../middleware/auth');
+const {
+  listGenerus,
+  getGenerus,
+  saveGenerus,
+  setActive,
+  deletePermanent,
+  getReference,
+} = require('../services/generusService');
+
+const router = express.Router();
+
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    fs.mkdirSync(CONFIG.UPLOAD_DIR, { recursive: true });
+    cb(null, CONFIG.UPLOAD_DIR);
+  },
+  filename: (req, file, cb) => {
+    const ext = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp', 'image/gif': '.gif' }[file.mimetype] || '.jpg';
+    cb(null, `foto-${Date.now()}-${crypto.randomBytes(5).toString('hex')}${ext}`);
+  },
+});
+
+const upload = multer({
+  storage,
+  limits: { fileSize: CONFIG.MAX_UPLOAD_BYTES },
+  fileFilter: (req, file, cb) => {
+    const allowed = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+    if (!allowed.includes(file.mimetype)) return cb(new Error('File harus gambar JPG, PNG, WEBP, atau GIF.'));
+    return cb(null, true);
+  },
+});
+
+function filtersFromQuery(query) {
+  return {
+    cari: query.cari || '',
+    desa: query.desa || '',
+    kelompok: query.kelompok || '',
+    kelas: query.kelas || '',
+    status: query.status || '',
+    jenisKelamin: query.jenisKelamin || '',
+    aktif: query.aktif || '',
+    duplikat: query.duplikat || '',
+    urut: query.urut || 'nama',
+    arah: query.arah || 'asc',
+    halaman: query.halaman || 1,
+    ukuran: query.ukuran || 20,
+  };
+}
+
+router.get('/', requireAuth, (req, res) => {
+  const filters = filtersFromQuery(req.query);
+  const hasil = listGenerus(res.locals.currentUser, filters);
+  return res.render('generus/list', { title: 'Data Generus', filters, hasil });
+});
+
+router.get('/baru', requireAuth, requireManageData, (req, res) => {
+  const data = {
+    id: '', nama: '', email: '', tempatLahir: '', tanggalLahir: '', jenisKelamin: '',
+    status: '', kelas: '', desa: res.locals.currentUser.desa || '', kelompok: '', noHP: '',
+    catatan: '', aktif: true, fotoPath: '',
+  };
+  return res.render('generus/form', {
+    title: 'Tambah Generus',
+    mode: 'baru',
+    data,
+    error: null,
+    peringatan: [],
+    referensi: getReference(),
+  });
+});
+
+router.get('/:id', requireAuth, (req, res, next) => {
+  try {
+    const detail = getGenerus(res.locals.currentUser, req.params.id);
+    return res.render('generus/detail', { title: detail.baris.nama, detail });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.get('/:id/ubah', requireAuth, requireManageData, (req, res, next) => {
+  try {
+    const detail = getGenerus(res.locals.currentUser, req.params.id);
+    return res.render('generus/form', {
+      title: `Ubah ${detail.baris.nama}`,
+      mode: 'ubah',
+      data: detail.baris,
+      error: null,
+      peringatan: [],
+      referensi: getReference(),
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.post('/simpan', requireAuth, requireManageData, (req, res, next) => {
+  upload.single('foto')(req, res, (uploadErr) => {
+    if (uploadErr) {
+      return res.status(400).render('generus/form', {
+        title: req.body.id ? 'Ubah Generus' : 'Tambah Generus',
+        mode: req.body.id ? 'ubah' : 'baru',
+        data: { ...req.body, aktif: req.body.aktif === 'on', fotoPath: '' },
+        error: uploadErr.message,
+        peringatan: [],
+        referensi: getReference(),
+      });
+    }
+    const fotoPath = req.file ? path.basename(req.file.filename) : '';
+    try {
+      const hasil = saveGenerus(res.locals.currentUser, req.body, fotoPath);
+      setFlash(req, 'success', `Data ${hasil.id} tersimpan.`);
+      if (hasil.peringatan.length) setFlash(req, 'warning', `Peringatan: ${hasil.peringatan.join(' ')}`);
+      return res.redirect(`/generus/${encodeURIComponent(hasil.id)}`);
+    } catch (err) {
+      if (req.file) {
+        try {
+          fs.unlinkSync(req.file.path);
+        } catch (unlinkErr) {
+          // Abaikan: file sementara sudah tidak ada.
+        }
+      }
+      return res.status(400).render('generus/form', {
+        title: req.body.id ? 'Ubah Generus' : 'Tambah Generus',
+        mode: req.body.id ? 'ubah' : 'baru',
+        data: { ...req.body, aktif: req.body.aktif === 'on', fotoPath: '' },
+        error: err.message,
+        peringatan: [],
+        referensi: getReference(),
+      });
+    }
+  });
+});
+
+router.post('/:id/aktif', requireAuth, requireManageData, (req, res, next) => {
+  try {
+    const aktif = req.body.aktif === 'true';
+    setActive(res.locals.currentUser, req.params.id, aktif);
+    setFlash(req, 'success', aktif ? 'Data diaktifkan kembali.' : 'Data dinonaktifkan.');
+    return res.redirect(req.get('referer') || '/generus');
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.post('/:id/hapus', requireAuth, requireRole(CONFIG.ROLES.SUPER_ADMIN), (req, res, next) => {
+  try {
+    deletePermanent(res.locals.currentUser, req.params.id);
+    setFlash(req, 'success', 'Data dihapus permanen.');
+    return res.redirect('/generus');
+  } catch (err) {
+    return next(err);
+  }
+});
+
+module.exports = router;

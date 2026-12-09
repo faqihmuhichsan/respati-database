@@ -1,0 +1,248 @@
+/* Tema hijau teal, mobile-first. */
+
+:root {
+  --teal: #0f766e;
+  --teal-dark: #115e59;
+  --teal-soft: #ccfbf1;
+  --garis: #e5e7eb;
+}
+
+body {
+  background: #f4f7f6;
+  color: #1f2937;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.text-teal { color: var(--teal) !important; }
+
+.btn-teal {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: #fff;
+}
+.btn-teal:hover,
+.btn-teal:focus {
+  background: var(--teal-dark);
+  border-color: var(--teal-dark);
+  color: #fff;
+}
+
+.layar-tengah {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.topbar {
+  background: linear-gradient(135deg, var(--teal), var(--teal-dark));
+  color: #fff;
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+}
+.topbar .peran {
+  background: rgba(255, 255, 255, 0.2);
+  font-weight: 500;
+}
+
+.sidebar {
+  position: fixed;
+  top: 56px;
+  bottom: 0;
+  left: 0;
+  width: 220px;
+  padding: 12px;
+  background: #fff;
+  border-right: 1px solid var(--garis);
+  overflow-y: auto;
+}
+
+.nav-samping .nav-tombol {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  margin-bottom: 4px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #374151;
+  text-align: left;
+}
+.nav-samping .nav-tombol.aktif {
+  background: var(--teal-soft);
+  color: var(--teal-dark);
+  font-weight: 600;
+}
+
+.isi-utama {
+  padding: 16px;
+  padding-bottom: 88px;
+}
+
+@media (min-width: 768px) {
+  .isi-utama {
+    margin-left: 220px;
+    padding: 24px;
+    padding-bottom: 24px;
+  }
+}
+
+.nav-bawah {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 1030;
+  display: flex;
+  background: #fff;
+  border-top: 1px solid var(--garis);
+}
+.nav-bawah .nav-tombol {
+  flex: 1;
+  padding: 8px 4px;
+  border: 0;
+  background: transparent;
+  color: #6b7280;
+  font-size: 12px;
+  line-height: 1.2;
+}
+.nav-bawah .nav-tombol.aktif {
+  color: var(--teal);
+  font-weight: 600;
+}
+
+.kartu-panel {
+  border: 1px solid var(--garis);
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.kartu-angka {
+  border: 0;
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+.kartu-angka .angka {
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--teal-dark);
+  line-height: 1.2;
+}
+
+.grafik {
+  position: relative;
+  height: 220px;
+}
+
+.foto-bulat {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--garis);
+  flex: 0 0 auto;
+}
+.foto-besar {
+  width: 120px;
+  height: 120px;
+  border-radius: 16px;
+  object-fit: cover;
+  background: var(--garis);
+}
+.inisial {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--teal-soft);
+  color: var(--teal-dark);
+  font-weight: 700;
+}
+
+.kartu-generus {
+  border: 1px solid var(--garis);
+  border-radius: 12px;
+  background: #fff;
+  padding: 12px;
+  margin-bottom: 8px;
+}
+
+th.urut {
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+th.urut .arah {
+  color: #9ca3af;
+  font-size: 11px;
+}
+
+.badge-lembut {
+  background: #f1f5f9;
+  color: #334155;
+  font-weight: 500;
+}
+
+.daftar-ulang-tahun {
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.riwayat {
+  font-size: 13px;
+}
+
+/* Area cetak. Tersembunyi di layar, tampil saat dicetak. */
+.area-cetak {
+  display: none;
+}
+
+@media print {
+  body {
+    background: #fff;
+  }
+  #aplikasi,
+  .nav-bawah,
+  .modal,
+  .modal-backdrop,
+  .toast-container {
+    display: none !important;
+  }
+  .area-cetak {
+    display: block;
+  }
+  .area-cetak h1 {
+    font-size: 16px;
+    margin: 0 0 4px;
+  }
+  .cetak-info {
+    font-size: 11px;
+    color: #444;
+    margin: 0 0 8px;
+  }
+  .tabel-cetak {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10px;
+  }
+  .tabel-cetak th,
+  .tabel-cetak td {
+    border: 1px solid #999;
+    padding: 3px 4px;
+    text-align: left;
+    vertical-align: top;
+  }
+  .tabel-cetak thead {
+    display: table-header-group;
+  }
+  .tabel-cetak tr {
+    page-break-inside: avoid;
+  }
+  @page {
+    size: A4 landscape;
+    margin: 10mm;
+  }
+}

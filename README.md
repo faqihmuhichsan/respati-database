@@ -1,0 +1,125 @@
+# Database Generus Daerah Purwokerto
+
+Aplikasi web untuk mencatat 413 data generus (muda-mudi) Daerah Purwokerto.
+Server Node.js + Express, database SQLite, foto disimpan di folder server.
+Gratis: tidak perlu layanan berbayar.
+
+## Fitur
+
+- Login email + password. Peran: SUPER_ADMIN, ADMIN_DESA, ADMIN_KELOMPOK, VIEWER.
+- Dashboard: total, aktif, per kelas/desa/kelompok/status, rentang usia, ulang tahun bulan ini.
+- Data generus: cari, filter desa/kelompok/kelas/status/jenis kelamin, urut, halaman di server.
+- Tambah, ubah, nonaktifkan (soft delete), dan hapus permanen (SUPER_ADMIN).
+- Foto generus: unggah JPG/PNG/WEBP/GIF maksimal 2 MB.
+- Export CSV, XLSX, dan halaman cetak. Filter ikut terbawa.
+- Kelola pengguna (SUPER_ADMIN): peran, wilayah, aktif/nonaktif, ganti password.
+- Log aktivitas: tambah, ubah, hapus, login.
+- Sesi langsung mati bila akun dinonaktifkan, dihapus, atau password diganti.
+
+Data lama dari Apps Script tetap ada di folder `legacy-appsscript/` sebagai arsip
+dan sumber import 413 data awal.
+
+## Menjalankan di komputer
+
+Butuh Node.js 18 atau lebih baru.
+
+```bash
+npm install
+cp .env.example .env        # Windows: copy .env.example .env
+# isi SESSION_SECRET, ADMIN_EMAIL, ADMIN_NAME, ADMIN_PASSWORD di .env
+npm run seed:admin          # buat akun SUPER_ADMIN pertama
+npm run import:awal         # isi 413 data awal
+npm run dev                 # http://localhost:8080
+```
+
+Masuk dengan `ADMIN_EMAIL` dan `ADMIN_PASSWORD` dari `.env`.
+
+Perintah lain:
+
+```bash
+npm start                         # jalankan server
+npm run import:awal -- --replace  # ganti semua data generus dengan data awal
+```
+
+Bila port 8080 dipakai program lain, ubah `PORT` di `.env`.
+
+## Struktur
+
+```
+src/
+  server.js            titik masuk Express
+  config.js            konfigurasi dan daftar desa/kelompok
+  db.js                koneksi SQLite + skema
+  routes/              halaman: auth, dashboard, generus, pengguna, export
+  services/            logika data: auth, generus, dashboard, export, log
+  middleware/auth.js   cek sesi dan peran
+  utils/helpers.js     fungsi bantu
+views/                 template EJS
+public/app.css         gaya tampilan
+scripts/               seed admin dan import data awal
+legacy-appsscript/     kode Apps Script lama (arsip)
+Dockerfile, fly.toml   untuk deploy ke Fly.io
+```
+
+Database lokal: `data/data.db`. Foto: `data/uploads/`. Keduanya tidak masuk Git.
+
+## Deploy ke Fly.io
+
+Prasyarat: akun Fly.io dan `flyctl` sudah terpasang (`fly version`).
+
+1. Masuk: `fly auth login`
+2. Buat aplikasi (nama harus unik; samakan dengan `app` di `fly.toml`):
+   ```bash
+   fly apps create db-generus-purwokerto
+   ```
+3. Buat volume untuk database dan foto:
+   ```bash
+   fly volumes create data --region sin --size 1
+   ```
+4. Isi rahasia:
+   ```bash
+   fly secrets set SESSION_SECRET="$(openssl rand -hex 32)"
+   fly secrets set ADMIN_EMAIL="email-anda@gmail.com" ADMIN_NAME="Super Admin" ADMIN_PASSWORD="password-awal-yang-kuat"
+   ```
+5. Deploy:
+   ```bash
+   fly deploy
+   ```
+6. Isi akun admin dan 413 data awal (sekali saja, di server Fly):
+   ```bash
+   fly ssh console -C "npm run seed:admin"
+   fly ssh console -C "npm run import:awal"
+   ```
+7. Buka `https://db-generus-purwokerto.fly.dev`.
+
+Catatan:
+
+- Volume `data` dipasang di `/data`. Database dan foto tetap ada saat deploy ulang.
+- Jangan pakai lebih dari satu mesin: SQLite hanya untuk satu proses.
+- `min_machines_running = 0` membuat mesin tidur saat tidak dipakai. Permintaan
+  pertama setelah tidur lebih lambat beberapa detik.
+- Setelah ganti password lewat menu Pengguna, sesi pengguna itu langsung berakhir.
+- Ganti `ADMIN_PASSWORD` di `.env`/secrets lalu jalankan `seed:admin` lagi bila
+  password admin perlu direset darurat.
+
+## Push ke GitHub
+
+```bash
+git init
+git add .
+git commit -m "Aplikasi database generus Node.js + SQLite"
+git branch -M main
+git remote add origin https://github.com/USERNAME/NAMA-REPO.git
+git push -u origin main
+```
+
+File `.env`, `data/*.db`, dan foto tidak ikut terkirim. Itu memang disengaja.
+
+## Keamanan
+
+- Password disimpan sebagai hash bcrypt.
+- Cookie sesi ditandatangani `SESSION_SECRET`, berlaku 6 jam, HttpOnly.
+- Semua peran dicek di server, bukan hanya di tampilan.
+- Input ditampilkan dengan escape EJS. Teks sel CSV yang mirip rumus diberi awalan `'`.
+- Login dibatasi 5 percobaan salah per 15 menit untuk satu email.
+- Hapus permanen hanya untuk SUPER_ADMIN dan tidak bisa dibatalkan.

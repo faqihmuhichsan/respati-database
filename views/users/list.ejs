@@ -1,0 +1,70 @@
+<%- include('../partials/head', { title }) %>
+<%
+  const labelPeran = {
+    SUPER_ADMIN: 'Super Admin',
+    ADMIN_DESA: 'Admin Desa',
+    ADMIN_KELOMPOK: 'Admin Kelompok',
+    VIEWER: 'Viewer'
+  };
+  const lingkup = (u) => {
+    if (u.peran === 'SUPER_ADMIN' || u.peran === 'VIEWER') return 'Semua data';
+    if (u.peran === 'ADMIN_DESA') return 'Desa ' + (u.desa || '—');
+    return 'Desa ' + (u.desa || '—') + ', Kelompok ' + (u.kelompok || '—');
+  };
+%>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <h1 class="h4 mb-0">Kelola Pengguna</h1>
+    <p class="small text-secondary mb-0">Atur email, password, peran, dan wilayah akses.</p>
+  </div>
+  <a class="btn btn-teal btn-sm" href="/pengguna/baru"><i class="bi bi-person-plus"></i> Tambah Pengguna</a>
+</div>
+
+<div class="card kartu-panel">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Nama dan email</th>
+          <th>Peran</th>
+          <th>Lingkup</th>
+          <th>Status</th>
+          <th class="text-end">Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (!daftar.length) { %>
+          <tr><td colspan="5" class="text-center py-4 text-secondary">Belum ada pengguna.</td></tr>
+        <% } %>
+        <% daftar.forEach((u) => { %>
+          <tr>
+            <td>
+              <div class="fw-semibold"><%= u.nama %><% if (u.email === currentUser.email) { %> <span class="badge text-bg-info">Anda</span><% } %></div>
+              <div class="small text-secondary"><%= u.email %></div>
+            </td>
+            <td><%= labelPeran[u.peran] || u.peran %></td>
+            <td><%= lingkup(u) %></td>
+            <td>
+              <% if (u.aktif) { %><span class="badge text-bg-success">Aktif</span><% } else { %><span class="badge text-bg-secondary">Nonaktif</span><% } %>
+            </td>
+            <td class="text-end text-nowrap">
+              <a class="btn btn-sm btn-outline-secondary" href="/pengguna/<%= u.id %>/ubah">Ubah</a>
+              <form method="post" action="/pengguna/<%= u.id %>/aktif" class="d-inline m-0">
+                <input type="hidden" name="aktif" value="<%= u.aktif ? 'false' : 'true' %>">
+                <button class="btn btn-sm btn-outline-secondary" type="submit" <%= u.email === currentUser.email ? 'disabled' : '' %>>
+                  <%= u.aktif ? 'Nonaktifkan' : 'Aktifkan' %>
+                </button>
+              </form>
+              <form method="post" action="/pengguna/<%= u.id %>/hapus" class="d-inline m-0" onsubmit="return confirm('Hapus pengguna ini? Email ini tidak bisa masuk lagi.');">
+                <button class="btn btn-sm btn-outline-danger" type="submit" <%= u.email === currentUser.email ? 'disabled' : '' %>>Hapus</button>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<%- include('../partials/foot') %>

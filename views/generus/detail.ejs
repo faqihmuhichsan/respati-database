@@ -1,0 +1,89 @@
+<%- include('../partials/head', { title }) %>
+<%
+  const b = detail.baris;
+  const inisial = (nama) => {
+    const parts = String(nama || '').trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) return '?';
+    return ((parts[0][0] || '') + (parts[1] ? parts[1][0] : '')).toUpperCase();
+  };
+  const tanggal = (iso) => iso ? new Date(iso + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : '—';
+  const waktu = (iso) => iso ? new Date(iso).toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
+%>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <a class="small text-secondary text-decoration-none" href="/generus"><i class="bi bi-arrow-left"></i> Kembali ke daftar</a>
+    <h1 class="h4 mb-0 mt-1"><%= b.nama %></h1>
+    <div class="small text-secondary"><%= b.id %></div>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <% if (detail.bolehUbah) { %>
+      <a class="btn btn-teal btn-sm" href="/generus/<%= encodeURIComponent(b.id) %>/ubah"><i class="bi bi-pencil"></i> Ubah</a>
+      <form method="post" action="/generus/<%= encodeURIComponent(b.id) %>/aktif" class="m-0">
+        <input type="hidden" name="aktif" value="<%= b.aktif ? 'false' : 'true' %>">
+        <button class="btn btn-sm <%= b.aktif ? 'btn-outline-danger' : 'btn-outline-success' %>" type="submit">
+          <%= b.aktif ? 'Nonaktifkan' : 'Aktifkan kembali' %>
+        </button>
+      </form>
+    <% } %>
+    <% if (currentUser.peran === roles.SUPER_ADMIN) { %>
+      <form method="post" action="/generus/<%= encodeURIComponent(b.id) %>/hapus" class="m-0" onsubmit="return confirm('Hapus permanen data ini? Tindakan ini tidak bisa dibatalkan.');">
+        <button class="btn btn-sm btn-outline-danger" type="submit"><i class="bi bi-trash"></i> Hapus permanen</button>
+      </form>
+    <% } %>
+  </div>
+</div>
+
+<div class="card kartu-panel">
+  <div class="card-body">
+    <div class="d-flex gap-3 align-items-center mb-3">
+      <% if (fotoUrl(b)) { %>
+        <img class="foto-besar" src="<%= fotoUrl(b) %>" alt="Foto <%= b.nama %>">
+      <% } else { %>
+        <div class="foto-besar inisial"><%= inisial(b.nama) %></div>
+      <% } %>
+      <div>
+        <div class="h5 mb-1"><%= b.nama %></div>
+        <div class="small text-secondary"><%= b.id %></div>
+        <div class="mt-2 d-flex flex-wrap gap-1">
+          <span class="badge text-bg-light"><%= b.kelas || '—' %></span>
+          <span class="badge text-bg-light"><%= b.status || '—' %></span>
+          <% if (b.aktif) { %><span class="badge text-bg-success">Aktif</span><% } else { %><span class="badge text-bg-secondary">Nonaktif</span><% } %>
+          <% if (b.kemungkinanDuplikat) { %><span class="badge text-bg-warning">Kemungkinan duplikat</span><% } %>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-6 col-md-4"><div class="small text-secondary">Desa</div><div><%= b.desa || '—' %></div></div>
+      <div class="col-6 col-md-4"><div class="small text-secondary">Kelompok</div><div><%= b.kelompok || '—' %></div></div>
+      <div class="col-6 col-md-4"><div class="small text-secondary">Jenis kelamin</div><div><%= b.jenisKelamin || '—' %></div></div>
+      <div class="col-6 col-md-4"><div class="small text-secondary">Tempat lahir</div><div><%= b.tempatLahir || '—' %></div></div>
+      <div class="col-6 col-md-4"><div class="small text-secondary">Tanggal lahir</div><div><%= tanggal(b.tanggalLahir) %></div></div>
+      <div class="col-6 col-md-4"><div class="small text-secondary">Usia</div><div><%= b.usia === null ? '—' : b.usia + ' tahun' %></div></div>
+      <div class="col-6 col-md-4"><div class="small text-secondary">Email</div><div><%= b.email || '—' %></div></div>
+      <div class="col-6 col-md-4"><div class="small text-secondary">No HP</div><div><%= b.noHP || '—' %></div></div>
+      <div class="col-6 col-md-4"><div class="small text-secondary">Diubah</div><div><%= waktu(b.diubahPada) %> · <%= b.diubahOleh || '—' %></div></div>
+    </div>
+
+    <% if (b.catatan) { %>
+      <div class="alert alert-warning mt-3 mb-0 small"><%= b.catatan %></div>
+    <% } %>
+
+    <h2 class="h6 mt-4">Riwayat perubahan</h2>
+    <% if (!detail.riwayat.length) { %>
+      <p class="text-secondary small mb-0">Belum ada riwayat.</p>
+    <% } else { %>
+      <ul class="list-unstyled mb-0">
+        <% detail.riwayat.forEach((r) => { %>
+          <li class="border-bottom py-2">
+            <span class="fw-semibold"><%= r.aksi %></span> · <%= r.detail || '' %>
+            <div class="text-secondary small"><%= waktu(r.waktu) %> · <%= r.email || '' %></div>
+          </li>
+        <% }) %>
+      </ul>
+    <% } %>
+  </div>
+</div>
+
+<%- include('../partials/foot') %>

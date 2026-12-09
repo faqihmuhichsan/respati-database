@@ -1,0 +1,26 @@
+{
+  "name": "aplikasi-database-respati",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Aplikasi database generus (muda-mudi) Daerah Purwokerto - Node.js + SQLite",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "import:awal": "node scripts/import-data-awal.js",
+    "seed:admin": "node scripts/seed-admin.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "better-sqlite3": "^9.6.0",
+    "cookie-session": "^2.1.0",
+    "dotenv": "^16.4.5",
+    "ejs": "^3.1.10",
+    "express": "^4.21.0",
+    "multer": "^2.5.0",
+    "xlsx": "^0.18.5"
+  }
+}

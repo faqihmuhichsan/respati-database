@@ -1,0 +1,1160 @@
+/**
+ * js.html — logika tampilan aplikasi Database Generus.
+ * Semua data diambil dari server lewat google.script.run.
+ */
+(function () {
+  'use strict';
+
+  const state = {
+    token: '',
+    sesi: null,
+    referensi: null,
+    filter: { cari: '', desa: '', kelompok: '', kelas: '', status: '', jenisKelamin: '', aktif: '' },
+    halaman: 1,
+    ukuran: 20,
+    urut: 'nama',
+    arah: 'asc',
+    daftar: null,
+    detail: null,
+    pengguna: null,
+    fotoBaru: null,
+    fotoMembaca: false,
+    grafik: {}
+  };
+
+  // Nomor permintaan terakhir. Jawaban lama yang datang terlambat diabaikan.
+  let nomorPermintaan = 0;
+  let nomorDashboard = 0;
+  let nomorDetail = 0;
+
+  const WARNA = ['#0f766e', '#14b8a6', '#5eead4', '#0ea5e9', '#6366f1',
+    '#f59e0b', '#ef4444', '#84cc16', '#a855f7', '#64748b'];
+
+  function el(id) {
+    return document.getElementById(id);
+  }
+
+  /**
+   * Panggil fungsi server dan ubah hasilnya menjadi Promise.
+   * Token sesi selalu dikirim sebagai argumen terakhir. Fungsi masuk() mengabaikannya.
+   */
+  function panggil(nama) {
+    const argumen = Array.prototype.slice.call(arguments, 1);
+    argumen.push(state.token);
+    return new Promise(function (resolve, reject) {
+      google.script.run
+        .withSuccessHandler(resolve)
+        .withFailureHandler(function (err) {
+          // Sesi habis di tengah pemakaian: langsung kembali ke layar masuk.
+          if (nama !== 'masuk' && nama !== 'ambilSesi' && galatSesiHabis(err)) {
+            sesiHabis(err && err.message ? err.message : '');
+          }
+          reject(err);
+        })[nama].apply(null, argumen);
+    });
+  }
+
+  /** Escape teks sebelum masuk ke HTML. */
+  function esc(nilai) {
+    return String(nilai === null || nilai === undefined ? '' : nilai)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function inisial(nama) {
+    const bagian = String(nama || '').trim().split(/\s+/).filter(Boolean);
+    if (!bagian.length) return '?';
+    return (bagian[0][0] + (bagian[1] ? bagian[1][0] : '')).toUpperCase();
+  }
+
+  function fotoUrl(id) {
+    return 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w400';
+  }
+
+  function avatarHtml(baris, besar) {
+    const kelas = besar ? 'foto-besar' : 'foto-bulat';
+    if (!baris.fotoId) {
+      return '<div class="' + kelas + ' inisial">' + esc(inisial(baris.nama)) + '</div>';
+    }
+    return '<img class="foto ' + kelas + '" data-inisial="' + esc(inisial(baris.nama)) +
+      '" src="' + fotoUrl(baris.fotoId) + '" alt="Foto ' + esc(baris.nama) + '" loading="lazy">';
+  }
+
+  /** Ganti foto yang gagal dimuat dengan inisial nama. */
+  function pasangFallbackFoto(akar) {
+    (akar || document).querySelectorAll('img.foto').forEach(function (img) {
+      img.addEventListener('error', function () {
+        const div = document.createElement('div');
+        div.className = img.className.replace(/\bfoto\b/, '').trim() + ' inisial';
+        div.textContent = img.getAttribute('data-inisial') || '?';
+        img.replaceWith(div);
+      }, { once: true });
+    });
+  }
+
+  function toast(pesan, jenis) {
+    const div = document.createElement('div');
+    div.className = 'toast align-items-center border-0 text-bg-' + (jenis || 'success');
+    div.setAttribute('role', 'alert');
+    div.innerHTML = '<div class="d-flex"><div class="toast-body">' + esc(pesan) + '</div>' +
+      '<button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button></div>';
+    el('wadah-toast').appendChild(div);
+    const t = new bootstrap.Toast(div, { delay: 4000 });
+    t.show();
+    div.addEventListener('hidden.bs.toast', function () { div.remove(); });
+  }
+
+  function formatTanggal(iso) {
+    if (!iso) return '';
+    const t = new Date(iso + 'T00:00:00');
+    if (isNaN(t.getTime())) return '';
+    return t.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+  }
+
+  function formatTanggalPendek(iso) {
+    if (!iso) return '';
+    const t = new Date(iso + 'T00:00:00');
+    if (isNaN(t.getTime())) return '';
+    return t.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
+  }
+
+  function formatWaktu(iso) {
+    if (!iso) return '';
+    const t = new Date(iso);
+    if (isNaN(t.getTime())) return '';
+    return t.toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  }
+
+  function cariJumlah(daftar, label) {
+    const baris = (daftar || []).filter(function (x) { return x.label === label; })[0];
+    return baris ? baris.jumlah : 0;
+  }
+
+  /* ------------------------------- Pilihan ------------------------------- */
+
+  function isiSelect(select, daftar, kosong) {
+    const opsi = ['<option value="">' + esc(kosong) + '</option>'];
+    (daftar || []).forEach(function (nilai) {
+      opsi.push('<option value="' + esc(nilai) + '">' + esc(nilai) + '</option>');
+    });
+    select.innerHTML = opsi.join('');
+  }
+
+  function isiPilihan() {
+    const r = state.referensi;
+    isiSelect(el('filter-desa'), r.DESA, 'Semua desa');
+    isiSelect(el('filter-kelompok'), r.KELOMPOK, 'Semua kelompok');
+    isiSelect(el('filter-kelas'), r.KELAS, 'Semua kelas');
+    isiSelect(el('filter-status'), r.STATUS, 'Semua status');
+    isiSelect(el('filter-jk'), r.JENIS_KELAMIN, 'Semua');
+    el('filter-aktif').innerHTML = '<option value="">Semua</option>' +
+      '<option value="true">Aktif</option><option value="false">Nonaktif</option>';
+
+    isiSelect(el('form-jk'), r.JENIS_KELAMIN, 'Pilih...');
+    isiSelect(el('form-kelas'), r.KELAS, 'Pilih...');
+    isiSelect(el('form-status'), r.STATUS, 'Pilih...');
+    isiSelect(el('form-desa'), r.DESA, 'Pilih...');
+    isiSelect(el('form-kelompok'), r.KELOMPOK, 'Pilih...');
+  }
+
+  function perbaruiKelompokForm() {
+    const desa = el('form-desa').value;
+    const induk = state.referensi.KELOMPOK_INDUK;
+    const daftar = desa ? state.referensi.KELOMPOK.filter(function (k) {
+      return induk[k] === desa;
+    }) : state.referensi.KELOMPOK;
+    isiSelect(el('form-kelompok'), daftar, 'Pilih...');
+  }
+
+  /* ------------------------------ Dashboard ------------------------------ */
+
+  async function muatDashboard() {
+    const nomor = ++nomorDashboard;
+    const d = await panggil('ambilDashboard');
+    if (nomor !== nomorDashboard) return;
+    el('dashboard-lingkup').textContent = d.lingkup;
+
+    const kartu = [
+      ['Total Generus', d.total, 'people-fill'],
+      ['Aktif', d.aktif, 'person-check'],
+      ['Laki-laki', cariJumlah(d.perJenisKelamin, 'Laki-Laki'), 'gender-male'],
+      ['Perempuan', cariJumlah(d.perJenisKelamin, 'Perempuan'), 'gender-female'],
+      ['Ulang Tahun Bulan Ini', d.ulangTahunBulanIni.jumlah, 'gift'],
+      ['Kemungkinan Duplikat', d.kemungkinanDuplikat, 'exclamation-triangle']
+    ];
+
+    el('kartu-dashboard').innerHTML = kartu.map(function (k) {
+      return '<div class="col-6 col-lg-2"><div class="card kartu-angka h-100"><div class="card-body">' +
+        '<div class="d-flex justify-content-between align-items-start">' +
+        '<span class="small text-secondary">' + esc(k[0]) + '</span>' +
+        '<i class="bi bi-' + k[2] + ' text-teal"></i></div>' +
+        '<div class="angka">' + k[1] + '</div></div></div></div>';
+    }).join('');
+
+    buatGrafik('grafik-kelas', 'doughnut', d.perKelas);
+    buatGrafik('grafik-desa', 'bar', d.perDesa);
+    buatGrafik('grafik-kelompok', 'bar', d.perKelompok, true);
+    buatGrafik('grafik-usia', 'bar', d.perRentangUsia);
+    buatGrafik('grafik-status', 'doughnut', d.perStatus);
+    renderUlangTahun(d.ulangTahunBulanIni.daftar);
+  }
+
+  function buatGrafik(id, tipe, data, horizontal) {
+    const kanvas = el(id);
+    if (!kanvas) return;
+    if (typeof Chart === 'undefined') return;
+    if (state.grafik[id]) state.grafik[id].destroy();
+    state.grafik[id] = new Chart(kanvas, {
+      type: tipe,
+      data: {
+        labels: data.map(function (x) { return x.label; }),
+        datasets: [{
+          data: data.map(function (x) { return x.jumlah; }),
+          backgroundColor: data.map(function (_, i) { return WARNA[i % WARNA.length]; }),
+          borderWidth: 0,
+          borderRadius: 6
+        }]
+      },
+      options: {
+        indexAxis: horizontal ? 'y' : 'x',
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            display: tipe === 'doughnut',
+            position: 'bottom',
+            labels: { boxWidth: 12, font: { size: 11 } }
+          }
+        },
+        scales: tipe === 'doughnut' ? {} : {
+          x: { beginAtZero: true, ticks: { precision: 0 } },
+          y: { beginAtZero: true, ticks: { precision: 0 } }
+        }
+      }
+    });
+  }
+
+  function renderUlangTahun(daftar) {
+    const wadah = el('daftar-ulang-tahun');
+    if (!daftar.length) {
+      wadah.innerHTML = '<p class="text-secondary small mb-0">Tidak ada ulang tahun bulan ini.</p>';
+      return;
+    }
+    wadah.innerHTML = '<ul class="list-unstyled mb-0">' + daftar.map(function (u) {
+      return '<li class="d-flex justify-content-between border-bottom py-2 small">' +
+        '<span>' + esc(u.nama) + '</span>' +
+        '<span class="text-secondary">' + esc(formatTanggalPendek(u.tanggal)) +
+        (u.usia === null ? '' : ' · ' + u.usia + ' th') + '</span></li>';
+    }).join('') + '</ul>';
+  }
+
+  /* -------------------------------- Daftar ------------------------------- */
+
+  async function muatDaftar() {
+    const nomor = ++nomorPermintaan;
+    el('tabel-generus').innerHTML =
+      '<tr><td colspan="7" class="text-center py-4 text-secondary">Memuat...</td></tr>';
+    const permintaan = Object.assign({}, state.filter, {
+      halaman: state.halaman,
+      ukuran: state.ukuran,
+      urut: state.urut,
+      arah: state.arah
+    });
+    try {
+      const hasil = await panggil('ambilDaftarGenerus', permintaan);
+      // Abaikan jawaban lama bila sudah ada permintaan yang lebih baru.
+      if (nomor !== nomorPermintaan) return;
+      state.daftar = hasil;
+      state.halaman = hasil.halaman;
+      renderTabel(hasil);
+      renderKartu(hasil);
+      renderHalaman(hasil);
+      tandaiUrut();
+    } catch (err) {
+      if (nomor !== nomorPermintaan) return;
+      el('tabel-generus').innerHTML =
+        '<tr><td colspan="7" class="text-center py-4 text-danger">' + esc(err.message) + '</td></tr>';
+    }
+  }
+
+  function renderTabel(hasil) {
+    if (!hasil.baris.length) {
+      el('tabel-generus').innerHTML =
+        '<tr><td colspan="7" class="text-center py-4 text-secondary">Tidak ada data yang cocok.</td></tr>';
+      return;
+    }
+    el('tabel-generus').innerHTML = hasil.baris.map(function (b) {
+      return '<tr>' +
+        '<td><div class="d-flex align-items-center gap-2">' + avatarHtml(b) +
+        '<div><div class="fw-semibold">' + esc(b.nama) + '</div>' +
+        (b.email ? '<div class="small text-secondary">' + esc(b.email) + '</div>' : '') +
+        '</div></div></td>' +
+        '<td>' + esc(b.desa || '—') + '</td>' +
+        '<td>' + esc(b.kelompok || '—') + '</td>' +
+        '<td>' + esc(b.kelas || '—') + '</td>' +
+        '<td>' + esc(b.status || '—') + '</td>' +
+        '<td>' + (b.usia === null ? '—' : b.usia) + '</td>' +
+        '<td class="text-end"><button type="button" class="btn btn-sm btn-outline-secondary" data-detail="' +
+        esc(b.id) + '">Lihat</button></td>' +
+        '</tr>';
+    }).join('');
+    pasangFallbackFoto(el('tabel-generus'));
+  }
+
+  function renderKartu(hasil) {
+    if (!hasil.baris.length) {
+      el('kartu-generus').innerHTML =
+        '<p class="text-center text-secondary py-4 mb-0">Tidak ada data yang cocok.</p>';
+      return;
+    }
+    el('kartu-generus').innerHTML = hasil.baris.map(function (b) {
+      return '<div class="kartu-generus"><div class="d-flex gap-2 align-items-start">' +
+        avatarHtml(b) +
+        '<div class="flex-grow-1">' +
+        '<div class="fw-semibold">' + esc(b.nama) + '</div>' +
+        '<div class="small text-secondary">' + esc(b.desa || '—') + ' · ' + esc(b.kelompok || '—') + '</div>' +
+        '<div class="mt-1 d-flex flex-wrap gap-1">' +
+        '<span class="badge badge-lembut">' + esc(b.kelas || '—') + '</span>' +
+        '<span class="badge badge-lembut">' + esc(b.status || '—') + '</span>' +
+        '<span class="badge badge-lembut">' + (b.usia === null ? 'Usia ?' : b.usia + ' th') + '</span>' +
+        (b.aktif ? '' : '<span class="badge text-bg-secondary">Nonaktif</span>') +
+        '</div></div>' +
+        '<button type="button" class="btn btn-sm btn-outline-secondary" data-detail="' +
+        esc(b.id) + '">Lihat</button>' +
+        '</div></div>';
+    }).join('');
+    pasangFallbackFoto(el('kartu-generus'));
+  }
+
+  function renderHalaman(hasil) {
+    const mulai = hasil.total ? (hasil.halaman - 1) * hasil.ukuranHalaman + 1 : 0;
+    const akhir = Math.min(hasil.halaman * hasil.ukuranHalaman, hasil.total);
+    el('info-halaman').textContent = hasil.total
+      ? 'Menampilkan ' + mulai + '–' + akhir + ' dari ' + hasil.total
+      : 'Tidak ada data';
+    el('halaman-sebelum').disabled = hasil.halaman <= 1;
+    el('halaman-sesudah').disabled = hasil.halaman >= hasil.totalHalaman;
+  }
+
+  function tandaiUrut() {
+    document.querySelectorAll('th.urut').forEach(function (th) {
+      const arah = th.querySelector('.arah');
+      if (!arah) return;
+      arah.textContent = th.getAttribute('data-urut') === state.urut
+        ? (state.arah === 'asc' ? '▲' : '▼')
+        : '';
+    });
+  }
+
+  /* -------------------------------- Detail ------------------------------- */
+
+  async function bukaDetail(id) {
+    const nomor = ++nomorDetail;
+    const modal = bootstrap.Modal.getOrCreateInstance(el('modal-detail'));
+    el('detail-isi').innerHTML =
+      '<div class="text-center py-4"><div class="spinner-border text-teal"></div></div>';
+    modal.show();
+    try {
+      const d = await panggil('ambilDetailGenerus', id);
+      // Abaikan jawaban lama bila pengguna sudah membuka baris lain.
+      if (nomor !== nomorDetail) return;
+      state.detail = d;
+      el('detail-isi').innerHTML = renderDetail(d);
+      pasangFallbackFoto(el('detail-isi'));
+
+      el('detail-ubah').classList.toggle('d-none', !d.bolehUbah);
+      const tombol = el('detail-nonaktifkan');
+      tombol.className = 'btn ' + (d.baris.aktif ? 'btn-outline-danger' : 'btn-outline-success');
+      tombol.classList.toggle('d-none', !d.bolehUbah);
+      tombol.textContent = d.baris.aktif ? 'Nonaktifkan' : 'Aktifkan kembali';
+      tombol.dataset.id = d.baris.id;
+      tombol.dataset.aktif = String(d.baris.aktif);
+    } catch (err) {
+      if (nomor !== nomorDetail) return;
+      el('detail-isi').innerHTML = '<div class="alert alert-danger mb-0">' + esc(err.message) + '</div>';
+    }
+  }
+
+  function renderDetail(d) {
+    const b = d.baris;
+    const kolom = function (label, nilai) {
+      return '<div class="col-6 col-md-4"><div class="small text-secondary">' + esc(label) +
+        '</div><div>' + (nilai || '—') + '</div></div>';
+    };
+    const tidakTampil = '<span class="text-secondary">Tidak ditampilkan</span>';
+
+    return '<div class="d-flex gap-3 align-items-center mb-3">' + avatarHtml(b, true) +
+      '<div><div class="h5 mb-1">' + esc(b.nama) + '</div>' +
+      '<div class="small text-secondary">' + esc(b.id) + '</div>' +
+      '<div class="mt-2 d-flex flex-wrap gap-1">' +
+      '<span class="badge badge-lembut">' + esc(b.kelas || '—') + '</span>' +
+      '<span class="badge badge-lembut">' + esc(b.status || '—') + '</span>' +
+      (b.aktif ? '<span class="badge text-bg-success">Aktif</span>'
+        : '<span class="badge text-bg-secondary">Nonaktif</span>') +
+      (b.kemungkinanDuplikat ? '<span class="badge text-bg-warning">Kemungkinan duplikat</span>' : '') +
+      '</div></div></div>' +
+      '<div class="row g-3">' +
+      kolom('Desa', esc(b.desa)) +
+      kolom('Kelompok', esc(b.kelompok)) +
+      kolom('Jenis kelamin', esc(b.jenisKelamin)) +
+      kolom('Tempat lahir', esc(b.tempatLahir)) +
+      kolom('Tanggal lahir', b.tanggalLahir ? esc(formatTanggal(b.tanggalLahir)) : tidakTampil) +
+      kolom('Usia', b.usia === null ? '—' : b.usia + ' tahun') +
+      kolom('Email', b.email ? esc(b.email) : tidakTampil) +
+      kolom('No HP', b.noHP ? esc(b.noHP) : tidakTampil) +
+      '</div>' +
+      (b.catatan ? '<div class="alert alert-warning mt-3 mb-0 small">' + esc(b.catatan) + '</div>' : '') +
+      '<h3 class="h6 mt-4">Riwayat perubahan</h3>' +
+      (d.riwayat.length
+        ? '<ul class="list-unstyled riwayat mb-0">' + d.riwayat.map(function (r) {
+          return '<li class="border-bottom py-2"><span class="fw-semibold">' + esc(r.aksi) + '</span> · ' +
+            esc(r.detail) + '<div class="text-secondary small">' + esc(formatWaktu(r.waktu)) +
+            ' · ' + esc(r.email) + '</div></li>';
+        }).join('') + '</ul>'
+        : '<p class="text-secondary small mb-0">Belum ada riwayat.</p>');
+  }
+
+  /* --------------------------------- Form -------------------------------- */
+
+  function aturKolomSensitif(baru) {
+    const boleh = state.sesi.bolehSensitif;
+    el('bungkus-email').classList.toggle('d-none', !boleh);
+    el('bungkus-nohp').classList.toggle('d-none', !boleh);
+    const tampilTanggal = boleh || baru;
+    el('form-tanggal').classList.toggle('d-none', !tampilTanggal);
+    el('catatan-tanggal').classList.toggle('d-none', tampilTanggal);
+  }
+
+  async function bukaForm(id) {
+    state.fotoBaru = null;
+    state.fotoMembaca = false;
+    el('form-generus').reset();
+    el('form-id').value = '';
+    el('form-aktif').checked = true;
+    el('form-peringatan').classList.add('d-none');
+    el('pratinjau-foto').innerHTML = '';
+    el('judul-form').textContent = id ? 'Ubah Generus' : 'Tambah Generus';
+    aturKolomSensitif(!id);
+
+    if (id) {
+      try {
+        const d = await panggil('ambilDetailGenerus', id);
+        isiForm(d.baris);
+      } catch (err) {
+        toast(err.message, 'danger');
+        return;
+      }
+    }
+    bootstrap.Modal.getOrCreateInstance(el('modal-form')).show();
+  }
+
+  function isiForm(b) {
+    el('form-id').value = b.id;
+    el('form-nama').value = b.nama;
+    el('form-email').value = b.email;
+    el('form-tempat').value = b.tempatLahir;
+    el('form-tanggal').value = b.tanggalLahir;
+    el('form-jk').value = b.jenisKelamin;
+    el('form-kelas').value = b.kelas;
+    el('form-status').value = b.status;
+    el('form-desa').value = b.desa;
+    perbaruiKelompokForm();
+    el('form-kelompok').value = b.kelompok;
+    el('form-nohp').value = b.noHP;
+    el('form-catatan').value = b.catatan;
+    el('form-aktif').checked = b.aktif;
+    if (b.fotoId) {
+      el('pratinjau-foto').innerHTML = '<img class="foto-besar" src="' + fotoUrl(b.fotoId) +
+        '" alt="Foto saat ini">';
+    }
+  }
+
+  async function simpanForm() {
+    const data = {
+      id: el('form-id').value,
+      nama: el('form-nama').value,
+      email: el('form-email').value,
+      tempatLahir: el('form-tempat').value,
+      tanggalLahir: el('form-tanggal').value,
+      jenisKelamin: el('form-jk').value,
+      status: el('form-status').value,
+      kelas: el('form-kelas').value,
+      desa: el('form-desa').value,
+      kelompok: el('form-kelompok').value,
+      noHP: el('form-nohp').value,
+      catatan: el('form-catatan').value,
+      aktif: el('form-aktif').checked
+    };
+
+    if (!data.nama.trim()) {
+      toast('Nama wajib diisi.', 'danger');
+      return;
+    }
+    if (!data.id && !data.tanggalLahir) {
+      toast('Tanggal lahir wajib diisi.', 'danger');
+      return;
+    }
+    if (state.fotoMembaca) {
+      toast('Foto masih dibaca. Tunggu sebentar lalu simpan lagi.', 'warning');
+      return;
+    }
+
+    const tombol = el('form-simpan');
+    tombol.disabled = true;
+    tombol.textContent = 'Menyimpan...';
+    let tersimpan = false;
+    try {
+      if (state.fotoBaru) {
+        const unggah = await panggil('unggahFoto', {
+          nama: data.nama,
+          tipe: state.fotoBaru.tipe,
+          dataBase64: state.fotoBaru.base64
+        });
+        data.fotoId = unggah.fileId;
+      }
+      const hasil = await panggil('simpanGenerus', data);
+      tersimpan = true;
+      bootstrap.Modal.getOrCreateInstance(el('modal-form')).hide();
+      toast('Data ' + hasil.id + ' tersimpan.');
+      if (hasil.peringatan && hasil.peringatan.length) {
+        toast('Peringatan: ' + hasil.peringatan.join(' '), 'warning');
+      }
+    } catch (err) {
+      toast(err.message || 'Gagal menyimpan.', 'danger');
+    } finally {
+      tombol.disabled = false;
+      tombol.textContent = 'Simpan';
+    }
+
+    // Simpan sudah berhasil. Gagal memuat ulang bukan berarti simpan gagal.
+    if (tersimpan) await muatUlangTampilan();
+  }
+
+  /** Muat ulang daftar dan dashboard setelah data berubah. */
+  async function muatUlangTampilan() {
+    try {
+      await Promise.all([muatDaftar(), muatDashboard()]);
+    } catch (err) {
+      toast('Data sudah tersimpan, tetapi tampilan gagal dimuat ulang. Muat ulang halaman ini.', 'warning');
+    }
+  }
+
+  function pilihFoto(ev) {
+    const file = ev.target.files && ev.target.files[0];
+    state.fotoBaru = null;
+    el('pratinjau-foto').innerHTML = '';
+    if (!file) return;
+
+    const tipeBoleh = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+    if (tipeBoleh.indexOf(file.type) < 0) {
+      toast('File harus JPG, PNG, WEBP, atau GIF.', 'danger');
+      ev.target.value = '';
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      toast('Ukuran foto maksimal 2 MB.', 'danger');
+      ev.target.value = '';
+      return;
+    }
+
+    const pembaca = new FileReader();
+    state.fotoMembaca = true;
+    pembaca.onload = function () {
+      const hasil = String(pembaca.result);
+      state.fotoBaru = { tipe: file.type, base64: hasil.split(',')[1] || '' };
+      state.fotoMembaca = false;
+      el('pratinjau-foto').innerHTML =
+        '<img class="foto-besar" src="' + hasil + '" alt="Pratinjau foto">';
+    };
+    pembaca.onerror = function () {
+      state.fotoMembaca = false;
+      toast('Foto gagal dibaca. Coba file lain.', 'danger');
+    };
+    pembaca.readAsDataURL(file);
+  }
+
+  async function ubahAktif(id, aktif) {
+    const pesan = aktif
+      ? 'Aktifkan kembali data ini?'
+      : 'Nonaktifkan data ini? Data tidak dihapus.';
+    if (!window.confirm(pesan)) return;
+    try {
+      await panggil('ubahStatusAktif', id, aktif);
+      toast(aktif ? 'Data diaktifkan kembali.' : 'Data dinonaktifkan.');
+      bootstrap.Modal.getOrCreateInstance(el('modal-detail')).hide();
+      await muatUlangTampilan();
+    } catch (err) {
+      toast(err.message, 'danger');
+    }
+  }
+
+  /* --------------------------- Export dan cetak --------------------------- */
+
+  /**
+   * Filter yang terlihat di layar, termasuk teks pencarian yang baru diketik.
+   * Tanpa ini, export dan cetak bisa memakai filter lama karena pencarian
+   * menunggu 350 ms sebelum dikirim ke server.
+   */
+  function permintaanSaatIni() {
+    state.filter.cari = el('filter-cari').value;
+    state.filter.desa = el('filter-desa').value;
+    state.filter.kelompok = el('filter-kelompok').value;
+    state.filter.kelas = el('filter-kelas').value;
+    state.filter.status = el('filter-status').value;
+    state.filter.jenisKelamin = el('filter-jk').value;
+    state.filter.aktif = el('filter-aktif').value;
+    return Object.assign({}, state.filter, { urut: state.urut, arah: state.arah });
+  }
+
+  function unduhBerkas(namaFile, mimeType, base64) {
+    const tautan = document.createElement('a');
+    tautan.href = 'data:' + mimeType + ';base64,' + base64;
+    tautan.download = namaFile;
+    document.body.appendChild(tautan);
+    tautan.click();
+    tautan.remove();
+  }
+
+  async function ekspor(jenis) {
+    const tombol = el(jenis === 'csv' ? 'tombol-ekspor-csv' : 'tombol-ekspor-xlsx');
+    tombol.disabled = true;
+    try {
+      const hasil = await panggil(jenis === 'csv' ? 'exportCsv' : 'exportXlsx', permintaanSaatIni());
+      unduhBerkas(hasil.namaFile, hasil.mimeType, hasil.isiBase64);
+      toast('Berkas ' + hasil.namaFile + ' siap diunduh.');
+    } catch (err) {
+      toast(err.message || 'Gagal membuat berkas.', 'danger');
+    } finally {
+      tombol.disabled = false;
+    }
+  }
+
+  async function cetak() {
+    const tombol = el('tombol-cetak');
+    tombol.disabled = true;
+    try {
+      const data = await panggil('ambilDataExport', permintaanSaatIni());
+      if (!data.total) {
+        toast('Tidak ada data untuk dicetak.', 'warning');
+        return;
+      }
+      el('area-cetak').innerHTML = renderCetak(data);
+      window.print();
+    } catch (err) {
+      toast(err.message || 'Gagal menyiapkan cetak.', 'danger');
+    } finally {
+      tombol.disabled = false;
+    }
+  }
+
+  function renderCetak(data) {
+    const kepala = data.kolom.map(function (k) {
+      return '<th>' + esc(k.label) + '</th>';
+    }).join('');
+    const isi = data.baris.map(function (b) {
+      return '<tr>' + data.kolom.map(function (k) {
+        return '<td>' + esc(nilaiTampil(b, k.kunci)) + '</td>';
+      }).join('') + '</tr>';
+    }).join('');
+
+    return '<h1>Data Generus Daerah Purwokerto</h1>' +
+      '<p class="cetak-info">' + esc(data.judul) + ' · ' + data.total + ' data · Dicetak ' +
+      esc(formatWaktu(new Date().toISOString())) + '</p>' +
+      '<table class="tabel-cetak"><thead><tr>' + kepala + '</tr></thead><tbody>' + isi + '</tbody></table>';
+  }
+
+  function nilaiTampil(b, kunci) {
+    if (kunci === 'aktif') return b.aktif ? 'Aktif' : 'Nonaktif';
+    if (kunci === 'kemungkinanDuplikat') return b.kemungkinanDuplikat ? 'Ya' : 'Tidak';
+    if (kunci === 'usia') return b.usia === null || b.usia === undefined ? '' : String(b.usia);
+    if (kunci === 'tanggalLahir') return formatTanggal(b.tanggalLahir);
+    const nilai = b[kunci];
+    return nilai === null || nilai === undefined ? '' : String(nilai);
+  }
+
+  /* --------------------------- Kelola pengguna --------------------------- */
+
+  async function muatPengguna() {
+    el('tabel-pengguna').innerHTML =
+      '<tr><td colspan="5" class="text-center py-4 text-secondary">Memuat...</td></tr>';
+    try {
+      const hasil = await panggil('ambilDaftarPengguna');
+      state.pengguna = hasil.baris;
+      renderPengguna(hasil.baris);
+    } catch (err) {
+      el('tabel-pengguna').innerHTML =
+        '<tr><td colspan="5" class="text-center py-4 text-danger">' + esc(err.message) + '</td></tr>';
+    }
+  }
+
+  function renderPengguna(daftar) {
+    if (!daftar.length) {
+      el('tabel-pengguna').innerHTML =
+        '<tr><td colspan="5" class="text-center py-4 text-secondary">Belum ada pengguna.</td></tr>';
+      return;
+    }
+    const emailSaya = state.sesi ? state.sesi.email : '';
+    el('tabel-pengguna').innerHTML = daftar.map(function (p) {
+      const diri = p.email === emailSaya;
+      return '<tr>' +
+        '<td><div class="fw-semibold">' + esc(p.nama) +
+        (diri ? ' <span class="badge text-bg-info">Anda</span>' : '') + '</div>' +
+        '<div class="small text-secondary">' + esc(p.email) + '</div></td>' +
+        '<td>' + esc(p.labelPeran) + '</td>' +
+        '<td>' + esc(p.lingkup) + '</td>' +
+        '<td>' + (p.aktif
+          ? '<span class="badge text-bg-success">Aktif</span>'
+          : '<span class="badge text-bg-secondary">Nonaktif</span>') + '</td>' +
+        '<td class="text-end text-nowrap">' +
+        '<button type="button" class="btn btn-sm btn-outline-secondary" data-ubah-pengguna="' +
+        esc(p.email) + '">Ubah</button> ' +
+        '<button type="button" class="btn btn-sm btn-outline-secondary" data-kode-pengguna="' +
+        esc(p.email) + '">' + (p.punyaKode ? 'Kode baru' : 'Buat kode') + '</button> ' +
+        '<button type="button" class="btn btn-sm btn-outline-danger" data-hapus-pengguna="' +
+        esc(p.email) + '"' + (diri ? ' disabled' : '') + '>Hapus</button></td>' +
+        '</tr>';
+    }).join('');
+  }
+
+  function aturLingkupPengguna() {
+    const peran = el('pengguna-peran').value;
+    el('bungkus-pengguna-desa').classList.toggle('d-none', peran !== 'ADMIN_DESA');
+    el('bungkus-pengguna-kelompok').classList.toggle('d-none', peran !== 'ADMIN_KELOMPOK');
+  }
+
+  function bukaFormPengguna(email) {
+    el('form-pengguna').reset();
+    el('pengguna-email-lama').value = email || '';
+    el('pengguna-email').disabled = Boolean(email);
+    el('judul-form-pengguna').textContent = email ? 'Ubah Pengguna' : 'Tambah Pengguna';
+
+    const data = email ? (state.pengguna || []).filter(function (p) {
+      return p.email === email;
+    })[0] : null;
+
+    isiSelect(el('pengguna-desa'), state.referensi.DESA, 'Pilih desa...');
+    isiSelect(el('pengguna-kelompok'), state.referensi.KELOMPOK, 'Pilih kelompok...');
+
+    el('pengguna-email').value = data ? data.email : '';
+    el('pengguna-nama').value = data ? data.nama : '';
+    el('pengguna-peran').value = data ? data.peran : 'VIEWER';
+    el('pengguna-desa').value = data ? data.desa : '';
+    el('pengguna-kelompok').value = data ? data.kelompok : '';
+    el('pengguna-aktif').checked = data ? data.aktif : true;
+
+    aturLingkupPengguna();
+    bootstrap.Modal.getOrCreateInstance(el('modal-pengguna')).show();
+  }
+
+  async function simpanFormPengguna() {
+    const data = {
+      emailLama: el('pengguna-email-lama').value,
+      email: el('pengguna-email').value,
+      nama: el('pengguna-nama').value,
+      peran: el('pengguna-peran').value,
+      desa: el('pengguna-desa').value,
+      kelompok: el('pengguna-kelompok').value,
+      aktif: el('pengguna-aktif').checked
+    };
+
+    if (!data.email.trim()) {
+      toast('Email wajib diisi.', 'danger');
+      return;
+    }
+    if (!data.nama.trim()) {
+      toast('Nama wajib diisi.', 'danger');
+      return;
+    }
+    if (data.peran === 'ADMIN_DESA' && !data.desa) {
+      toast('Pilih desa untuk Admin Desa.', 'danger');
+      return;
+    }
+    if (data.peran === 'ADMIN_KELOMPOK' && !data.kelompok) {
+      toast('Pilih kelompok untuk Admin Kelompok.', 'danger');
+      return;
+    }
+
+    const tombol = el('pengguna-simpan');
+    tombol.disabled = true;
+    tombol.textContent = 'Menyimpan...';
+    try {
+      const hasil = await panggil('simpanPengguna', data);
+      // Buka dialog kode setelah dialog pengguna benar-benar tertutup.
+      if (hasil.kode) {
+        el('modal-pengguna').addEventListener('hidden.bs.modal', function () {
+          tampilkanKode(hasil.email, hasil.kode);
+        }, { once: true });
+      }
+      bootstrap.Modal.getOrCreateInstance(el('modal-pengguna')).hide();
+      toast('Pengguna ' + data.email.trim() + ' tersimpan.');
+      await muatPengguna();
+    } catch (err) {
+      toast(err.message || 'Gagal menyimpan pengguna.', 'danger');
+    } finally {
+      tombol.disabled = false;
+      tombol.textContent = 'Simpan';
+    }
+  }
+
+  function tampilkanKode(email, kode) {
+    el('kode-email').textContent = email;
+    el('kode-baru').value = kode;
+    bootstrap.Modal.getOrCreateInstance(el('modal-kode')).show();
+  }
+
+  async function aturUlangKode(email) {
+    if (!window.confirm('Buat kode akses baru untuk ' + email + '? Kode lama langsung tidak berlaku.')) return;
+    try {
+      const hasil = await panggil('aturUlangKode', email);
+      tampilkanKode(hasil.email, hasil.kode);
+      await muatPengguna();
+    } catch (err) {
+      toast(err.message || 'Gagal membuat kode baru.', 'danger');
+    }
+  }
+
+  async function hapusPengguna(email) {
+    if (!window.confirm('Hapus pengguna ' + email + '? Email ini tidak bisa masuk lagi.')) return;
+    try {
+      await panggil('hapusPengguna', email);
+      toast('Pengguna ' + email + ' dihapus.');
+      await muatPengguna();
+    } catch (err) {
+      toast(err.message || 'Gagal menghapus pengguna.', 'danger');
+    }
+  }
+
+  /* -------------------------------- Navigasi ------------------------------ */
+
+  function tampilkanHalaman(nama) {
+    document.querySelectorAll('.halaman').forEach(function (bagian) {
+      bagian.classList.add('d-none');
+    });
+    el('halaman-' + nama).classList.remove('d-none');
+    document.querySelectorAll('.nav-tombol[data-halaman]').forEach(function (tombol) {
+      tombol.classList.toggle('aktif', tombol.getAttribute('data-halaman') === nama);
+    });
+  }
+
+  function tampilkanTolak(pesan) {
+    el('layar-muat').classList.add('d-none');
+    el('layar-masuk').classList.add('d-none');
+    el('aplikasi').classList.add('d-none');
+    el('layar-tolak').classList.remove('d-none');
+    el('pesan-tolak').textContent = pesan || 'Akun Anda tidak punya akses.';
+  }
+
+  function pasangKejadian() {
+    document.querySelectorAll('.nav-tombol[data-halaman]').forEach(function (tombol) {
+      tombol.addEventListener('click', function () {
+        const nama = tombol.getAttribute('data-halaman');
+        tampilkanHalaman(nama);
+        if (nama === 'pengguna') muatPengguna();
+      });
+    });
+
+    [el('sisi-tambah'), el('bawah-tambah'), el('tombol-tambah')].forEach(function (tombol) {
+      if (tombol) tombol.addEventListener('click', function () { bukaForm(''); });
+    });
+
+    el('tombol-ekspor-csv').addEventListener('click', function () { ekspor('csv'); });
+    el('tombol-ekspor-xlsx').addEventListener('click', function () { ekspor('xlsx'); });
+    el('tombol-cetak').addEventListener('click', cetak);
+
+    let timerCari = null;
+    el('filter-cari').addEventListener('input', function () {
+      clearTimeout(timerCari);
+      timerCari = setTimeout(function () {
+        state.filter.cari = el('filter-cari').value;
+        state.halaman = 1;
+        muatDaftar();
+      }, 350);
+    });
+
+    [
+      ['filter-desa', 'desa'],
+      ['filter-kelompok', 'kelompok'],
+      ['filter-kelas', 'kelas'],
+      ['filter-status', 'status'],
+      ['filter-jk', 'jenisKelamin'],
+      ['filter-aktif', 'aktif']
+    ].forEach(function (pasangan) {
+      el(pasangan[0]).addEventListener('change', function () {
+        state.filter[pasangan[1]] = el(pasangan[0]).value;
+        state.halaman = 1;
+        muatDaftar();
+      });
+    });
+
+    el('tombol-reset').addEventListener('click', function () {
+      state.filter = { cari: '', desa: '', kelompok: '', kelas: '', status: '', jenisKelamin: '', aktif: '' };
+      el('filter-cari').value = '';
+      ['filter-desa', 'filter-kelompok', 'filter-kelas', 'filter-status', 'filter-jk', 'filter-aktif']
+        .forEach(function (id) { el(id).value = ''; });
+      state.halaman = 1;
+      muatDaftar();
+    });
+
+    el('halaman-sebelum').addEventListener('click', function () {
+      if (state.halaman > 1) {
+        state.halaman -= 1;
+        muatDaftar();
+      }
+    });
+    el('halaman-sesudah').addEventListener('click', function () {
+      if (state.daftar && state.halaman < state.daftar.totalHalaman) {
+        state.halaman += 1;
+        muatDaftar();
+      }
+    });
+    el('ukuran-halaman').addEventListener('change', function () {
+      state.ukuran = Number(el('ukuran-halaman').value);
+      state.halaman = 1;
+      muatDaftar();
+    });
+
+    document.querySelectorAll('th.urut').forEach(function (th) {
+      th.addEventListener('click', function () {
+        const kolom = th.getAttribute('data-urut');
+        if (state.urut === kolom) {
+          state.arah = state.arah === 'asc' ? 'desc' : 'asc';
+        } else {
+          state.urut = kolom;
+          state.arah = 'asc';
+        }
+        state.halaman = 1;
+        muatDaftar();
+      });
+    });
+
+    ['tabel-generus', 'kartu-generus'].forEach(function (id) {
+      el(id).addEventListener('click', function (ev) {
+        const tombol = ev.target.closest('[data-detail]');
+        if (tombol) bukaDetail(tombol.getAttribute('data-detail'));
+      });
+    });
+
+    el('detail-ubah').addEventListener('click', function () {
+      if (!state.detail) return;
+      const id = state.detail.baris.id;
+      // Tunggu modal detail tertutup dulu, supaya tidak ada dua lapisan modal.
+      el('modal-detail').addEventListener('hidden.bs.modal', function () {
+        bukaForm(id);
+      }, { once: true });
+      bootstrap.Modal.getOrCreateInstance(el('modal-detail')).hide();
+    });
+
+    el('detail-nonaktifkan').addEventListener('click', function () {
+      const tombol = el('detail-nonaktifkan');
+      ubahAktif(tombol.dataset.id, tombol.dataset.aktif !== 'true');
+    });
+
+    el('form-simpan').addEventListener('click', simpanForm);
+    el('form-foto').addEventListener('change', pilihFoto);
+    el('form-desa').addEventListener('change', perbaruiKelompokForm);
+
+    el('tombol-tambah-pengguna').addEventListener('click', function () { bukaFormPengguna(''); });
+    el('pengguna-simpan').addEventListener('click', simpanFormPengguna);
+    el('pengguna-peran').addEventListener('change', aturLingkupPengguna);
+    el('tabel-pengguna').addEventListener('click', function (ev) {
+      const ubah = ev.target.closest('[data-ubah-pengguna]');
+      if (ubah) {
+        bukaFormPengguna(ubah.getAttribute('data-ubah-pengguna'));
+        return;
+      }
+      const kode = ev.target.closest('[data-kode-pengguna]');
+      if (kode) {
+        aturUlangKode(kode.getAttribute('data-kode-pengguna'));
+        return;
+      }
+      const hapus = ev.target.closest('[data-hapus-pengguna]');
+      if (hapus) hapusPengguna(hapus.getAttribute('data-hapus-pengguna'));
+    });
+
+    el('form-masuk').addEventListener('submit', prosesMasuk);
+    el('tombol-keluar').addEventListener('click', keluarAplikasi);
+    el('kode-salin').addEventListener('click', function () {
+      const input = el('kode-baru');
+      input.focus();
+      input.select();
+      input.setSelectionRange(0, input.value.length);
+      let disalin = false;
+      try {
+        disalin = document.execCommand('copy');
+      } catch (err) {
+        disalin = false;
+      }
+      if (!disalin && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(input.value).then(function () {
+          toast('Kode disalin.');
+        }, function () {
+          toast('Salin manual: pilih teks lalu tekan Ctrl+C.', 'warning');
+        });
+        return;
+      }
+      toast(disalin ? 'Kode disalin.' : 'Salin manual: pilih teks lalu tekan Ctrl+C.',
+        disalin ? 'success' : 'warning');
+    });
+  }
+
+  /* --------------------------------- Masuk -------------------------------- */
+
+  const KUNCI_TOKEN = 'generus_token_v1';
+  // True selama layar masuk tampil karena sesi habis. Mencegah pesan ganda
+  // saat beberapa panggilan gagal bersamaan.
+  let sedangKeLogin = false;
+
+  /** Galat dari server yang berarti token tidak berlaku lagi. */
+  function galatSesiHabis(err) {
+    const pesan = String((err && err.message) || err || '');
+    return /^Sesi berakhir/.test(pesan) || /^Akses ditolak/.test(pesan);
+  }
+
+  /** Tutup aplikasi dan kembalikan pengguna ke layar masuk. */
+  function sesiHabis(pesan) {
+    if (sedangKeLogin) return;
+    sedangKeLogin = true;
+    simpanToken('');
+    state.sesi = null;
+    state.daftar = null;
+    state.detail = null;
+    state.pengguna = null;
+    document.querySelectorAll('.modal.show').forEach(function (modal) {
+      const instance = bootstrap.Modal.getInstance(modal);
+      if (instance) instance.hide();
+    });
+    el('aplikasi').classList.add('d-none');
+    tampilkanMasuk(pesan || 'Sesi berakhir. Masuk lagi.');
+  }
+
+  function bacaToken() {
+    try {
+      return localStorage.getItem(KUNCI_TOKEN) || '';
+    } catch (err) {
+      return '';
+    }
+  }
+
+  function simpanToken(token) {
+    state.token = token || '';
+    try {
+      if (state.token) localStorage.setItem(KUNCI_TOKEN, state.token);
+      else localStorage.removeItem(KUNCI_TOKEN);
+    } catch (err) {
+      // localStorage bisa diblokir. Sesi tetap jalan sampai halaman ditutup.
+    }
+  }
+
+  function galatMasuk(pesan) {
+    const kotak = el('masuk-galat');
+    kotak.textContent = pesan || '';
+    kotak.classList.toggle('d-none', !pesan);
+  }
+
+  function tampilkanMasuk(pesan) {
+    el('layar-muat').classList.add('d-none');
+    el('layar-tolak').classList.add('d-none');
+    el('aplikasi').classList.add('d-none');
+    el('layar-masuk').classList.remove('d-none');
+    galatMasuk(pesan);
+    el('masuk-kode').value = '';
+    el('masuk-email').focus();
+  }
+
+  async function prosesMasuk(ev) {
+    if (ev) ev.preventDefault();
+    const email = el('masuk-email').value.trim();
+    const kode = el('masuk-kode').value.trim();
+    if (!email || !kode) {
+      galatMasuk('Email dan kode akses wajib diisi.');
+      return;
+    }
+
+    const tombol = el('masuk-tombol');
+    tombol.disabled = true;
+    tombol.textContent = 'Memeriksa...';
+    galatMasuk('');
+    try {
+      const hasil = await panggil('masuk', email, kode);
+      simpanToken(hasil.token);
+      el('masuk-kode').value = '';
+      await mulaiAplikasi(hasil.pengguna);
+    } catch (err) {
+      galatMasuk(err && err.message ? err.message : 'Gagal masuk.');
+    } finally {
+      tombol.disabled = false;
+      tombol.textContent = 'Masuk';
+    }
+  }
+
+  async function keluarAplikasi() {
+    if (!window.confirm('Keluar dari aplikasi?')) return;
+    try {
+      await panggil('keluar');
+    } catch (err) {
+      // Sesi lokal tetap dihapus walau server tidak menjawab.
+    }
+    simpanToken('');
+    state.sesi = null;
+    state.daftar = null;
+    state.detail = null;
+    state.pengguna = null;
+    el('aplikasi').classList.add('d-none');
+    tampilkanMasuk('');
+  }
+
+  async function mulaiAplikasi(pengguna) {
+    sedangKeLogin = false;
+    state.sesi = pengguna;
+    el('nama-pengguna').textContent = pengguna.nama;
+    el('peran-pengguna').textContent = pengguna.labelPeran;
+
+    el('nav-pengguna').classList.toggle('d-none', !pengguna.bolehKelolaPengguna);
+    el('nav-pengguna-bawah').classList.toggle('d-none', !pengguna.bolehKelolaPengguna);
+    [el('sisi-tambah'), el('bawah-tambah'), el('tombol-tambah')].forEach(function (tombol) {
+      if (tombol) tombol.classList.toggle('d-none', !pengguna.bolehUbah);
+    });
+
+    state.referensi = await panggil('ambilReferensi');
+    isiPilihan();
+
+    el('layar-masuk').classList.add('d-none');
+    el('layar-tolak').classList.add('d-none');
+    el('layar-muat').classList.add('d-none');
+    el('aplikasi').classList.remove('d-none');
+
+    await muatDaftar();
+    try {
+      await muatDashboard();
+    } catch (err) {
+      if (galatSesiHabis(err)) return;
+      toast('Dashboard gagal dimuat. Data lain tetap bisa dipakai.', 'warning');
+    }
+  }
+
+  async function mulai() {
+    pasangKejadian();
+    state.token = bacaToken();
+    if (!state.token) {
+      tampilkanMasuk('');
+      return;
+    }
+    try {
+      const sesi = await panggil('ambilSesi');
+      if (!sesi.masuk) {
+        simpanToken('');
+        tampilkanMasuk(sesi.pesan);
+        return;
+      }
+      await mulaiAplikasi(sesi.pengguna);
+    } catch (err) {
+      simpanToken('');
+      tampilkanMasuk(err && err.message ? err.message : 'Sesi berakhir. Masuk lagi.');
+    }
+  }
+
+  mulai();
+})();

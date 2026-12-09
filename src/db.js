@@ -1,0 +1,120 @@
+/**
+ * Koneksi SQLite + migrasi skema.
+ * DB disimpan di file (lokal ./data/data.db, Fly /data/data.db).
+ */
+const fs = require('fs');
+const path = require('path');
+const Database = require('better-sqlite3');
+const { CONFIG } = require('./config');
+
+let db;
+
+function getDb() {
+  if (db) return db;
+  fs.mkdirSync(path.dirname(CONFIG.DB_PATH), { recursive: true });
+  fs.mkdirSync(CONFIG.UPLOAD_DIR, { recursive: true });
+  db = new Database(CONFIG.DB_PATH);
+  db.pragma('journal_mode = WAL');
+  db.pragma('foreign_keys = ON');
+  migrate(db);
+  seedReferenceData(db);
+  return db;
+}
+
+function migrate(database) {
+  database.exec(`
+    CREATE TABLE IF NOT EXISTS generus (
+      id TEXT PRIMARY KEY,
+      nama TEXT NOT NULL,
+      email TEXT,
+      tempat_lahir TEXT,
+      tanggal_lahir TEXT,
+      jenis_kelamin TEXT,
+      status TEXT,
+      kelas TEXT,
+      desa TEXT,
+      kelompok TEXT,
+      foto_id TEXT,
+      foto_path TEXT,
+      no_hp TEXT,
+      aktif INTEGER NOT NULL DEFAULT 1,
+      catatan TEXT,
+      kemungkinan_duplikat INTEGER NOT NULL DEFAULT 0,
+      dibuat_pada TEXT NOT NULL,
+      diubah_pada TEXT NOT NULL,
+      diubah_oleh TEXT
+    );
+
+    CREATE TABLE IF NOT EXISTS pengguna (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      email TEXT NOT NULL UNIQUE,
+      nama TEXT NOT NULL,
+      password_hash TEXT NOT NULL,
+      peran TEXT NOT NULL,
+      desa TEXT,
+      kelompok TEXT,
+      aktif INTEGER NOT NULL DEFAULT 1,
+      dibuat_pada TEXT NOT NULL,
+      diubah_pada TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS referensi (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      kategori TEXT NOT NULL,
+      nilai TEXT NOT NULL,
+      parent TEXT,
+      urutan INTEGER NOT NULL DEFAULT 0,
+      aktif INTEGER NOT NULL DEFAULT 1,
+      UNIQUE(kategori, nilai, parent)
+    );
+
+    CREATE TABLE IF NOT EXISTS log (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      waktu TEXT NOT NULL,
+      email TEXT,
+      aksi TEXT NOT NULL,
+      target_id TEXT,
+      detail TEXT
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_generus_nama ON generus(nama);
+    CREATE INDEX IF NOT EXISTS idx_generus_desa_kelompok ON generus(desa, kelompok);
+    CREATE INDEX IF NOT EXISTS idx_generus_aktif ON generus(aktif);
+    CREATE INDEX IF NOT EXISTS idx_generus_email ON generus(email);
+    CREATE INDEX IF NOT EXISTS idx_generus_tgl ON generus(tanggal_lahir);
+    CREATE INDEX IF NOT EXISTS idx_log_waktu ON log(waktu);
+    CREATE INDEX IF NOT EXISTS idx_log_target ON log(target_id);
+  `);
+
+  // Kolom baru untuk database lama: tambah hanya bila belum ada.
+  const columns = database.prepare('PRAGMA table_info(generus)').all().map((col) => col.name);
+  if (!columns.includes('kemungkinan_duplikat')) {
+    database.exec('ALTER TABLE generus ADD COLUMN kemungkinan_duplikat INTEGER NOT NULL DEFAULT 0');
+  }
+}
+
+function seedReferenceData(database) {
+  const count = database.prepare('SELECT COUNT(*) AS c FROM referensi').get().c;
+  if (count > 0) return;
+
+  const insert = database.prepare(
+    'INSERT OR IGNORE INTO referensi (kategori, nilai, parent, urutan, aktif) VALUES (?, ?, ?, ?, 1)'
+  );
+  const tx = database.transaction(() => {
+    CONFIG.DESA_LIST.forEach((v, i) => insert.run('DESA', v, null, i + 1));
+    CONFIG.KELOMPOK_LIST.forEach((v, i) => insert.run('KELOMPOK', v.kelompok, v.desa, i + 1));
+    CONFIG.KELAS_ORDER.forEach((v, i) => insert.run('KELAS', v, null, i + 1));
+    CONFIG.STATUS_OPTIONS.forEach((v, i) => insert.run('STATUS', v, null, i + 1));
+    CONFIG.GENDER_OPTIONS.forEach((v, i) => insert.run('JENIS_KELAMIN', v, null, i + 1));
+  });
+  tx();
+}
+
+function closeDb() {
+  if (db) {
+    db.close();
+    db = null;
+  }
+}
+
+module.exports = { getDb, closeDb };

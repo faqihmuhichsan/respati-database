@@ -1,0 +1,118 @@
+<%- include('partials/head', { title }) %>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h4 mb-0">Dashboard</h1>
+  <span class="small text-secondary"><%= data.lingkup %></span>
+</div>
+
+<div class="row g-3">
+  <% const cards = [
+    ['Total Generus', data.total, 'people-fill'],
+    ['Aktif', data.aktif, 'person-check'],
+    ['Laki-laki', (data.perJenisKelamin.find(x => x.label === 'Laki-Laki') || { jumlah: 0 }).jumlah, 'gender-male'],
+    ['Perempuan', (data.perJenisKelamin.find(x => x.label === 'Perempuan') || { jumlah: 0 }).jumlah, 'gender-female'],
+    ['Ulang Tahun Bulan Ini', data.ulangTahunBulanIni.jumlah, 'gift'],
+    ['Kemungkinan Duplikat', data.kemungkinanDuplikat, 'exclamation-triangle']
+  ]; %>
+  <% cards.forEach(([label, value, icon]) => { %>
+    <div class="col-6 col-lg-2">
+      <div class="card kartu-panel h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start">
+            <span class="small text-secondary"><%= label %></span>
+            <i class="bi bi-<%= icon %> text-teal"></i>
+          </div>
+          <div class="angka"><%= value %></div>
+        </div>
+      </div>
+    </div>
+  <% }) %>
+</div>
+
+<div class="row g-3 mt-1">
+  <div class="col-12 col-lg-6">
+    <div class="card kartu-panel h-100"><div class="card-body">
+      <h2 class="h6">Per Kelas</h2>
+      <div class="grafik"><canvas id="grafik-kelas"></canvas></div>
+    </div></div>
+  </div>
+  <div class="col-12 col-lg-6">
+    <div class="card kartu-panel h-100"><div class="card-body">
+      <h2 class="h6">Per Desa</h2>
+      <div class="grafik"><canvas id="grafik-desa"></canvas></div>
+    </div></div>
+  </div>
+  <div class="col-12 col-lg-6">
+    <div class="card kartu-panel h-100"><div class="card-body">
+      <h2 class="h6">Per Kelompok (10 besar)</h2>
+      <div class="grafik"><canvas id="grafik-kelompok"></canvas></div>
+    </div></div>
+  </div>
+  <div class="col-12 col-lg-6">
+    <div class="card kartu-panel h-100"><div class="card-body">
+      <h2 class="h6">Rentang Usia</h2>
+      <div class="grafik"><canvas id="grafik-usia"></canvas></div>
+    </div></div>
+  </div>
+  <div class="col-12 col-lg-6">
+    <div class="card kartu-panel h-100"><div class="card-body">
+      <h2 class="h6">Per Status</h2>
+      <div class="grafik"><canvas id="grafik-status"></canvas></div>
+    </div></div>
+  </div>
+  <div class="col-12 col-lg-6">
+    <div class="card kartu-panel h-100"><div class="card-body">
+      <h2 class="h6">Ulang Tahun Bulan Ini</h2>
+      <% if (!data.ulangTahunBulanIni.daftar.length) { %>
+        <p class="text-secondary small mb-0">Tidak ada ulang tahun bulan ini.</p>
+      <% } else { %>
+        <ul class="list-unstyled mb-0">
+          <% data.ulangTahunBulanIni.daftar.forEach((u) => { %>
+            <li class="d-flex justify-content-between border-bottom py-2 small">
+              <span><%= u.nama %></span>
+              <span class="text-secondary">
+                <%= new Date(u.tanggal + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) %>
+                <% if (u.usia !== null) { %> · <%= u.usia %> th<% } %>
+              </span>
+            </li>
+          <% }) %>
+        </ul>
+      <% } %>
+    </div></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  const WARNA = ['#0f766e', '#14b8a6', '#5eead4', '#0ea5e9', '#6366f1', '#f59e0b', '#ef4444', '#84cc16', '#a855f7', '#64748b'];
+  function grafik(id, tipe, data, horizontal) {
+    const el = document.getElementById(id);
+    if (!el || typeof Chart === 'undefined') return;
+    new Chart(el, {
+      type: tipe,
+      data: {
+        labels: data.map((x) => x.label),
+        datasets: [{
+          data: data.map((x) => x.jumlah),
+          backgroundColor: data.map((_, i) => WARNA[i % WARNA.length]),
+          borderWidth: 0,
+          borderRadius: 6
+        }]
+      },
+      options: {
+        indexAxis: horizontal ? 'y' : 'x',
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: tipe === 'doughnut', position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } },
+        scales: tipe === 'doughnut' ? {} : { x: { beginAtZero: true, ticks: { precision: 0 } }, y: { beginAtZero: true, ticks: { precision: 0 } } }
+      }
+    });
+  }
+  grafik('grafik-kelas', 'doughnut', <%- JSON.stringify(data.perKelas) %>);
+  grafik('grafik-desa', 'bar', <%- JSON.stringify(data.perDesa) %>);
+  grafik('grafik-kelompok', 'bar', <%- JSON.stringify(data.perKelompok) %>, true);
+  grafik('grafik-usia', 'bar', <%- JSON.stringify(data.perRentangUsia) %>);
+  grafik('grafik-status', 'doughnut', <%- JSON.stringify(data.perStatus) %>);
+</script>
+
+<%- include('partials/foot') %>
