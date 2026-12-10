@@ -87,7 +87,8 @@ function bacaFile(buffer, namaFile) {
   const data = XLSX.utils.sheet_to_json(lembar, { header: 1 });
   if (!data.length) return { baris: [] };
 
-  const kepala = (data[0] || []).map((v) => String(v === null || v === undefined ? '' : v).toString().trim().toLowerCase());
+  const bersih = (v) => String(v === null || v === undefined ? '' : v).toString().trim().toLowerCase().replace(/[_-]+/g, " ");
+  const kepala = (data[0] || []).map(bersih);
   const kolom = {};
   for (const kunci of Object.keys(NAMA_KOLOM)) {
     kolom[kunci] = -1;
