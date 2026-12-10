@@ -176,7 +176,7 @@ function bacaFile(buffer) {
   throw new Error('Kolom "Nama" tidak ditemukan. Buat kolom bernama Nama.');
 }
 
-router.get('/', requireAuth, requireManageData, (req, res) => {
+router.get('/import', requireAuth, requireManageData, (req, res) => {
   const db = getDb();
   const total = db.prepare('SELECT COUNT(*) AS c FROM generus').get().c;
   return res.render('generus/import', {
