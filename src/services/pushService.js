@@ -37,13 +37,6 @@ function hapusLangganan(generusId, endpoint) {
   db.prepare('DELETE FROM push_langganan WHERE generus_id = ? AND endpoint = ?').run(generusId, String(endpoint || ''));
 }
 
-function sudahBerlangganan(generusId) {
-  const db = getDb();
-  return Boolean(
-    db.prepare('SELECT 1 FROM push_langganan WHERE generus_id = ? LIMIT 1').get(generusId)
-  );
-}
-
 function hapusLanggananMati(endpoint) {
   const db = getDb();
   db.prepare('DELETE FROM push_langganan WHERE endpoint = ?').run(endpoint);
@@ -219,7 +212,6 @@ module.exports = {
   pushAktif,
   simpanLangganan,
   hapusLangganan,
-  sudahBerlangganan,
   kirimKeGenerus,
   jenisPengingat,
   teksPengingat,

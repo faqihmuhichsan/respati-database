@@ -43,7 +43,7 @@
   <%= orgName %> · Data disimpan di server sendiri
 </footer>
 
-<div class="dialog" id="dialog-hapus" role="dialog" aria-modal="true" aria-labelledby="dialog-judul" hidden>
+<div class="dialog" id="dialog-hapus" role="dialog" aria-modal="true" aria-labelledby="dialog-judul" aria-describedby="dialog-teks" hidden>
   <div class="dialog-kotak card">
     <div class="dialog-kepala card-header py-2"><h2 class="h6 mb-0" id="dialog-judul">Konfirmasi</h2></div>
     <div class="dialog-isi card-body small" id="dialog-teks"></div>
@@ -120,7 +120,18 @@
   // Akun generus: daftarkan push otomatis, tanpa tombol matikan.
   (function () {
     if (document.body.getAttribute('data-peran') !== 'GENERUS') return;
-    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return;
+    var statusEl = document.querySelectorAll('.lonceng-status');
+    function tulis(teks) {
+      statusEl.forEach(function (el) { el.textContent = teks; });
+    }
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+      tulis('Browser ini belum mendukung notifikasi.');
+      return;
+    }
+    if (Notification.permission === 'denied') {
+      tulis('Notifikasi diblokir di browser ini.');
+      return;
+    }
     var sudah = false;
     function ubahKunci(base64) {
       var padding = '='.repeat((4 - (base64.length % 4)) % 4);
@@ -151,16 +162,25 @@
             body: JSON.stringify(sub.toJSON()),
           });
         })
-        .catch(function () { sudah = false; });
+        .then(function (r) {
+          if (!r || !r.ok) throw new Error('Server menolak langganan.');
+          tulis('Pengingat otomatis aktif di HP ini.');
+        })
+        .catch(function () {
+          sudah = false;
+          tulis('Pengingat belum aktif. Ketuk lonceng untuk coba lagi.');
+        });
     }
-    if (Notification.permission === 'granted') daftar();
-    document.addEventListener('click', function () {
+    function mintaIzin() {
       if (Notification.permission === 'granted') return daftar();
       if (Notification.permission !== 'default') return;
       Notification.requestPermission().then(function (izin) {
         if (izin === 'granted') daftar();
+        else if (izin === 'denied') tulis('Notifikasi diblokir di browser ini.');
       });
-    });
+    }
+    if (Notification.permission === 'granted') daftar();
+    document.addEventListener('click', mintaIzin);
   })();
 </script>
 <script>
@@ -173,11 +193,14 @@
     var lanjut = dialog.querySelector('[data-dialog-lanjut]');
     var batal = dialog.querySelector('[data-dialog-batal]');
     var formAktif = null;
+    var pemicu = null;
 
     function tutup() {
       dialog.hidden = true;
       formAktif = null;
       document.body.classList.remove('dialog-buka');
+      if (pemicu) pemicu.focus();
+      pemicu = null;
     }
 
     document.querySelectorAll('form[data-dialog-utama]').forEach(function (form) {
@@ -188,6 +211,7 @@
         lanjut.textContent = form.getAttribute('data-dialog-label') || 'Lanjutkan';
         lanjut.className = 'btn btn-sm ' + (form.getAttribute('data-dialog-bahaya') === '1' ? 'btn-danger' : 'btn-teal');
         formAktif = form;
+        pemicu = document.activeElement;
         dialog.hidden = false;
         document.body.classList.add('dialog-buka');
         batal.focus();
@@ -196,7 +220,18 @@
 
     batal.addEventListener('click', tutup);
     dialog.addEventListener('click', function (e) { if (e.target === dialog) tutup(); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !dialog.hidden) tutup(); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !dialog.hidden) tutup();
+    });
+    // Tahan fokus Tab di dalam dialog selama dialog terbuka.
+    dialog.addEventListener('keydown', function (e) {
+      if (e.key !== 'Tab') return;
+      var tombol = dialog.querySelectorAll('button');
+      var pertama = tombol[0];
+      var terakhir = tombol[tombol.length - 1];
+      if (e.shiftKey && document.activeElement === pertama) { e.preventDefault(); terakhir.focus(); }
+      else if (!e.shiftKey && document.activeElement === terakhir) { e.preventDefault(); pertama.focus(); }
+    });
     lanjut.addEventListener('click', function () {
       var form = formAktif;
       if (!form) return;

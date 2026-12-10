@@ -1,14 +1,13 @@
 <%
   // Lonceng pengingat untuk akun generus. Dipakai di sidebar dan appbar.
-  const daftarNotif = (typeof pengingat !== 'undefined' && Array.isArray(pengingat)) ? pengingat : [];
-  const jumlahNotif = (typeof jumlahPengingat !== 'undefined' && Number(jumlahPengingat)) || daftarNotif.length;
-  const arahAtas = typeof arah !== 'undefined' && arah === 'atas';
+  const daftarNotif = Array.isArray(pengingat) ? pengingat : [];
+  const arahAtas = arah === 'atas';
   const tanggalNotif = (iso) => iso ? new Date(iso + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) : '';
 %>
 <div class="<%= arahAtas ? 'dropup' : 'dropdown' %> lonceng-wrap">
   <button class="lonceng" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" aria-label="Notifikasi pengingat acara">
     <i class="bi bi-bell"></i>
-    <% if (jumlahNotif) { %><span class="lonceng-titik"><%= jumlahNotif > 9 ? '9+' : jumlahNotif %></span><% } %>
+    <% if (daftarNotif.length) { %><span class="lonceng-titik"><%= daftarNotif.length > 9 ? '9+' : daftarNotif.length %></span><% } %>
   </button>
   <ul class="dropdown-menu dropdown-menu-end lonceng-menu">
     <li class="lonceng-kepala"><i class="bi bi-bell-fill"></i> Pengingat acara</li>
@@ -31,6 +30,6 @@
       <% }) %>
     <% } %>
     <li><hr class="dropdown-divider"></li>
-    <li class="lonceng-kaki"><i class="bi bi-broadcast"></i> Pengingat otomatis dikirim ke HP ini.</li>
+    <li class="lonceng-kaki"><i class="bi bi-broadcast"></i> <span class="lonceng-status">Pengingat otomatis lewat notifikasi HP.</span></li>
   </ul>
 </div>

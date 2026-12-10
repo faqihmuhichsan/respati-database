@@ -76,15 +76,12 @@ function injectUser(req, res, next) {
 
   // Pengingat untuk lonceng notifikasi akun generus.
   res.locals.pengingat = [];
-  res.locals.jumlahPengingat = 0;
   if (res.locals.currentUser && res.locals.currentUser.peran === CONFIG.ROLES.GENERUS) {
     try {
       const { pengingatAcara } = require('../services/presensiService');
-      const daftar = pengingatAcara(res.locals.currentUser.generusId) || [];
-      res.locals.pengingat = daftar;
-      res.locals.jumlahPengingat = daftar.length;
+      res.locals.pengingat = pengingatAcara(res.locals.currentUser.generusId) || [];
     } catch (err) {
-      res.locals.pengingat = [];
+      // Lonceng tetap tampil walau pengingat gagal dibaca.
     }
   }
 

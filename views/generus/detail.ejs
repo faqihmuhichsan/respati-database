@@ -14,7 +14,6 @@
   const urlUnduh = urlFoto
     ? urlFoto + (urlFoto.indexOf('?') >= 0 ? '&' : '?') + 'unduh=1&nama=' + encodeURIComponent(b.nama + ' - ' + b.id)
     : '';
-  const notif = (flash && flash.type === 'success') ? flash.message : '';
 %>
 
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
