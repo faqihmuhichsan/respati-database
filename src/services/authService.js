@@ -92,18 +92,18 @@ async function bootstrapInitialPasswords() {
 // Batasan data: generus hanya melihat data dirinya sendiri.
 // Admin desa lihat satu desa, admin kelompok lihat satu kelompok, sisanya semua.
 function scopeGenerusWhere(user) {
-  if (!user) return '1 = 0';
+  if (!user) return { clause: '1 = 0', params: [] };
   if (user.peran === CONFIG.ROLES.GENERUS) {
     const id = user.generusId || user.username || '';
-    return id ? "id_generus = ?" : '1 = 0';
+    return id ? { clause: 'id = ?', params: [id] } : { clause: '1 = 0', params: [] };
   }
   if (user.peran === CONFIG.ROLES.ADMIN_DESA) {
-    return user.desa ? "desa = ?" : '1 = 0';
+    return user.desa ? { clause: 'desa = ?', params: [user.desa] } : { clause: '1 = 0', params: [] };
   }
   if (user.peran === CONFIG.ROLES.ADMIN_KELOMPOK) {
-    return user.kelompok ? "kelompok = ?" : '1 = 0';
+    return user.kelompok ? { clause: 'kelompok = ?', params: [user.kelompok] } : { clause: '1 = 0', params: [] };
   }
-  return '1 = 1';
+  return { clause: '1 = 1', params: [] };
 }
 
 function nilaiScope(user) {
