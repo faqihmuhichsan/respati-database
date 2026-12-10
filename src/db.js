@@ -110,6 +110,24 @@ function migrate(database) {
 
     CREATE INDEX IF NOT EXISTS idx_presensi_acara ON presensi(acara_id);
     CREATE INDEX IF NOT EXISTS idx_presensi_generus ON presensi(generus_id);
+
+    -- Izin tidak hadir: diajukan generus, disahkan Admin Respati.
+    CREATE TABLE IF NOT EXISTS izin (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      acara_id INTEGER NOT NULL,
+      generus_id TEXT NOT NULL,
+      alasan TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'MENUNGGU',
+      waktu TEXT NOT NULL,
+      diverifikasi_oleh TEXT,
+      diverifikasi_pada TEXT,
+      UNIQUE(acara_id, generus_id),
+      FOREIGN KEY (acara_id) REFERENCES acara(id) ON DELETE CASCADE,
+      FOREIGN KEY (generus_id) REFERENCES generus(id) ON DELETE CASCADE
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_izin_acara ON izin(acara_id);
+    CREATE INDEX IF NOT EXISTS idx_izin_generus ON izin(generus_id);
   `);
 
   // Kolom baru untuk database lama: tambah hanya bila belum ada.

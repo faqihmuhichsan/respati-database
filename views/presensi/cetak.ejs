@@ -55,7 +55,7 @@
       <div class="kanan">
         <%= new Date(data.acara.tanggal + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) %><br>
         <% if (data.acara.lokasi) { %><%= data.acara.lokasi %><br><% } %>
-        Dicetak <%= new Date().toLocaleString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) %>
+        Dicetak <span id="jam-cetak"><%= new Date().toLocaleString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) %></span>
       </div>
     </div>
 
@@ -64,6 +64,7 @@
         <div class="kartu"><small>Hadir</small><b><%= data.hadir.length %></b></div>
         <div class="kartu"><small>Belum hadir</small><b><%= data.belum.length %></b></div>
         <div class="kartu"><small>Total aktif</small><b><%= data.totalAktif %></b></div>
+        <div class="kartu"><small>Izin sah</small><b><%= data.izinSah %></b></div>
         <div class="kartu"><small>Kehadiran</small><b><%= data.persen %>%</b></div>
       </div>
       <div class="ringkas">
@@ -99,6 +100,26 @@
         </table>
       <% } %>
 
+      <% if (data.izin.length) { %>
+        <h2>Izin tidak hadir (<%= data.izin.length %>)</h2>
+        <table>
+          <colgroup><col style="width:7%"><col style="width:26%"><col style="width:15%"><col style="width:15%"><col style="width:27%"><col style="width:10%"></colgroup>
+          <thead><tr><th>No</th><th>Nama</th><th>Desa</th><th>Kelompok</th><th>Alasan</th><th>Status</th></tr></thead>
+          <tbody>
+            <% data.izin.forEach((z, i) => { %>
+              <tr>
+                <td><%= i + 1 %></td>
+                <td><%= z.nama %><div style="color:#647a6f;font-size:8px"><%= z.generus_id %></div></td>
+                <td><%= z.desa || '—' %></td>
+                <td><%= z.kelompok || '—' %></td>
+                <td><%= z.alasan %></td>
+                <td><%= z.status === 'SAH' ? 'Disahkan' : z.status === 'TOLAK' ? 'Ditolak' : 'Menunggu' %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      <% } %>
+
       <h2>Belum hadir (<%= data.belum.length %>)</h2>
       <% if (!data.belum.length) { %>
         <p>Semua generus aktif sudah hadir.</p>
@@ -125,5 +146,19 @@
       </div>
     </div>
   </div>
+  <script>
+    // Jam cetak mengikuti waktu perangkat saat tombol Cetak ditekan.
+    (function () {
+      var el = document.getElementById('jam-cetak');
+      if (!el) return;
+      function perbarui() {
+        el.textContent = new Date().toLocaleString('id-ID', {
+          day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit'
+        });
+      }
+      window.addEventListener('beforeprint', perbarui);
+      perbarui();
+    })();
+  </script>
 </body>
 </html>

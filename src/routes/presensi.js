@@ -20,6 +20,9 @@ const {
   rekapAcara,
   riwayatGenerus,
   rekapCsv,
+  acaraTerbukaUntuk,
+  ajukanIzin,
+  putusIzin,
 } = require('../services/presensiService');
 
 const router = express.Router();
@@ -42,6 +45,7 @@ router.get('/saya', requireAuth, requireRole(CONFIG.ROLES.GENERUS), async (req, 
       qr,
       passwordBawaan: await masihPasswordBawaan(getUserById(res.locals.currentUser.id)),
       riwayat: riwayatGenerus(row.id),
+      acaraTerbuka: acaraTerbukaUntuk(row.id),
     });
   } catch (err) {
     return next(err);
@@ -86,6 +90,33 @@ router.post('/acara/:id', requireAuth, requireRole(CONFIG.ROLES.GENERUS), (req, 
     return res.redirect('/presensi/saya');
   } catch (err) {
     return next(err);
+  }
+});
+
+// Generus mengajukan izin bila tidak bisa hadir. Admin Respati yang mengesahkan.
+router.post('/acara/:id/izin', requireAuth, requireRole(CONFIG.ROLES.GENERUS), (req, res, next) => {
+  try {
+    const hasil = ajukanIzin(req.params.id, res.locals.currentUser.generusId, req.body.alasan);
+    setFlash(
+      req,
+      'success',
+      hasil.baru ? 'Izin terkirim. Menunggu pengesahan Admin Respati.' : 'Izin diperbarui. Menunggu pengesahan Admin Respati.'
+    );
+    return res.redirect('/presensi/saya');
+  } catch (err) {
+    setFlash(req, 'danger', err.message);
+    return res.redirect('/presensi/saya');
+  }
+});
+
+router.post('/:id/izin/:izinId', requireAuth, requireRole(CONFIG.ROLES.SUPER_ADMIN), (req, res, next) => {
+  try {
+    putusIzin(res.locals.currentUser, req.params.id, req.params.izinId, String(req.body.status || ''));
+    setFlash(req, 'success', req.body.status === 'SAH' ? 'Izin disahkan.' : 'Izin ditolak.');
+    return res.redirect(`/presensi/${req.params.id}`);
+  } catch (err) {
+    setFlash(req, 'danger', err.message);
+    return res.redirect(`/presensi/${req.params.id}`);
   }
 });
 

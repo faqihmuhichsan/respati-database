@@ -90,6 +90,13 @@ Syarat:
 5. Admin Respati juga bisa memindai QR pribadi generus dari halaman acara. Buka **Pindai QR generus**.
 6. Rekap acara bisa dilihat, diunduh sebagai CSV, atau dicetak. Admin desa/kelompok hanya melihat generus di desa/kelompoknya.
 
+**Izin tidak hadir.** Generus yang tidak bisa hadir membuka **Presensi Saya**, lalu mengisi alasan izin
+pada acara yang masih dibuka. Izin berstatus *Menunggu*. Admin Respati mengesahkannya di halaman acara
+(tombol **Sahkan** atau **Tolak**). Izin yang disahkan masuk hitungan **Izin sah** dan ikut tampil di
+halaman cetak serta CSV. Admin desa/kelompok hanya melihat daftar izin wilayahnya.
+
+Waktu ditampilkan dalam zona **Asia/Jakarta** (WIB), termasuk waktu cetak rekap.
+
 SUPER_ADMIN membuat akun generus di **Kelola Pengguna** > **Buat akun yang belum ada**.
 Setiap generus hanya bisa melihat data dan presensinya sendiri.
 

@@ -130,6 +130,84 @@ function catatHadir(acaraId, generusId, metode, oleh) {
   return { baru: info.changes > 0, acara };
 }
 
+function daftarIzin(acaraId, user) {
+  const db = getDb();
+  const scope = scopeGenerusWhere(user);
+  return db
+    .prepare(
+      `SELECT i.id, i.alasan, i.status, i.waktu, i.diverifikasi_oleh, i.diverifikasi_pada,
+              g.id AS generus_id, g.nama, g.desa, g.kelompok, g.kelas
+       FROM izin i JOIN generus g ON g.id = i.generus_id
+       WHERE i.acara_id = ? AND g.id IN (SELECT id FROM generus WHERE ${scope.clause})
+       ORDER BY (i.status = 'MENUNGGU') DESC, g.nama ASC`
+    )
+    .all(acaraId, ...scope.params);
+}
+
+/** Acara yang masih dibuka, lengkap dengan status presensi dan izin generus. */
+function acaraTerbukaUntuk(generusId) {
+  const db = getDb();
+  return db
+    .prepare(
+      `SELECT a.*,
+              p.id AS presensi_id,
+              i.id AS izin_id, i.alasan, i.status AS izin_status, i.waktu AS izin_waktu
+       FROM acara a
+       LEFT JOIN presensi p ON p.acara_id = a.id AND p.generus_id = ?
+       LEFT JOIN izin i ON i.acara_id = a.id AND i.generus_id = ?
+       WHERE a.aktif = 1
+       ORDER BY a.tanggal DESC, a.id DESC`
+    )
+    .all(generusId, generusId);
+}
+
+function ajukanIzin(acaraId, generusId, alasan) {
+  const db = getDb();
+  const acara = getAcara(acaraId);
+  if (!acara.aktif) throw new Error('Acara ini sudah ditutup. Izin tidak bisa diajukan.');
+  const isi = trimStr(alasan);
+  if (!isi) throw new Error('Alasan izin wajib diisi.');
+  if (isi.length > 300) throw new Error('Alasan izin terlalu panjang. Maksimal 300 huruf.');
+  if (db.prepare('SELECT 1 FROM presensi WHERE acara_id = ? AND generus_id = ?').get(acara.id, generusId)) {
+    throw new Error('Anda sudah tercatat hadir di acara ini.');
+  }
+  const ada = db.prepare('SELECT * FROM izin WHERE acara_id = ? AND generus_id = ?').get(acara.id, generusId);
+  if (ada && ada.status === 'SAH') throw new Error('Izin Anda sudah disahkan Admin Respati.');
+  if (ada) {
+    db.prepare(
+      "UPDATE izin SET alasan = ?, status = 'MENUNGGU', waktu = ?, diverifikasi_oleh = NULL, diverifikasi_pada = NULL WHERE id = ?"
+    ).run(isi, nowIso(), ada.id);
+    return { baru: false };
+  }
+  db.prepare("INSERT INTO izin (acara_id, generus_id, alasan, status, waktu) VALUES (?, ?, ?, 'MENUNGGU', ?)").run(
+    acara.id,
+    generusId,
+    isi,
+    nowIso()
+  );
+  return { baru: true };
+}
+
+/** Sahkan atau tolak izin. Hanya Admin Respati yang memakai ini. */
+function putusIzin(user, acaraId, izinId, status) {
+  const db = getDb();
+  if (!['SAH', 'TOLAK'].includes(status)) throw new Error('Status izin tidak dikenal.');
+  const row = db.prepare('SELECT * FROM izin WHERE id = ? AND acara_id = ?').get(Number(izinId), Number(acaraId));
+  if (!row) throw new Error('Izin tidak ditemukan.');
+  db.prepare('UPDATE izin SET status = ?, diverifikasi_oleh = ?, diverifikasi_pada = ? WHERE id = ?').run(
+    status,
+    user.email,
+    nowIso(),
+    row.id
+  );
+  writeLog({
+    email: user.email,
+    aksi: CONFIG.ACTIONS.UPDATE,
+    targetId: String(row.acara_id),
+    detail: `${status === 'SAH' ? 'Sahkan' : 'Tolak'} izin ${row.generus_id}`,
+  });
+}
+
 function rekapAcara(acaraId, user) {
   const db = getDb();
   const acara = getAcara(acaraId);
@@ -174,10 +252,14 @@ function rekapAcara(acaraId, user) {
       persen: total ? Math.round((hadirJk / total) * 100) : 0,
     };
   }
+  const izin = daftarIzin(acara.id, user);
   return {
     acara,
     hadir,
     belum,
+    izin,
+    izinSah: izin.filter((row) => row.status === 'SAH').length,
+    izinMenunggu: izin.filter((row) => row.status === 'MENUNGGU').length,
     totalAktif,
     persen: totalAktif ? Math.round((hadir.length / totalAktif) * 100) : 0,
     perJenisKelamin,
@@ -217,6 +299,22 @@ function rekapCsv(acaraId, user) {
       row.dicatat_oleh || '',
     ]);
   }
+  // Daftar izin di bawah daftar hadir, supaya alasan ikut terkirim.
+  baris.push([]);
+  baris.push(['Izin', 'ID', 'Nama', 'Desa', 'Kelompok', 'Kelas', 'Alasan', 'Status', 'Waktu diajukan']);
+  for (const row of data.izin) {
+    baris.push([
+      'IZIN',
+      row.generus_id,
+      row.nama,
+      row.desa || '',
+      row.kelompok || '',
+      row.kelas || '',
+      row.alasan,
+      row.status === 'SAH' ? 'Disahkan' : row.status === 'TOLAK' ? 'Ditolak' : 'Menunggu',
+      new Date(row.waktu).toLocaleString('id-ID'),
+    ]);
+  }
   const teks = baris
     .map((line) => line.map((cell) => escapeCsv(cell)).join(','))
     .join('\r\n');
@@ -240,4 +338,8 @@ module.exports = {
   rekapAcara,
   riwayatGenerus,
   rekapCsv,
+  daftarIzin,
+  acaraTerbukaUntuk,
+  ajukanIzin,
+  putusIzin,
 };

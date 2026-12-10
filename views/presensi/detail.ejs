@@ -46,19 +46,25 @@
       <p class="small text-secondary mb-2">Rekap untuk <%= lingkup %>.</p>
     <% } %>
     <div class="row g-3">
-      <div class="col-4">
+      <div class="col-6 col-lg-3">
         <div class="card kartu-panel h-100"><div class="card-body">
           <div class="small text-secondary">Hadir</div>
           <div class="angka-kecil text-success"><%= data.hadir.length %></div>
         </div></div>
       </div>
-      <div class="col-4">
+      <div class="col-6 col-lg-3">
+        <div class="card kartu-panel h-100"><div class="card-body">
+          <div class="small text-secondary">Izin sah</div>
+          <div class="angka-kecil"><%= data.izinSah %></div>
+        </div></div>
+      </div>
+      <div class="col-6 col-lg-3">
         <div class="card kartu-panel h-100"><div class="card-body">
           <div class="small text-secondary">Belum hadir</div>
           <div class="angka-kecil"><%= data.belum.length %></div>
         </div></div>
       </div>
-      <div class="col-4">
+      <div class="col-6 col-lg-3">
         <div class="card kartu-panel h-100"><div class="card-body">
           <div class="small text-secondary">Kehadiran</div>
           <div class="angka-kecil"><%= data.persen %>%</div>
@@ -79,6 +85,48 @@
         </div>
       <% }) %>
     </div>
+
+    <% if (data.izin.length) { %>
+      <div class="card kartu-panel mt-3">
+        <div class="card-body">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+            <h2 class="h6 mb-0">Izin tidak hadir (<%= data.izin.length %>)</h2>
+            <span class="small text-secondary">Menunggu pengesahan: <%= data.izinMenunggu %></span>
+          </div>
+          <div class="tabel-gulir">
+            <table class="table table-sm align-middle mb-0">
+              <thead><tr><th>Nama</th><th>Alasan</th><th>Waktu</th><th>Status</th><% if (bolehUbah) { %><th class="text-end">Tindakan</th><% } %></tr></thead>
+              <tbody>
+                <% data.izin.forEach((z) => { %>
+                  <tr>
+                    <td><div class="fw-semibold"><%= z.nama %></div><div class="small text-secondary"><%= z.generus_id %></div></td>
+                    <td class="small"><%= z.alasan %></td>
+                    <td class="small"><%= waktu(z.waktu) %></td>
+                    <td class="small">
+                      <% if (z.status === 'SAH') { %><span class="badge text-bg-success">Disahkan</span>
+                      <% } else if (z.status === 'TOLAK') { %><span class="badge text-bg-danger">Ditolak</span>
+                      <% } else { %><span class="badge text-bg-warning">Menunggu</span><% } %>
+                    </td>
+                    <% if (bolehUbah) { %>
+                      <td class="text-end">
+                        <form method="post" action="/presensi/<%= a.id %>/izin/<%= z.id %>" class="d-inline">
+                          <input type="hidden" name="status" value="SAH">
+                          <button class="btn btn-sm btn-outline-success" type="submit" <%= z.status === 'SAH' ? 'disabled' : '' %>>Sahkan</button>
+                        </form>
+                        <form method="post" action="/presensi/<%= a.id %>/izin/<%= z.id %>" class="d-inline">
+                          <input type="hidden" name="status" value="TOLAK">
+                          <button class="btn btn-sm btn-outline-danger" type="submit" <%= z.status === 'TOLAK' ? 'disabled' : '' %>>Tolak</button>
+                        </form>
+                      </td>
+                    <% } %>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    <% } %>
 
     <div class="card kartu-panel mt-3">
       <div class="card-body">

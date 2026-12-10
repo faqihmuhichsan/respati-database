@@ -6,6 +6,7 @@ COPY . .
 
 FROM node:20-bookworm-slim
 ENV NODE_ENV=production
+ENV TZ=Asia/Jakarta
 WORKDIR /app
 COPY --from=build /app /app
 RUN mkdir -p /data/uploads
