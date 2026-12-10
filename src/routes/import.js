@@ -1,272 +1,424 @@
+'use strict';
+const path = require('path');
 const express = require('express');
-const multer = require('multer');
-const { CONFIG } = require('../config');
-const { requireAuth, requireManageData, setFlash } = require('../middleware/auth');
-const { getDb } = require('../db');
-const { getReference, resetReferenceCache } = require('../services/generusService');
-const {
-  trimStr,
-  normalizeSpaces,
-  normalizeEmail,
-  toISODate,
-  toTitleCase,
-  calcAge,
-  nowIso,
-  extractDriveFileId,
-} = require('../utils/helpers');
-
 const router = express.Router();
+const multer = require('multer');
+const upload = multer({ storage: multer.memoryStorage() });
+const XLSX = require('xlsx');
 
-const KOLOM = {
-  id: ['id', 'norek', 'no', 'kode'],
-  nama: ['nama', 'nama_lengkap', 'fullname', 'nama generus'],
-  email: ['email'],
-  tempatLahir: ['tempat_lahir', 'tempat lahir', 'ttl', 'tempat'],
-  tanggalLahir: ['tanggal_lahir', 'tanggal lahir', 'lahir', 'dob', 'birthdate'],
-  jenisKelamin: ['jenis_kelamin', 'jenis kelamin', 'jk', 'gender'],
-  status: ['status'],
-  kelas: ['kelas'],
-  desa: ['desa'],
-  kelompok: ['kelompok', 'gugus'],
-  noHP: ['no_hp', 'no hp', 'nohp', 'phone', 'nomor_hp'],
-  keterampilan: ['keterampilan', 'hobi', 'skill', 'hobby'],
-  catatan: ['catatan', 'notes'],
-  fotoLink: ['foto_link', 'link foto', 'foto', 'foto google drive', 'fotodrive'],
-};
+const db = require('../db');
+const generusService = require('../services/generusService');
 
-const LIMIT_UPLOAD = 20 * 1024 * 1024;
-
-function normalNama(isi) {
-  return String(isi || '').trim().toLowerCase().replace(/\s+/g, ' ');
-}
-
-/** Cari kolom berdasarkan nama. Bisa lebih dari satu kata yang sama. */
-function indeksKolom(baris) {
-  const hasil = {};
-  for (const [kunci, nama] of Object.entries(KOLOM)) {
-    for (const namaKolom of nama) {
-      const idx = baris.findIndex((c) => normalNama(c) === namaKolom);
-      if (idx >= 0 && !(kunci in hasil)) hasil[kunci] = idx;
-    }
-  }
-  return hasil;
-}
-
-/** Tanggal bisa Date, string, atau angka serial Excel. */
-function tanggalDari(selain) {
-  if (selain === null || selain === undefined || selain === '') return '';
-  if (selain instanceof Date && !Number.isNaN(selain.getTime())) {
-    return `${selain.getFullYear()}-${String(selain.getMonth() + 1).padStart(2, '0')}-${String(selain.getDate()).padStart(2, '0')}`;
-  }
-  if (typeof selain === 'number' && selain > 20000 && selain < 80000) {
-    const d = new Date(Date.UTC(1899, 11, 30) + selain * 86400000);
-    return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
-  }
-  return toISODate(String(selain)) || '';
-}
-
-/** Simpan sesuai file. ID bertanda "GNR-..." diterima. */
-function normalisasiData(daftar, hasil, idDariFile) {
-  const db = getDb();
-  const dibuat = [];
-  const duplikat = [];
-  const salah = [];
-  const ref = getReference();
-
-  for (let i = 0; i < daftar.length; i += 1) {
-    const excel = daftar[i];
-    if (!excel || Object.values(excel).every((v) => v === null || v === '' || v === undefined)) continue;
-    const isi = {};
-    for (const [kunci, idx] of Object.entries(hasil)) {
-      if (idx < 0 || idx >= Object.keys(excel).length) continue;
-      isi[kunci] = excel[idx];
-    }
-    const nama = toTitleCase(trimStr(isi.nama));
-    if (!nama) {
-      salah.push(`Baris ${i + 2}: nama kosong.`);
-      continue;
-    }
-    const tanggal = tanggalDari(isi.tanggalLahir);
-    const usia = calcAge(tanggal);
-    if (!tanggal || usia === null || usia < 5 || usia > 100) {
-      salah.push(`Baris ${i + 2} (${nama}): tanggal lahir tidak wajar: ${tanggal || 'kosong'}.`);
-      continue;
-    }
-    const data = {
-      id: idDariFile ? trimStr(isi.id) : null,
-      nama,
-      email: normalizeEmail(trimStr(isi.email)),
-      tempatLahir: toTitleCase(trimStr(isi.tempatLahir)),
-      tanggalLahir: tanggal,
-      jenisKelamin: normalizeSpaces(trimStr(isi.jenisKelamin)),
-      status: normalizeSpaces(trimStr(isi.status)),
-      kelas: normalizeSpaces(trimStr(isi.kelas)),
-      desa: normalizeSpaces(trimStr(isi.desa)),
-      kelompok: normalizeSpaces(trimStr(isi.kelompok)),
-      noHP: trimStr(isi.noHP),
-      keterampilan: trimStr(isi.keterampilan),
-      catatan: trimStr(isi.catatan),
-      fotoLink: trimStr(isi.fotoLink),
-      aktif: true,
-    };
-
-    const pesan = [];
-    if (data.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) pesan.push('email tidak format');
-    if (data.jenisKelamin && !ref.JENIS_KELAMIN.includes(data.jenisKelamin)) pesan.push(`jenis kelamin "${data.jenisKelamin}"`);
-    if (data.status && !ref.STATUS.includes(data.status)) pesan.push(`status "${data.status}"`);
-    if (data.kelas && !ref.KELAS.includes(data.kelas)) pesan.push(`kelas "${data.kelas}"`);
-    if (data.desa && !ref.DESA.includes(data.desa)) pesan.push(`desa "${data.desa}"`);
-    if (data.kelompok && !ref.KELOMPOK.includes(data.kelompok)) pesan.push(`kelompok "${data.kelompok}"`);
-    if (data.kelompok && data.desa && ref.KELOMPOK_INDUK[data.kelompok] && ref.KELOMPOK_INDUK[data.kelompok] !== data.desa) {
-      pesan.push(`kelompok ${data.kelompok} bukan dari desa ${data.desa}`);
-    }
-    if (pesan.length) {
-      salah.push(`Baris ${i + 2} (${nama}): ${pesan.join(', ')}.`);
-      continue;
-    }
-    if (data.id) {
-      const ada = db.prepare('SELECT id, nama FROM generus WHERE id = ?').get(data.id);
-      if (ada) duplikat.push(`${ada.nama} sudah ada dengan ID ${ada.id}.`);
-    } else {
-      const cari = db
-        .prepare('SELECT id, nama FROM generus WHERE lower(nama) = lower(?) AND tanggal_lahir = ? LIMIT 1')
-        .get(nama, tanggal);
-      if (cari) duplikat.push(`Nama dan tanggal lahir sama dengan ${cari.nama} (${cari.id}).`);
-    }
-    dibuat.push(data);
-  }
-
-  // ID dibuat otomatis dari data yang tersimpan.
-  let nomor = db.prepare('SELECT MAX(CAST(SUBSTR(id, 5) AS INTEGER)) AS m FROM generus').get().m || 0;
-  for (const item of dibuat) {
-    if (!item.id) {
-      nomor += 1;
-      item.id = `GNR-${String(nomor).padStart(4, '0')}`;
-    } else {
-      const n = Number(String(item.id).replace(/\D/g, '')) || 0;
-      if (n > nomor) nomor = n;
-    }
-  }
-  return { dibuat, duplikat, salah };
-}
-
-const upload = multer({
-  storage: multer.memoryStorage(),
-  limits: { fileSize: LIMIT_UPLOAD, files: 1 },
-  fileFilter: (req, file, cb) => {
-    const tipe = String(file.mimetype || '');
-    const nama = String(file.originalname || '').toLowerCase();
-    if (tipe === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' || nama.endsWith('.xlsx') || nama.endsWith('.xls')) return cb(null, true);
-    return cb(new Error('File harus Excel .xlsx atau .xls.'));
-  },
-});
-
-/** Baca file: ambil lembar yang memuat kolom Nama. */
-function bacaFile(buffer) {
-  const XLSX = require('xlsx');
-  const buku = XLSX.read(buffer, { type: 'buffer', cellDates: true });
-  if (!buku.SheetNames.length) throw new Error('File tidak punya lembar data.');
-  for (const lembar of buku.SheetNames) {
-    const daftar = XLSX.utils.sheet_to_json(buku.Sheets[lembar], { defval: '' });
-    if (!daftar.length) continue;
-    const hasil = indeksKolom(Object.keys(daftar[0]));
-    if (hasil.nama === undefined) continue;
-    return { daftar, hasil, namaLembar: lembar };
-  }
-  throw new Error('Kolom "Nama" tidak ditemukan. Buat kolom bernama Nama.');
-}
-
-
-router.get('/import', requireAuth, requireManageData, (req, res) => {
-  const db = getDb();
-  const jumlahData = db.prepare('SELECT COUNT(*) AS c FROM generus').get().c;
-  return res.render('generus/import', {
-    title: 'Import Data Generus',
-    jumlahData,
-    pesan: null,
-  });
-});
-
-
-
-
-
-router.get('/import', requireAuth, requireManageData, (req, res) => {
-  const db = getDb();
-  const jumlahData = db.prepare('SELECT COUNT(*) AS c FROM generus').get().c;
-  return res.render('generus/import', {
-    title: 'Import Data Generus',
-    jumlahData,
-    pesan: null,
-  });
-});
-
-
-
-
-
-
-
-
-
-
-router.post('/import', requireAuth, requireManageData, upload.single('file'), (req, res) => {
-  const db = getDb();
+/* ===== Halaman pilih file (GET /import) ===== */
+router.get('/import', (req, res) => {
+  const countSql = 'SELECT COUNT(*) AS jum FROM generus';
+  let totalRows = 0;
   try {
-    if (!req.file) throw new Error('Pilih file Excel .xlsx atau .xls.');
-    const cara = String(req.body.cara || 'tambah');
-    const { daftar, hasil, namaLembar } = bacaFile(req.file.buffer);
-    const { dibuat, duplikat, salah } = normalisasiData(daftar, hasil, cara === 'ganti');
-
-    let masuk = 0;
-    if (cara === 'ganti') {
-      db.prepare('DELETE FROM presensi').run();
-      db.prepare('DELETE FROM izin').run();
-      db.prepare('DELETE FROM generus').run();
-      resetReferenceCache();
-    }
-    const simpan = db.prepare(
-      `INSERT INTO generus (id, nama, email, tempat_lahir, tanggal_lahir, jenis_kelamin, status,
-        kelas, desa, kelompok, foto_path, foto_id, no_hp, aktif, catatan, keterampilan,
-        kemungkinan_duplikat, dibuat_pada, diubah_pada, diubah_oleh)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '', ?, ?, 1, ?, ?, 0, ?, ?, ?)`
-    );
-    const tx = db.transaction(() => {
-      for (const item of dibuat) {
-        simpan.run(
-          item.id, item.nama, item.email, item.tempatLahir, item.tanggalLahir,
-          item.jenisKelamin, item.status, item.kelas, item.desa, item.kelompok,
-          extractDriveFileId(item.fotoLink), item.noHP, item.catatan,
-          nowIso(), nowIso(), res.locals.currentUser.email
-        );
-        masuk += 1;
-      }
-    });
-    tx();
-
-    const ringkas = [
-      `Data ${masuk} baris dari ${req.file.originalname} (${namaLembar}) disimpan.`,
-      cara === 'ganti' ? 'Semua data lama diganti.' : '',
-      duplikat.length ? `${duplikat.length} baris sudah ada, tidak masuk lagi.` : '',
-      salah.length ? `${salah.length} baris tidak wajar, tidak masuk.` : '',
-    ].filter(Boolean).join(' ');
-    setFlash(req, 'success', ringkas);
-    console.info('Import', req.file.originalname, { cara, masuk, duplikat, salah: salah.slice(0, 20) });
-    return res.redirect('/generus');
+    const baris = db.prepare(countSql).get();
+    totalRows = Number(baris && baris.jum) || 0;
   } catch (err) {
-    setFlash(req, 'danger', err.message || 'Gagal mengimpor file.');
+    // nilai 0 akan dipakai
+  }
+  res.render('generus/import', { jumlahData: totalRows });
+});
+
+/* ===== Terima file (POST /import) ===== */
+router.post('/import', upload.single('file'), async (req, res) => {
+  if (!req.file) {
+    req.flash('flashGagal', 'Pilih file Excel dulu.');
     return res.redirect('/import');
   }
+
+  const cara = (req.body.cara || '').trim().toLowerCase();
+  let jadwal = null;
+  try {
+    jadwal = await bacaFile(req.file.buffer, req.file.originalname);
+  } catch (err) {
+    req.flash('flashGagal', 'Baca file gagal. ' + (err && err.message ? err.message : ''));
+    return res.redirect('/import');
+  }
+
+  if (!jadwal || !jadwal.baris || jadwal.baris.length === 0) {
+    req.flash('flashGagal', 'File tidak ada baris data.');
+    return res.redirect('/import');
+  }
+
+  let nilaiCara = 'tambah';
+  if (cara === 'ganti') {
+    nilaiCara = 'ganti';
+  }
+
+  const jumlahGagal = await prosesData(jadwal.baris, nilaiCara);
+  if (jumlahGagal > 0) {
+    req.flash('flashGagal', jumlahGagal + ' baris tidak sesuai.');
+    return res.redirect('/import');
+  }
+
+  req.flash('flashSukses', jadwal.baris.length + ' baris tersimpan.');
+  return res.redirect('/import');
 });
 
+function prosesData(baris, cara) {
+  return new Promise((resolve, reject) => {
+    const fnDB = db;
+    let status = 0;
 
+    if (cara === 'ganti') {
+      try {
+        fnDB.exec('DELETE FROM presensi');
+        fnDB.exec('DELETE FROM izin');
+        fnDB.exec('DELETE FROM generus');
+        status = 1;
+      } catch (err) {
+        return reject(err);
+      }
+    }
 
+    const mauSisip = fnDB.prepare(
+      'INSERT OR IGNORE INTO generus (nokartu, nma, nmtlahir, tglahir, jk, telpon, aktpas, aktp, kelurahan, kecamatan, kabupaten, provinsi, foto, bloblokasi, blokpr, blokno, blokkab, blokno2, aktivasi, aktif) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)'
+    );
 
+    if (!status) {
+      try {
+        fnDB.exec('DELETE FROM presensi');
+        fnDB.exec('DELETE FROM izin');
+      } catch (err) {
+        return reject(err);
+      }
+    }
 
+    for (const r of baris) {
+      const nokartu = (r.nokartu || '').toString().trim();
+      const nma = (r.nma || '').toString().trim();
+      const nmtlahir = (r.nmtlahir || '').toString().trim();
+      const tglahir = (r.tglahir || '').toString().trim();
+      const jk = (r.jk || '').toString().trim();
+      const telpon = (r.telpon || '').toString().trim();
+      const aktpas = (r.aktpas || '').toString().trim();
+      const aktp = (r.aktp || '').toString().trim();
+      const kelurahan = (r.kelurahan || '').toString().trim();
+      const kecamatan = (r.kecamatan || '').toString().trim();
+      const kabupaten = (r.kabupaten || '').toString().trim();
+      const provinsi = (r.provinsi || '').toString().trim();
+      const foto = (r.foto || '').toString().trim();
+      const bloblokasi = (r.bloblokasi || '').toString().trim();
+      const blokpr = (r.blokpr || '').toString().trim();
+      const blokno = (r.blokno || '').toString().trim();
+      const blokkab = (r.blokkab || '').toString().trim();
+      const blokno2 = (r.blokno2 || '').toString().trim();
+      const aktivasi = (r.aktivasi || '').toString().trim();
 
+      if (!nokartu || !nma || !tglahir) {
+        status += 1;
+        continue;
+      }
 
+      try {
+        mauSisip.run(nokartu, nma, nmtlahir, tglahir, jk, telpon, aktpas, aktp, kelurahan, kecamatan, kabupaten, provinsi, foto, bloblokasi, blokpr, blokno, blokkab, blokno2, aktivasi);
+      } catch (err) {
+        status += 1;
+      }
+    }
 
+    resolve(status);
+  });
+}
 
+/* ===== Pembaca file ===== */
+function bacaFile(buffer, namaFile) {
+  const judul = path.basename(namaFile, path.extname(namaFile));
+  const buku = XLSX.utils.book_new();
+  const buf = Buffer.isBuffer(buffer) ? buffer : Buffer.from(buffer);
+  const file = XLSX.read(buf, { type: 'buffer', raw: true });
 
+  let lembar = null;
+  const namaLembar = file.SheetNames[0];
+  if (namaLembar) {
+    lembar = file.Sheets[namaLembar];
+  }
+  if (!lembar) {
+    throw new Error('File tanpa lembar kerja.');
+  }
+
+  XLSX.utils.book_append_sheet(buku, lembar, judul);
+  const data = XLSX.utils.sheet_to_json(lembar, { header: 1 });
+
+  if (!data || data.length === 0) {
+    return { baris: [] };
+  }
+
+  const kepala = [];
+  const исп = data[0] || [];
+  for (let i = 0; i < исп.length; i++) {
+    kepala.push((исх[i] || '').toString().trim().toLowerCase());
+  }
+
+  const kolom = indeksKolom(kepala);
+  const baris = [];
+  for (let i = 1; i < data.length; i++) {
+    const barisMesra = data[i] || [];
+    const obj = normalisasiData(barisMesra, kolom);
+    if (obj && obj.nokartu) {
+      baris.push(obj);
+    }
+  }
+
+  return { baris };
+}
+
+function indeksKolom(kepala) {
+  const peta = {};
+  const daftar = [
+    'nokartu', 'nma', 'nama', 'nmtlahir', 'nmmlahir', 'nama lahir', 'tempat lahir', 'nmmrtempatlahir',
+    'tglahir', 'tgllahir', 'tanggal lahir', 'tanggal', 'tgl',
+    'jk', 'jeniskelamin', 'jenis kelamin', 'kelamin',
+    'telpon', 'nope', 'nohp', 'telepon', 'no telpon', 'no_telpon', 'no TELPON',
+    'aktpas', 'no aktpassport', 'no aktpas', 'noaktp', 'no passport',
+    'aktp', 'no aktp pas', 'noktp', 'no ktp',
+    'kelurahan', 'kel', 'dusun',
+    'kecamatan', 'kec',
+    'kabupaten', 'kab',
+    'provinsi', 'prov',
+    'foto', 'f',
+    'bloblokasi', 'blok lokasi', 'bloklokasi',
+    'blokpr', 'blok pr', 'blokprlk',
+    'blokno', 'blok no', 'blokno',
+    'blokkab', 'blok kab', 'blokkab',
+    'blokno2', 'blokno2', 'blok no 2', 'blokno2',
+    'aktivasi', 'actived', 'aktif'
+  ];
+
+  for (const nama of daftar) {
+    const indeks = kepala.indexOf(nama);
+    if (indeks !== -1) {
+      peta[nama] = indeks;
+    }
+  }
+
+  // tambahan: cari berdasarkan substring
+  if (!peta['nokartu'] && !peta['nokartu']) {
+    for (let i = 0; i < kepala.length; i++) {
+      const k = kepala[i];
+      if (!k) continue;
+      if (k.includes('nokartu') || k.includes('no kartu') || k.includes('nokartu') || k === 'no') {
+        peta['nokartu'] = i;
+        break;
+      }
+    }
+  }
+  if (!peta['nma']) {
+    for (let i = 0; i < kepala.length; i++) {
+      const k = kepala[i];
+      if (!k) continue;
+      if (k.includes('nama') || k.includes('nma') || k === 'nama') {
+        peta['nma'] = i;
+        break;
+      }
+    }
+  }
+  if (!peta['nmtlahir']) {
+    for (let i = 0; i < kepala.length; i++) {
+      const k = kepala[i];
+      if (!k) continue;
+      if (k.includes('lahir') || k.includes('tempat') || k.includes('mtlahir') || k.includes('m lahir')) {
+        peta['nmtlahir'] = i;
+        break;
+      }
+    }
+  }
+  if (!peta['tglahir']) {
+    for (let i = 0; i < kepala.length; i++) {
+      const k = kepala[i];
+      if (!k) continue;
+      if (k.includes('tglahir') || k.includes('tgl') || k.includes('tanggal') || k.includes('lahir') || k.includes('tglahir') || k === 'tglahir') {
+        peta['tglahir'] = i;
+        break;
+      }
+    }
+  }
+  if (!peta['jk']) {
+    for (let i = 0; i < kepala.length; i++) {
+      const k = kepala[i];
+      if (!k) continue;
+      if (k.includes('jk') || k.includes('j') || k.includes('kel') || k.includes('jenis')) {
+        peta['jk'] = i;
+        break;
+      }
+    }
+  }
+  if (!peta['telpon']) {
+    for (let i = 0; i < kepala.length; i++) {
+      const k = kepala[i];
+      if (!k) continue;
+      if (k.includes('telp') || k.includes('telpon') || k.includes('nope') || k.includes('hp') || k.includes('nomer') || k.includes('no')) {
+        peta['telpon'] = i;
+        break;
+      }
+    }
+  }
+  if (!peta['aktpas']) {
+    for (let i = 0; i < kepala.length; i++) {
+      const k = kepala[i];
+      if (!k) continue;
+      if (k.includes('aktpas') || k.includes('passport') || k.includes('pas') || k.includes('aktpas')) {
+        peta['aktpas'] = i;
+        break;
+      }
+    }
+  }
+  if (!peta['aktp']) {
+    for (let i = 0; i < kepala.length; i++) {
+      const k = kepala[i];
+      if (!k) continue;
+      if (k.includes('aktp') || k.includes('ktp') || k.includes('aktp pas') || k.includes('aktp')) {
+        peta['aktp'] = i;
+        break;
+      }
+    }
+  }
+  if (!peta['kelurahan']) {
+    for (let i = 0; i < kepala.length; i++) {
+      const k = kepala[i];
+      if (!k) continue;
+      if (k.includes('kel') || k.includes('lurah') || k.includes('kelurahan') || k.includes('dus')) {
+        peta['kelurahan'] = i;
+        break;
+      }
+    }
+  }
+  if (!peta['kecamatan']) {
+    for (let i = 0; i < kepala.length; i++) {
+      const k = kepala[i];
+      if (!k) continue;
+      if (k.includes('kec') || k.includes('kecamatan') || k.includes('kec')) {
+        peta['kecamatan'] = i;
+        break;
+      }
+    }
+  }
+  if (!peta['kabupaten']) {
+    for (let i = 0; i < kepala.length; i++) {
+      const k = kepala[i];
+      if (!k) continue;
+      if (k.includes('kab') || k.includes('kabupaten') || k.includes('kab')) {
+        peta['kabupaten'] = i;
+        break;
+      }
+    }
+  }
+  if (!peta['provinsi']) {
+    for (let i = 0; i < kepala.length; i++) {
+      const k = kepala[i];
+      if (!k) continue;
+      if (k.includes('prov') || k.includes('provinsi') || k.includes('prov')) {
+        peta['provinsi'] = i;
+        break;
+      }
+    }
+  }
+  if (!peta['foto']) {
+    for (let i = 0; i < kepala.length; i++) {
+      const k = kepala[i];
+      if (!k) continue;
+      if (k.includes('foto') || k.includes('f') || k.includes('foto')) {
+        peta['foto'] = i;
+        break;
+      }
+    }
+  }
+  if (!peta['bloblokasi']) {
+    for (let i = 0; i < kepala.length; i++) {
+      const k = kepala[i];
+      if (!k) continue;
+      if (k.includes('bloblokasi') || k.includes('lokasi') || k.includes('blok lokasi') || k.includes('bloblokasi')) {
+        peta['bloblokasi'] = i;
+        break;
+      }
+    }
+  }
+  if (!peta['blokpr']) {
+    for (let i = 0; i < kepala.length; i++) {
+      const k = kepala[i];
+      if (!k) continue;
+      if (k.includes('blokpr') || k.includes('blok pr') || k.includes('blokpr')) {
+        peta['blokpr'] = i;
+        break;
+      }
+    }
+  }
+  if (!peta['blokno']) {
+    for (let i = 0; i < kepala.length; i++) {
+      const k = kepala[i];
+      if (!k) continue;
+      if (k.includes('blokno') || k.includes('blok no') || k.includes('blokno')) {
+        peta['blokno'] = i;
+        break;
+      }
+    }
+  }
+  if (!peta['blokkab']) {
+    for (let i = 0; i < kepala.length; i++) {
+      const k = kepala[i];
+      if (!k) continue;
+      if (k.includes('blokkab') || k.includes('blok kab') || k.includes('blokkab')) {
+        peta['blokkab'] = i;
+        break;
+      }
+    }
+  }
+  if (!peta['blokno2']) {
+    for (let i = 0; i < kepala.length; i++) {
+      const k = kepala[i];
+      if (!k) continue;
+      if (k.includes('blokno2') || k.includes('blok no 2') || k.includes('blokno2')) {
+        peta['blokno2'] = i;
+        break;
+      }
+    }
+  }
+  if (!peta['aktivasi']) {
+    for (let i = 0; i < kepala.length; i++) {
+      const k = kepala[i];
+      if (!k) continue;
+      if (k.includes('aktivasi') || k.includes('aktif') || k.includes('actived') || k.includes('aktivasi')) {
+        peta['aktivasi'] = i;
+        break;
+      }
+    }
+  }
+
+  return peta;
+}
+
+function normalisasiData(barisMesra, kolom) {
+  const ambil = (nama) => {
+    const ind = kolom[nama];
+    if (ind === undefined || ind === null) return '';
+    const v = barisMesra[ind];
+    if (v === null || v === undefined) return '';
+    return v.toString().trim();
+  };
+  return {
+    nokartu: ambil('nokartu'),
+    nma: ambil('nma'),
+    nmtlahir: ambil('nmtlahir'),
+    tglahir: ambil('tglahir'),
+    jk: ambil('jk'),
+    telpon: ambil('telpon'),
+    aktpas: ambil('aktpas'),
+    aktp: ambil('aktp'),
+    kelurahan: ambil('kelurahan'),
+    kecamatan: ambil('kecamatan'),
+    kabupaten: ambil('kabupaten'),
+    provinsi: ambil('provinsi'),
+    foto: ambil('foto'),
+    bloblokasi: ambil('bloblokasi'),
+    blokpr: ambil('blokpr'),
+    blokno: ambil('blokno'),
+    blokkab: ambil('blokkab'),
+    blokno2: ambil('blokno2'),
+    aktivasi: ambil('aktivasi')
+  };
+}
 
 module.exports = router;
