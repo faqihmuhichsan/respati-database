@@ -181,8 +181,7 @@ router.get('/import', requireAuth, requireManageData, (req, res) => {
   const total = db.prepare('SELECT COUNT(*) AS c FROM generus').get().c;
   return res.render('generus/import', {
     title: 'Import Data Generus',
-    jumlah: total,
-    total,
+    jumlahData: total,
     pesan: null,
   });
 });
