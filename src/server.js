@@ -44,7 +44,7 @@ app.use('/akun', require('./routes/akun'));
 app.use('/export', require('./routes/export'));
 app.use('/presensi', require('./routes/presensi'));
 app.use('/push', require('./routes/push'));
-app.use('/import', require('./routes/import'));
+app.use('/', require('./routes/import'));
 
 // Jangan pernah langsung 403/400 saat sesi berakhir atau data hilang.
 // Buka halaman terang dengan pesan dan tombol kembali.
