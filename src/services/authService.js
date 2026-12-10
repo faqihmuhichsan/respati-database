@@ -1,5 +1,6 @@
 'use strict';
-const db = require('../db');
+const { getDb } = require('../db');
+const db = () => getDb();
 
 async function verifyLoginAsync(identifier, password) {
   if (!identifier || !password) return null;
