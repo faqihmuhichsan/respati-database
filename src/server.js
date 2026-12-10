@@ -7,8 +7,7 @@ const express = require('express');
 const cookieSession = require('cookie-session');
 const { CONFIG, ROOT_DIR } = require('./config');
 const { getDb } = require('./db');
-const { injectUser } = require('./middleware/auth');
-const { requireAuth } = require('./middleware/auth');
+const { injectUser, requireAuth } = require('./middleware/auth');
 
 const app = express();
 
@@ -18,6 +17,7 @@ app.set('views', path.join(ROOT_DIR, 'views'));
 app.disable('x-powered-by');
 
 app.use(express.urlencoded({ extended: false, limit: '1mb' }));
+app.use(express.json({ limit: '1mb' }));
 // Service worker selalu diperiksa ulang, supaya pembaruan cepat sampai.
 app.get('/sw.js', (req, res) => {
   res.setHeader('Cache-Control', 'no-cache');
@@ -44,6 +44,17 @@ app.use('/akun', require('./routes/akun'));
 app.use('/export', require('./routes/export'));
 app.use('/presensi', require('./routes/presensi'));
 app.use('/push', require('./routes/push'));
+app.use('/import', require('./routes/import'));
+
+// Jangan pernah langsung 403/400 saat sesi berakhir atau data hilang.
+// Buka halaman terang dengan pesan dan tombol kembali.
+function pesanGalat(status) {
+  if (status === 403) return 'Anda tidak punya akses untuk halaman ini.';
+  if (status === 404) return 'Data sudah tidak terdaftar di database generus muda-mudi purwokerto. Kalau memang perlu diperbaiki, hubungi admin respati. Kalau tidak, silakan lanjut.';
+  if (status === 400 || status === 422) return 'Permintaan tidak benar. Bisa karena klik salah atau data sudah dihapus. Coba muat ulang halaman.';
+  if (status === 429) return 'Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi.';
+  return 'Terjadi kesalahan saat memproses permintaan. Coba muat ulang halaman atau hubungi admin respati.';
+}
 
 // Nama file unduhan dari nama generus. Buang karakter yang dilarang sistem.
 function namaUnduhan(req, ext) {
@@ -76,7 +87,7 @@ app.get('/foto/:file', requireAuth, (req, res) => {
   const name = path.basename(req.params.file);
   const filePath = path.join(CONFIG.UPLOAD_DIR, name);
   if (!fs.existsSync(filePath)) return res.status(404).end();
-  return kirimFoto(req, res, filePath);
+  return kirimFoto(req, res, filePath, undefined);
 });
 
 // Foto Drive diambil lewat server. Browser memblokir tautan lh3 langsung.
@@ -119,21 +130,26 @@ app.get('/foto-drive/:id', requireAuth, async (req, res) => {
 });
 
 app.use((req, res) => {
-  res.status(404).render('error', { title: 'Tidak ditemukan', status: 404, message: 'Halaman tidak ditemukan.' });
+  res.status(404).render('error', {
+    title: 'Tidak ditemukan',
+    status: 404,
+    message: 'Halaman atau data ini tidak ditemukan. Data sudah tidak terdaftar di database generus muda-mudi purwokerto. Kalau memang perlu diperbaiki, hubungi admin respati. Kalau tidak, silakan lanjut.',
+  });
 });
 
 app.use((err, req, res, next) => {
   if (res.headersSent) return next(err);
-  const status = err.status || 400;
-  const message = err.message || 'Terjadi kesalahan. Coba lagi.';
+  let status = err.status || 500;
+  // Data yang sudah dihapus nonaktifkan jangan memunculkan 400/500 mentah.
+  // Pesan galat tidak hanya angka, tapi juga teks yang dianggap kesalahan.
+  if (/tidak ditemukan|tidak ada data|ananta|403/i.test(err.message || '')) status = status === 500 ? 404 : status;
   if (status >= 500) console.error(err);
   return res.status(status).render('error', {
     title: status === 404 ? 'Tidak ditemukan' : 'Galat',
     status,
-    message,
+    message: pesanGalat(status),
   });
 });
-
 getDb();
 app.listen(CONFIG.PORT, '0.0.0.0', () => {
   console.log(`${CONFIG.APP_NAME} berjalan di http://127.0.0.1:${CONFIG.PORT}`);

@@ -1,0 +1,70 @@
+<%- include('../partials/head', { title }) %>
+<%
+  const total = typeof total !== 'undefined' ? total : 0;
+%>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <a class="btn btn-sm btn-outline-secondary tombol-kembali" href="/generus"><i class="bi bi-arrow-left"></i> Data Generus</a>
+    <h1 class="h4 mb-0 mt-1">Import Data Generus</h1>
+    <div class="small text-secondary">Pakai file Excel untuk banyak data baru, tanpa mengetik satu per satu.</div>
+  </div>
+  <a class="btn btn-outline-secondary btn-sm" href="/generus"><i class="bi bi-people"></i> Data Generus</a>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-6 col-lg-3">
+    <div class="card kartu-panel h-100"><div class="card-body">
+      <div class="small text-secondary">Total data di database</div>
+      <div class="angka"><%= total %></div>
+    </div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card kartu-panel h-100"><div class="card-body">
+      <div class="small text-secondary">Total data di database</div>
+      <div class="angka"><%= total %></div>
+    </div></div>
+  </div>
+  <div class="col-12 col-lg-6">
+    <div class="card kartu-panel h-100"><div class="card-body">
+      <h2 class="h6 mb-2">Cara pakai</h2>
+      <ol class="small mb-0">
+        <li>Buat file Excel dengan kolom <strong>Nama</strong>. Kolom lain (Email, Tanggal lahir, Jenis kelamin, Status, Kelas, Desa, Kelompok, No HP, Hobi, Catatan, Foto Drive, ID) opsional dan nama kolom boleh sedikit berbeda.</li>
+        <li>Tanggal lahir bisa <code>YYYY-MM-DD</code>, <code>DD/MM/YYYY</code>, atau format Excel biasa.</li>
+        <li>Pilih file, lalu pilih <strong>Tambah data</strong> atau <strong>Ganti semua data</strong>, lalu kirim.</li>
+        <li>Bila pilih Ganti semua data, data lama dihapus. Data presensi dan izin juga ikut dihapus karena sudah tidak cocok lagi.</li>
+      </ol>
+      <p class="small text-warning mt-2 mb-0"><i class="bi bi-exclamation-triangle"></i> Simpan salinan file Excel Anda. Ganti semua data tidak bisa dibatalkan.</p>
+    </div></div>
+  </div>
+</div>
+
+<div class="card kartu-panel mb-3">
+  <div class="card-body">
+    <form method="post" action="/import/generus" enctype="multipart/form-data">
+      <div class="mb-3">
+        <label class="form-label" for="file">File Excel (.xlsx atau .xls)</label>
+        <input class="form-control" id="file" name="file" type="file" required
+          accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel">
+        <div class="form-text">Maksimal 20 MB. Hanya satu file.</div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label d-block" for="cara">Cara menyimpan</label>
+        <div class="form-check">
+          <input class="form-check-input" type="radio" name="cara" id="cara-tambah" value="tambah" checked>
+          <label class="form-check-label" for="cara-tambah">Tambah data (aman). Data yang sudah ada dengan nama dan tanggal lahir sama tidak diubah.</label>
+        </div>
+        <div class="form-check">
+          <input class="form-check-input" type="radio" name="cara" id="cara-ganti" value="ganti">
+          <label class="form-check-label" for="cara-ganti">Ganti semua data. Data lama dihapus dulu, lalu simpan isi file ini.</label>
+        </div>
+      </div>
+      <div class="d-flex gap-2">
+        <button class="btn btn-teal" type="submit"><i class="bi bi-upload"></i> Simpan data</button>
+        <a class="btn btn-outline-secondary" href="/generus">Batal</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<%- include('../partials/foot') %>

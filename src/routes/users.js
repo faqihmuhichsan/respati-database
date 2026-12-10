@@ -147,6 +147,7 @@ router.post('/:id/aktif', (req, res, next) => {
 });
 
 router.post('/:id/hapus', (req, res, next) => {
+  // Hapus akun tidak boleh melumpuhkan aplikasi: pesan dan kembali daftar.
   try {
     const target = getUserById(req.params.id);
     if (!target) throw new Error('Pengguna tidak ditemukan.');

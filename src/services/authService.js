@@ -18,19 +18,30 @@ function findUserByLogin(identifier) {
   return db.prepare('SELECT * FROM pengguna WHERE username = ?').get(s.toUpperCase());
 }
 
-function sanitizeUser(user) {
-  if (!user) return null;
-  const { password_hash, ...rest } = user;
-  return { ...rest, generusId: user.generus_id || '' };
+/** Akun nonaktif tidak boleh login, karena data generus atau akunnya sudah dihapus. */
+function verifyLogin(identifier, password) {
+  return verifyLoginAsync(identifier, password);
 }
 
-async function verifyLogin(identifier, password) {
+async function verifyLoginAsync(identifier, password) {
   const user = findUserByLogin(identifier);
-  if (!user || !user.aktif) return { ok: false, reason: 'Email/ID atau password salah.' };
+  if (!user) return { ok: false, reason: 'Email/ID atau password salah.' };
+  if (!user.aktif) return { ok: false, reason: 'Akun Anda nonaktif. Hubungi admin respati.' };
+  if (user.generusId) {
+    const generus = getDb().prepare('SELECT aktif FROM generus WHERE id = ?').get(user.generusId);
+    if (!generus) return { ok: false, reason: 'Data generus untuk akun ini sudah tidak terdaftar. Hubungi admin respati.' };
+    if (!generus.aktif) return { ok: false, reason: 'Akun Anda nonaktif. Hubungi admin respati.' };
+  }
   const match = await bcrypt.compare(String(password || ''), user.password_hash);
   if (!match) return { ok: false, reason: 'Email/ID atau password salah.' };
   writeLog({ email: user.email, aksi: CONFIG.ACTIONS.LOGIN, targetId: String(user.id), detail: 'Login berhasil' });
   return { ok: true, user: sanitizeUser(user) };
+}
+
+function sanitizeUser(user) {
+  if (!user) return null;
+  const { password_hash, ...rest } = user;
+  return { ...rest, generusId: user.generus_id || '' };
 }
 
 function hasRole(user, roles) {
@@ -321,6 +332,7 @@ module.exports = {
   deleteUser,
   sanitizeUser,
   verifyLogin,
+  verifyLoginAsync,
   hasRole,
   canViewSensitive,
   canManageData,

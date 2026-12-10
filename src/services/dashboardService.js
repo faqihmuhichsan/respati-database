@@ -67,6 +67,7 @@ function getDashboard(user) {
     .filter(Boolean)
     .sort((a, b) => a.hari - b.hari);
 
+  const jumlah = rows.length;
   const kelasHitung = hitungPer(rows, 'kelas');
   const kelasMap = new Map(kelasHitung.map((item) => [item.label, item.jumlah]));
   const perKelasRinci = CONFIG.KELAS_ORDER.map((label) => ({ label, jumlah: kelasMap.get(label) || 0 }));
@@ -75,22 +76,41 @@ function getDashboard(user) {
   }
 
   return {
-    total: rows.length,
+    total: jumlah,
     aktif: active.length,
-    nonaktif: rows.length - active.length,
+    nonaktif: jumlah - active.length,
     kemungkinanDuplikat: rows.filter((row) => row.kemungkinanDuplikat).length,
     belumFoto: rows.filter((row) => !row.adaFoto).length,
     perJenisKelamin: hitungPer(rows, 'jenisKelamin'),
-    perKelas: hitungPer(rows, 'kelas'),
+    perKelas: kelasHitung,
     perKelasRinci,
     perKeterampilan: hitungPer(rows, 'keterampilan').slice(0, 8),
     perDesa: hitungPer(rows, 'desa'),
     perKelompok: hitungPer(rows, 'kelompok').slice(0, 10),
     perStatus: hitungPer(rows, 'status'),
     perRentangUsia: hitungRentangUsia(rows),
-    ulangTahunBulanIni: { jumlah: birthdays.length, daftar: birthdays.slice(0, 12) },
+    ulangTahunBulanIni: {
+      jumlah: birthdays.length,
+      daftar: birthdays.slice(0, 12),
+      semua: birthdays,
+    },
     lingkup: labelLingkup(user),
     diperbaruiPada: new Date().toISOString(),
+    // Jumlah dari seluruh data, bukan hanya baris halaman atau 12 orang saja.
+    totalRinci: {
+      total: jumlah,
+      aktif: active.length,
+      nonaktif: jumlah - active.length,
+      kemungkinanDuplikat: rows.filter((row) => row.kemungkinanDuplikat).length,
+      belumFoto: rows.filter((row) => !row.adaFoto).length,
+      ulangTahun: jumlah,
+      kelas: kelasHitung.reduce((n, item) => n + item.jumlah, 0),
+      desa: hitungPer(rows, 'desa').reduce((n, item) => n + item.jumlah, 0),
+      kelompok: hitungPer(rows, 'kelompok').reduce((n, item) => n + item.jumlah, 0),
+      jenisKelamin: hitungPer(rows, 'jenisKelamin').reduce((n, item) => n + item.jumlah, 0),
+      usia: hitungRentangUsia(rows).reduce((n, item) => n + item.jumlah, 0),
+      status: hitungPer(rows, 'status').reduce((n, item) => n + item.jumlah, 0),
+    },
   };
 }
 

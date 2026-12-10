@@ -284,4 +284,8 @@
   })();
 </script>
 
+<div class="toast-sukses d-none" id="toast-sukses" role="alert" aria-live="polite" data-flash-sukses="<%= flash && flash.type === 'success' ? flash.message : '' %>">
+  <div class="toast-isi"><i class="bi bi-check-circle-fill"></i><span class="toast-teks"></span></div>
+</div>
+
 <%- include('../partials/foot') %>

@@ -103,8 +103,9 @@
           </div>
         </div>
       </div>
-      <div class="mt-4 d-flex gap-2">
+      <div class="mt-4 d-flex flex-wrap gap-2 align-items-center">
         <button class="btn btn-teal" type="submit">Simpan</button>
+        <span class="small text-secondary">Simpan data generus tambahan atau ubah data lama. <%= mode === 'ubah' && data.id ? ('Data ' + data.id + ' akan tersimpan.') : 'Data baru akan disimpan.' %></span>
         <a class="btn btn-outline-secondary" href="<%= mode === 'ubah' && data.id ? '/generus/' + encodeURIComponent(data.id) : '/generus' %>">Batal</a>
       </div>
     </form>

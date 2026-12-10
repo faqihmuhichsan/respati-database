@@ -381,7 +381,7 @@ function setActive(user, id, aktif) {
 function deletePermanent(user, id) {
   if (!user || user.peran !== CONFIG.ROLES.SUPER_ADMIN) throw new Error('Hapus permanen hanya boleh dilakukan SUPER_ADMIN.');
   const row = findRow(id);
-  if (!row) throw new Error('Data tidak ditemukan.');
+  if (!row) throw new Error('Data sudah tidak terdaftar di database generus. Hubungi admin respati.');
   getDb().prepare('DELETE FROM generus WHERE id = ?').run(row.id);
   writeLog({ email: user.email, aksi: CONFIG.ACTIONS.DELETE, targetId: row.id, detail: `Hapus permanen ${row.nama}` });
   return { ok: true, id: row.id };

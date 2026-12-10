@@ -163,8 +163,9 @@
     <div class="card kartu-panel h-100"><div class="card-body">
       <div class="kepala-grafik">
         <h2 class="h6 mb-0">Ulang Tahun Bulan Ini</h2>
-        <span class="badge text-bg-light"><%= data.ulangTahunBulanIni.jumlah %> orang</span>
+        <span class="badge text-bg-light" title="Jumlah dari seluruh data, bukan hanya daftar yang ditampilkan"><%= data.ulangTahunBulanIni.jumlah %> orang</span>
       </div>
+            <div class="mt-2 small text-secondary">Jumlah ulang tahun bulan ini dari seluruh data: <%= data.ulangTahunBulanIni.jumlah %> orang. <% if (data.ulangTahunBulanIni.daftar.length < data.ulangTahunBulanIni.semua.length) { %>Tampilkan 12 nama terdekat dulu.<% } %></div>
       <% if (!data.ulangTahunBulanIni.daftar.length) { %>
         <p class="text-secondary small mb-0">Tidak ada ulang tahun bulan ini.</p>
       <% } else { %>

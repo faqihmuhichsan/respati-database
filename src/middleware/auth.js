@@ -95,14 +95,26 @@ function requireAuth(req, res, next) {
   return res.redirect('/login');
 }
 
+/** Permintaan ajax/JSON dapat berhenti lebih awal tanpa menggantung. */
+function isAjax(req) {
+  const tipe = String(req.get('accept') || '');
+  return tipe.includes('application/json') || Boolean(req.get('x-requested-with'));
+}
+
+/** Pesan umum untuk akses tanpa hak, dipakai di HTML maupun JSON. */
+const PESAN_AKSES = 'Akun Anda tidak berhak membuka halaman ini.';
+
 function requireRole(...roles) {
   return (req, res, next) => {
     const user = res.locals.currentUser;
-    if (!user) return res.redirect('/login');
-    if (!roles.includes(user.peran)) {
-      return res.status(403).render('error', { title: 'Akses ditolak', status: 403, message: 'Akun Anda tidak berhak membuka halaman ini.' });
+    if (!user) {
+      if (isAjax(req)) return res.status(401).json({ ok: false, pesan: 'Sesi berakhir. Silakan masuk lagi.' });
+      return res.redirect('/login');
     }
-    return next();
+    if (roles.includes(user.peran)) return next();
+    if (isAjax(req)) return res.status(403).json({ ok: false, pesan: PESAN_AKSES });
+    // HTML dibuka dengan halaman galat yang ramah, bukan 403 mentah.
+    return res.status(403).render('error', { title: 'Akses ditolak', status: 403, message: PESAN_AKSES });
   };
 }
 

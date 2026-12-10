@@ -46,6 +46,20 @@ const upload = multer({
   },
 });
 
+/** Form kembali dengan pesan galat. Tidak ada halaman error 400. */
+function renderForm(req, res, pesan) {
+  const data = req.body || {};
+  const mode = data.id ? 'ubah' : 'baru';
+  return res.status(400).render('generus/form', {
+    title: (mode === 'ubah' ? 'Ubah ' : 'Tambah ') + (data.nama || 'generus'),
+    mode,
+    data: { ...data, aktif: data.aktif === 'on' || data.aktif === true },
+    error: pesan,
+    peringatan: [],
+    referensi: getReference(),
+  });
+}
+
 function filtersFromQuery(query) {
   return {
     cari: query.cari || '',
@@ -183,14 +197,7 @@ router.get('/:id/ubah', requireAuth, requireStaff, requireManageData, (req, res,
 router.post('/simpan', requireAuth, requireStaff, requireManageData, (req, res, next) => {
   upload.single('foto')(req, res, (uploadErr) => {
     if (uploadErr) {
-      return res.status(400).render('generus/form', {
-        title: req.body.id ? 'Ubah Generus' : 'Tambah Generus',
-        mode: req.body.id ? 'ubah' : 'baru',
-        data: { ...req.body, aktif: req.body.aktif === 'on', fotoPath: '' },
-        error: uploadErr.message,
-        peringatan: [],
-        referensi: getReference(),
-      });
+      return renderForm(req, res, uploadErr.message);
     }
     const fotoPath = req.file ? path.basename(req.file.filename) : '';
     try {
@@ -206,14 +213,7 @@ router.post('/simpan', requireAuth, requireStaff, requireManageData, (req, res, 
           // Abaikan: file sementara sudah tidak ada.
         }
       }
-      return res.status(400).render('generus/form', {
-        title: req.body.id ? 'Ubah Generus' : 'Tambah Generus',
-        mode: req.body.id ? 'ubah' : 'baru',
-        data: { ...req.body, aktif: req.body.aktif === 'on', fotoPath: '' },
-        error: err.message,
-        peringatan: [],
-        referensi: getReference(),
-      });
+      return renderForm(req, res, err.message);
     }
   });
 });
@@ -246,12 +246,15 @@ router.post('/:id/aktif', requireAuth, requireStaff, requireManageData, (req, re
 router.post('/:id/hapus', requireAuth, requireStaff, requireRole(CONFIG.ROLES.SUPER_ADMIN), (req, res, next) => {
   try {
     deletePermanent(res.locals.currentUser, req.params.id);
-    setFlash(req, 'success', 'Data dihapus permanen.');
+    setFlash(req, 'success', 'Data generus dihapus permanen.');
     // Kembali ke daftar dengan filter yang sama.
     return res.redirect(req.get('referer') || '/generus');
   } catch (err) {
-    return next(err);
+    // Data yang sudah dihapus tidak membuat halaman galat.
+    setFlash(req, 'warning', err.message);
+    return res.redirect(req.get('referer') || '/generus');
   }
 });
+
 
 module.exports = router;

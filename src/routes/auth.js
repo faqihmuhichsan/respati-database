@@ -98,7 +98,7 @@ router.post('/login', async (req, res, next) => {
     req.session.activeId = account.id;
     delete req.session.user;
 
-    setFlash(req, 'success', `Selamat datang, ${user.nama}.`);
+    setFlash(req, 'success', 'السلام عليكم ورحمة الله وبركاته, ' + user.nama + '. Silakan lanjut.')
     return res.redirect(tujuanAman(req.body.next) || halamanAwal(user));
   } catch (err) {
     return next(err);
