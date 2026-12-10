@@ -22,7 +22,7 @@
     <form method="get" action="/presensi/rekap-tahunan" class="d-flex align-items-end gap-2 m-0">
       <div>
         <label class="form-label small mb-1" for="tahun">Tahun</label>
-        <select class="form-select form-select-sm" id="tahun" name="tahun">
+        <select class="form-select form-select-sm" id="tahun" name="tahun" style="min-width:7rem">
           <% data.tahunTersedia.forEach((t) => { %>
             <option value="<%= t %>" <%= String(t) === String(data.tahun) ? 'selected' : '' %>><%= t %></option>
           <% }) %>

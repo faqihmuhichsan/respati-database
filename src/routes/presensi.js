@@ -67,9 +67,16 @@ router.get('/saya', requireAuth, requireRole(CONFIG.ROLES.GENERUS), async (req, 
   try {
     const row = dataSaya(res.locals.currentUser);
     const qr = await qrDataUrl(kodeGenerus(row), 460);
+    // Foto profil dari database: unggahan server lebih dulu, lalu Drive.
+    const foto = row.foto_path
+      ? `/foto/${encodeURIComponent(row.foto_path)}`
+      : row.foto_id
+      ? `/foto-drive/${encodeURIComponent(row.foto_id)}`
+      : '';
     return res.render('presensi/saya', {
       title: 'Presensi Saya',
       baris: row,
+      foto,
       qr,
       passwordBawaan: await masihPasswordBawaan(getUserById(res.locals.currentUser.id)),
       riwayat: riwayatGenerus(row.id),
