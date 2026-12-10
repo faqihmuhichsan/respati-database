@@ -108,7 +108,6 @@ function bacaFile(buffer, namaFile) {
 
 function prosesData(baris, cara) {
   const db = getDb();
-  const awal = db.prepare('SELECT COUNT(*) AS c FROM generus').get().c;
 
   if (cara === 'ganti') {
     db.exec('DELETE FROM presensi');
@@ -118,24 +117,30 @@ function prosesData(baris, cara) {
 
   const sisip = db.prepare(
     `INSERT OR IGNORE INTO generus
-      (nokartu, nma, nmtlahir, tglahir, jk, telpon, aktpas, aktp, kelurahan, kecamatan, kabupaten, provinsi, foto, bloblokasi, blokpr, blokno, blokkab, blokno2, aktivasi, aktif)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`
+      (nama, email, tempat_lahir, tanggal_lahir, jenis_kelamin, kelas, desa, kelompok, no_hp, aktif)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`
   );
 
   let gagal = 0;
   for (const r of baris) {
     try {
       sisip.run(
-        r.nokartu, r.nma, r.nmtlahir, r.tglahir, r.jk, r.telpon, r.aktpas, r.aktp,
-        r.kelurahan, r.kecamatan, r.kabupaten, r.provinsi, r.foto, r.bloblokasi,
-        r.blokpr, r.blokno, r.blokkab, r.blokno2, r.aktivasi
+        r.nma,
+        r.email || null,
+        r.nmtlahir || null,
+        r.tglahir || null,
+        r.jk || null,
+        r.kelas || null,
+        r.kelurahan || null,
+        r.kelompok || null,
+        r.telpon || null
       );
     } catch (err) {
       gagal += 1;
     }
   }
 
-  return { awal, akhir: db.prepare('SELECT COUNT(*) AS c FROM generus').get().c, gagal };
+  return { akhir: db.prepare('SELECT COUNT(*) AS c FROM generus').get().c, gagal };
 }
 
 router.get('/import', (req, res) => {
