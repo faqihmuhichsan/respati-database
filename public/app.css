@@ -841,3 +841,19 @@ button:focus-visible, a:focus-visible, .btn:focus-visible { outline: 2px solid v
 /* ---------- Foto profil bisa diketuk ---------- */
 button.foto-besar-link { border: 0; padding: 0; background: transparent; cursor: zoom-in; }
 .foto-profil-link { border: 0; padding: 0; background: transparent; border-radius: 50%; line-height: 0; cursor: zoom-in; }
+
+/* ---------- Halaman Presensi Saya versi padat ---------- */
+.judul-halaman { font-size: 22px; line-height: 28px; font-weight: 600; margin: 0; }
+.presensi-padat .foto-profil { width: 40px; height: 40px; }
+.presensi-padat .foto-bulat { width: 32px; height: 32px; }
+.presensi-padat .card-body { padding: 16px; }
+.presensi-padat .row.g-3 { --bs-gutter-x: 12px; --bs-gutter-y: 12px; }
+.presensi-padat .qr-gambar { max-width: 200px; padding: 6px; border-radius: 12px; }
+.presensi-padat .alert { margin-bottom: 12px; padding: 12px 16px; }
+.presensi-padat .card.mt-3, .presensi-padat .row { margin-top: 0 !important; }
+.presensi-padat .card.mt-3 { margin-top: 12px !important; }
+@media (max-width: 639.98px) {
+  .judul-halaman { font-size: 18px; line-height: 24px; }
+  .presensi-padat .card-body { padding: 14px; }
+  .presensi-padat .qr-gambar { max-width: 100%; }
+}
