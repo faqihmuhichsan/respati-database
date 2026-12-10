@@ -20,9 +20,15 @@ async function verifyLoginAsync(identifier, password) {
   const cocok = await bcrypt.compare(password, user.password_hash || '');
   if (!cocok) return null;
 
-  const rowGenerus = identifier.includes('@') ?
-    cek().prepare('SELECT * FROM generus WHERE email = ?').get(user.email) :
-    cek().prepare('SELECT * FROM generus WHERE id = ?').get(identifier);
+  // Hanya akun generus yang wajib punya data generus. Akun staf tidak.
+  if (user.peran !== CONFIG.ROLES.GENERUS) return { user, aktif: true };
+
+  // Untuk akun generus, cek data generus berdasarkan id yang tersimpan
+  // di akun (generus_id), bukan email.
+  const idGenerus = user.generus_id || (identifier.includes('@') ? null : identifier);
+  const rowGenerus = idGenerus ?
+    cek().prepare('SELECT * FROM generus WHERE id = ?').get(idGenerus) :
+    null;
 
   if (!rowGenerus) {
     return {
