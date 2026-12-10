@@ -118,8 +118,8 @@ function prosesData(baris, cara) {
   const sekarang = new Date().toISOString();
   const sisip = db.prepare(
     `INSERT OR IGNORE INTO generus
-      (nama, email, tempat_lahir, tanggal_lahir, jenis_kelamin, kelas, desa, kelompok, no_hp, aktif, dibuat_pada)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)`
+      (nama, email, tempat_lahir, tanggal_lahir, jenis_kelamin, kelas, desa, kelompok, no_hp, aktif, dibuat_pada, diubah_pada)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)`
   );
 
   let gagal = 0;
@@ -135,13 +135,13 @@ function prosesData(baris, cara) {
         r.kelurahan || null,
         r.kelompok || null,
         r.telpon || null,
+        sekarang,
         sekarang
       );
     } catch (err) {
       gagal += 1;
     }
   }
-
   return { akhir: db.prepare('SELECT COUNT(*) AS c FROM generus').get().c, gagal };
 }
 
