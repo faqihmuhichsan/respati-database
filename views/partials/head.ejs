@@ -16,7 +16,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-  <link rel="stylesheet" href="/app.css?v=15">
+  <link rel="stylesheet" href="/app.css?v=16">
 </head>
 <body data-peran="<%= currentUser ? currentUser.peran : '' %>">
 <%
@@ -28,7 +28,6 @@
   const diPresensi = halaman.indexOf('/presensi') === 0;
   const staf = currentUser && currentUser.peran !== roles.GENERUS;
   const bolehUbahData = staf && currentUser.peran !== roles.VIEWER;
-  const namaDepan = currentUser ? currentUser.nama.split(' ')[0] : '';
   const inisialDari = (nama) => String(nama || '?')
     .split(/\s+/).filter(Boolean).slice(0, 2).map((k) => k[0]).join('').toUpperCase() || '?';
   const inisialUser = inisialDari(currentUser ? currentUser.nama : '?');
@@ -40,6 +39,8 @@
     VIEWER: 'Viewer'
   };
   const daftarAkun = accounts || [];
+  const peranUser = currentUser ? (labelPeran[currentUser.peran] || currentUser.peran) : '';
+  const adalahGenerus = currentUser && currentUser.peran === roles.GENERUS;
 %>
 <aside class="sidebar d-none d-lg-flex">
   <a class="sidebar-brand" href="<%= staf ? '/dashboard' : '/presensi/saya' %>">
@@ -83,112 +84,34 @@
   </nav>
 
   <div class="sidebar-bawah">
-    <% if (currentUser && currentUser.peran === roles.GENERUS) { %>
+    <% if (adalahGenerus) { %>
       <div class="sidebar-notif"><%- include('lonceng', { arah: 'atas' }) %></div>
     <% } %>
-  <div class="sidebar-user dropdown dropup">
-    <button class="akun-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Ganti akun">
-      <span class="avatar-inisial"><%= inisialUser %></span>
-      <span class="flex-grow-1 min-w-0 text-start">
-        <span class="fw-semibold text-truncate d-block"><%= currentUser ? currentUser.nama : '' %></span>
-        <span class="small text-secondary text-truncate d-block"><%= currentUser ? (labelPeran[currentUser.peran] || currentUser.peran) : '' %></span>
-      </span>
-      <i class="bi bi-chevron-expand text-secondary"></i>
-    </button>
-    <ul class="dropdown-menu akun-menu">
-      <% if (daftarAkun.length > 1) { %>
-        <li><span class="dropdown-header">Akun di browser ini</span></li>
-        <% daftarAkun.forEach((a) => { %>
-          <li>
-            <form method="post" action="/ganti-akun/<%= a.id %>" class="m-0">
-              <button class="dropdown-item akun-pilih <%= a.id === activeAccountId ? 'aktif' : '' %>" type="submit">
-                <span class="avatar-inisial kecil"><%= inisialDari(a.nama) %></span>
-                <span class="min-w-0">
-                  <span class="d-block text-truncate"><%= a.nama %></span>
-                  <span class="d-block small text-secondary text-truncate"><%= labelPeran[a.peran] || a.peran %></span>
-                </span>
-                <% if (a.id === activeAccountId) { %><i class="bi bi-check2 ms-auto text-teal"></i><% } %>
-              </button>
-            </form>
-          </li>
-        <% }) %>
-        <li><hr class="dropdown-divider"></li>
-      <% } %>
-      <li>
-        <a class="dropdown-item" href="/login?tambah=1">
-          <i class="bi bi-person-plus"></i> Tambah akun lain
-        </a>
-      </li>
-      <li>
-        <a class="dropdown-item" href="/akun/password">
-          <i class="bi bi-key"></i> Ganti password
-        </a>
-      </li>
-      <li>
-        <form method="post" action="/logout" class="m-0">
-          <button class="dropdown-item" type="submit">
-            <i class="bi bi-box-arrow-right"></i> Keluar akun ini
-          </button>
-        </form>
-      </li>
-    </ul>
-  </div>
+    <div class="sidebar-user dropdown dropup">
+      <button class="akun-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="menu" title="Ganti akun">
+        <span class="avatar-inisial"><%= inisialUser %></span>
+        <span class="flex-grow-1 min-w-0 text-start">
+          <span class="fw-semibold text-truncate d-block" title="<%= currentUser ? currentUser.nama : '' %>"><%= currentUser ? currentUser.nama : '' %></span>
+          <span class="small text-secondary text-truncate d-block"><%= peranUser %></span>
+        </span>
+        <i class="bi bi-chevron-expand text-secondary"></i>
+      </button>
+      <%- include('menu-akun', { daftarAkun, activeAccountId, labelPeran, inisialDari }) %>
+    </div>
   </div>
 </aside>
 
 <header class="appbar d-lg-none">
-  <a class="appbar-brand" href="<%= staf ? '/dashboard' : '/presensi/saya' %>">
-    <img src="/logo.webp" alt="Logo Respati" width="34" height="34">
-    <span>Database Respati</span>
-  </a>
-  <div class="d-flex align-items-center gap-1">
-  <% if (currentUser && currentUser.peran === roles.GENERUS) { %>
+  <div class="dropdown">
+    <button class="akun-toggle kecil" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="menu" aria-label="Menu akun <%= currentUser ? currentUser.nama : '' %>">
+      <span class="avatar-inisial kecil"><%= inisialUser %></span>
+    </button>
+    <%- include('menu-akun', { daftarAkun, activeAccountId, labelPeran, inisialDari }) %>
+  </div>
+  <h1 class="appbar-judul"><%= title %></h1>
+  <% if (adalahGenerus) { %>
     <%- include('lonceng', { arah: 'bawah' }) %>
   <% } %>
-  <div class="dropdown">
-    <button class="akun-toggle kecil" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Ganti akun">
-      <span class="avatar-inisial kecil"><%= inisialUser %></span>
-      <i class="bi bi-chevron-down text-secondary"></i>
-    </button>
-    <ul class="dropdown-menu dropdown-menu-end akun-menu">
-      <% if (daftarAkun.length > 1) { %>
-        <li><span class="dropdown-header">Akun di browser ini</span></li>
-        <% daftarAkun.forEach((a) => { %>
-          <li>
-            <form method="post" action="/ganti-akun/<%= a.id %>" class="m-0">
-              <button class="dropdown-item akun-pilih <%= a.id === activeAccountId ? 'aktif' : '' %>" type="submit">
-                <span class="avatar-inisial kecil"><%= inisialDari(a.nama) %></span>
-                <span class="min-w-0">
-                  <span class="d-block text-truncate"><%= a.nama %></span>
-                  <span class="d-block small text-secondary text-truncate"><%= labelPeran[a.peran] || a.peran %></span>
-                </span>
-                <% if (a.id === activeAccountId) { %><i class="bi bi-check2 ms-auto text-teal"></i><% } %>
-              </button>
-            </form>
-          </li>
-        <% }) %>
-        <li><hr class="dropdown-divider"></li>
-      <% } %>
-      <li>
-        <a class="dropdown-item" href="/login?tambah=1">
-          <i class="bi bi-person-plus"></i> Tambah akun lain
-        </a>
-      </li>
-      <li>
-        <a class="dropdown-item" href="/akun/password">
-          <i class="bi bi-key"></i> Ganti password
-        </a>
-      </li>
-      <li>
-        <form method="post" action="/logout" class="m-0">
-          <button class="dropdown-item" type="submit">
-            <i class="bi bi-box-arrow-right"></i> Keluar akun ini
-          </button>
-        </form>
-      </li>
-    </ul>
-  </div>
-  </div>
 </header>
 
 <main class="app-main">

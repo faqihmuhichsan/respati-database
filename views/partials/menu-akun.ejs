@@ -1,0 +1,38 @@
+<%# Menu akun. Dipakai sidebar (desktop) dan appbar (HP) supaya isinya sama. %>
+<ul class="dropdown-menu akun-menu <%= typeof ujungKanan !== 'undefined' && ujungKanan ? 'dropdown-menu-end' : '' %>">
+  <% if (daftarAkun.length > 1) { %>
+    <li><span class="dropdown-header">Akun di browser ini</span></li>
+    <% daftarAkun.forEach((a) => { %>
+      <li>
+        <form method="post" action="/ganti-akun/<%= a.id %>" class="m-0">
+          <button class="dropdown-item akun-pilih <%= a.id === activeAccountId ? 'aktif' : '' %>" type="submit">
+            <span class="avatar-inisial kecil"><%= inisialDari(a.nama) %></span>
+            <span class="min-w-0">
+              <span class="d-block text-truncate"><%= a.nama %></span>
+              <span class="d-block small text-secondary text-truncate"><%= labelPeran[a.peran] || a.peran %></span>
+            </span>
+            <% if (a.id === activeAccountId) { %><i class="bi bi-check2 ms-auto text-teal"></i><% } %>
+          </button>
+        </form>
+      </li>
+    <% }) %>
+    <li><hr class="dropdown-divider"></li>
+  <% } %>
+  <li>
+    <a class="dropdown-item" href="/login?tambah=1">
+      <i class="bi bi-person-plus"></i> Tambah akun lain
+    </a>
+  </li>
+  <li>
+    <a class="dropdown-item" href="/akun/password">
+      <i class="bi bi-key"></i> Ganti password
+    </a>
+  </li>
+  <li>
+    <form method="post" action="/logout" class="m-0">
+      <button class="dropdown-item" type="submit">
+        <i class="bi bi-box-arrow-right"></i> Keluar akun ini
+      </button>
+    </form>
+  </li>
+</ul>

@@ -33,8 +33,11 @@
       </a>
     <% } %>
   <% } else { %>
-    <a class="<%= aktifPresensi ? 'aktif' : '' %>" href="/presensi/saya">
-      <i class="bi bi-qr-code"></i><span>Presensi Saya</span>
+    <a class="<%= halamanKaki === '/presensi/saya' ? 'aktif' : '' %>" href="/presensi/saya">
+      <i class="bi bi-qr-code"></i><span>Presensi saya</span>
+    </a>
+    <a class="<%= halamanKaki === '/presensi/pindai' ? 'aktif' : '' %>" href="/presensi/pindai">
+      <i class="bi bi-qr-code-scan"></i><span>Pindai QR</span>
     </a>
   <% } %>
 </nav>
