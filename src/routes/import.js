@@ -176,12 +176,13 @@ function bacaFile(buffer) {
   throw new Error('Kolom "Nama" tidak ditemukan. Buat kolom bernama Nama.');
 }
 
+
 router.get('/import', requireAuth, requireManageData, (req, res) => {
   const db = getDb();
-  const total = db.prepare('SELECT COUNT(*) AS c FROM generus').get().c;
+  const jumlahData = db.prepare('SELECT COUNT(*) AS c FROM generus').get().c;
   return res.render('generus/import', {
     title: 'Import Data Generus',
-    jumlahData: total,
+    jumlahData,
     pesan: null,
   });
 });
@@ -196,7 +197,7 @@ router.post('/import', requireAuth, requireManageData, upload.single('file'), (r
 
     let masuk = 0;
     if (cara === 'ganti') {
-      // Simpan dulu snapshot lama supaya bisa dibalik. Hapus data masuk dan pengadilanannya.
+      // Data lama dihapus dulu. Presensi dan izin ikut dihapus karena sudah tidak cocok.
       db.prepare('DELETE FROM presensi').run();
       db.prepare('DELETE FROM izin').run();
       db.prepare('DELETE FROM generus').run();
@@ -237,10 +238,8 @@ router.post('/import', requireAuth, requireManageData, upload.single('file'), (r
       `Data ${masuk} baris dari ${req.file.originalname} (${namaLembar}) disimpan.`,
       cara === 'ganti' ? 'Semua data lama diganti.' : '',
       duplikat.length ? `${duplikat.length} baris sudah ada, tidak masuk lagi.` : '',
-      salah.length ? `${salah.length} baris tidak masuk. Lihat catatan di log.` : '',
-    ]
-      .filter(Boolean)
-      .join(' ');
+      salah.length ? `${salah.length} baris tidak wajar, tidak masuk.` : '',
+    ].filter(Boolean).join(' ');
     setFlash(req, 'success', ringkas);
     console.info('Import', req.file.originalname, { cara, masuk, duplikat, salah: salah.slice(0, 20) });
     return res.redirect('/generus');
