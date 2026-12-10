@@ -18,6 +18,11 @@ app.set('views', path.join(ROOT_DIR, 'views'));
 app.disable('x-powered-by');
 
 app.use(express.urlencoded({ extended: false, limit: '1mb' }));
+// Service worker selalu diperiksa ulang, supaya pembaruan cepat sampai.
+app.get('/sw.js', (req, res) => {
+  res.setHeader('Cache-Control', 'no-cache');
+  return res.sendFile(path.join(ROOT_DIR, 'public', 'sw.js'));
+});
 app.use(express.static(path.join(ROOT_DIR, 'public'), { maxAge: CONFIG.NODE_ENV === 'production' ? '7d' : 0 }));
 app.use(
   cookieSession({

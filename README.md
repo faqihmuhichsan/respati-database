@@ -78,6 +78,13 @@ Syarat:
   lalu disimpan di `data/uploads/drive-cache/`.
 - Nama yang tidak cocok tidak diubah. Perbaiki nama file di Drive, lalu sinkronkan lagi.
 
+## Pasang di HP
+
+Buka alamat aplikasi di Chrome atau Safari, lalu pilih **Tambahkan ke layar utama**
+(Chrome: menu tiga titik; Safari: tombol Bagikan). Ikon Respati muncul seperti aplikasi.
+Aplikasi tetap butuh internet untuk data presensi. Berkas pendukung: `public/manifest.webmanifest`,
+`public/sw.js`, dan ikon di `public/icons/`.
+
 ## Presensi QR
 
 1. Admin Respati (SUPER_ADMIN) membuka menu **Presensi Acara**, lalu membuat acara (nama, tanggal, lokasi).
