@@ -144,6 +144,21 @@ function daftarIzin(acaraId, user) {
     .all(acaraId, ...scope.params);
 }
 
+/** Tanggal hari ini dalam format YYYY-MM-DD (zona server, sudah Asia/Jakarta). */
+function hariIniIso() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function selisihHari(dariIso, sampaiIso) {
+  const a = new Date(`${dariIso}T00:00:00`);
+  const b = new Date(`${sampaiIso}T00:00:00`);
+  return Math.round((b - a) / 86400000);
+}
+
 /** Acara yang masih dibuka, lengkap dengan status presensi dan izin generus. */
 function acaraTerbukaUntuk(generusId) {
   const db = getDb();
@@ -266,6 +281,18 @@ function rekapAcara(acaraId, user) {
   };
 }
 
+/**
+ * Pengingat acara 3 hari sebelum tanggal acara.
+ * Hanya acara aktif yang belum dihadiri dan belum punya izin sah.
+ */
+function pengingatAcara(generusId) {
+  const hariIni = hariIniIso();
+  return acaraTerbukaUntuk(generusId)
+    .map((a) => ({ ...a, sisaHari: selisihHari(hariIni, a.tanggal) }))
+    .filter((a) => a.sisaHari >= 0 && a.sisaHari <= 3 && !a.presensi_id && a.izin_status !== 'SAH')
+    .sort((a, b) => a.sisaHari - b.sisaHari || a.nama.localeCompare(b.nama));
+}
+
 function riwayatGenerus(generusId) {
   const db = getDb();
   return db
@@ -342,4 +369,5 @@ module.exports = {
   acaraTerbukaUntuk,
   ajukanIzin,
   putusIzin,
+  pengingatAcara,
 };

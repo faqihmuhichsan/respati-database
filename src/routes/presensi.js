@@ -23,6 +23,7 @@ const {
   acaraTerbukaUntuk,
   ajukanIzin,
   putusIzin,
+  pengingatAcara,
 } = require('../services/presensiService');
 
 const router = express.Router();
@@ -46,6 +47,7 @@ router.get('/saya', requireAuth, requireRole(CONFIG.ROLES.GENERUS), async (req, 
       passwordBawaan: await masihPasswordBawaan(getUserById(res.locals.currentUser.id)),
       riwayat: riwayatGenerus(row.id),
       acaraTerbuka: acaraTerbukaUntuk(row.id),
+      pengingat: pengingatAcara(row.id),
     });
   } catch (err) {
     return next(err);

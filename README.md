@@ -83,7 +83,8 @@ Syarat:
 Buka alamat aplikasi di Chrome atau Safari, lalu pilih **Tambahkan ke layar utama**
 (Chrome: menu tiga titik; Safari: tombol Bagikan). Ikon Respati muncul seperti aplikasi.
 Aplikasi tetap butuh internet untuk data presensi. Berkas pendukung: `public/manifest.webmanifest`,
-`public/sw.js`, dan ikon di `public/icons/`.
+`public/sw.js`, dan ikon di `public/icons/`. Service worker hanya menyimpan berkas tampilan,
+bukan data presensi.
 
 ## Presensi QR
 
@@ -96,6 +97,9 @@ Aplikasi tetap butuh internet untuk data presensi. Berkas pendukung: `public/man
    Kehadiran langsung tercatat. Bisa juga lewat kamera HP sampai halaman **Saya hadir**.
 5. Admin Respati juga bisa memindai QR pribadi generus dari halaman acara. Buka **Pindai QR generus**.
 6. Rekap acara bisa dilihat, diunduh sebagai CSV, atau dicetak. Admin desa/kelompok hanya melihat generus di desa/kelompoknya.
+
+**Pengingat acara.** Halaman **Presensi Saya** menampilkan pengingat untuk acara yang masih dibuka,
+3 hari sampai hari-H, bila generus belum hadir dan izinnya belum disahkan.
 
 **Izin tidak hadir.** Generus yang tidak bisa hadir membuka **Presensi Saya**, lalu mengisi alasan izin
 pada acara yang masih dibuka. Izin berstatus *Menunggu*. Admin Respati mengesahkannya di halaman acara
