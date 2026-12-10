@@ -1,6 +1,6 @@
 <%- include('../partials/head', { title }) %>
 <%
-  const total = typeof total !== 'undefined' ? total : 0;
+  const jumlahData = typeof total !== 'undefined' ? total : 0;
 %>
 
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
@@ -16,13 +16,13 @@
   <div class="col-6 col-lg-3">
     <div class="card kartu-panel h-100"><div class="card-body">
       <div class="small text-secondary">Total data di database</div>
-      <div class="angka"><%= total %></div>
+      <div class="angka"><%= jumlahData %></div>
     </div></div>
   </div>
   <div class="col-6 col-lg-3">
     <div class="card kartu-panel h-100"><div class="card-body">
       <div class="small text-secondary">Total data di database</div>
-      <div class="angka"><%= total %></div>
+      <div class="angka"><%= jumlahData %></div>
     </div></div>
   </div>
   <div class="col-12 col-lg-6">
