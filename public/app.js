@@ -2,21 +2,25 @@
 (function () {
   'use strict';
 
-  // ---------- Tombol hapus dengan dialog kustom ----------
+  // ---------- Toast sukses dengan animasi ----------
+  var jamToast = null;
   function toastSukses(teks) {
     var kotak = document.getElementById('toast-sukses');
     if (!kotak) return;
     var baris = kotak.querySelector('.toast-teks');
-    if (baris) baris.textContent = teks || 'Data tersimpan. الحمدلله جزاً الله خيرا.';
-    kotak.classList.remove('d-none');
-    clearTimeout(toast._jam);
-    toast._jam = setTimeout(function () { kotak.classList.add('d-none'); }, 6000);
+    if (baris) baris.textContent = teks || 'Data tersimpan.';
+    kotak.classList.remove('tampil');
+    // Paksa animasi mulai lagi bila toast tampil dua kali berturut-turut.
+    void kotak.offsetWidth;
+    kotak.classList.add('tampil');
+    clearTimeout(jamToast);
+    jamToast = setTimeout(function () { kotak.classList.remove('tampil'); }, 5200);
   }
   window.toastSukses = toastSukses;
-  // Toast muncul hanya saat halaman selesai dimuat dan flash sukses ada.
-  if (document.getElementById('toast-sukses')) {
-    var pesanFlash = document.querySelector('[data-flash-sukses]');
-    if (pesanFlash) toastSukses(pesanFlash.getAttribute('data-flash-sukses'));
+  // Toast muncul saat halaman selesai dimuat dan flash sukses ada.
+  var pesanFlash = document.querySelector('[data-flash-sukses]');
+  if (pesanFlash && pesanFlash.getAttribute('data-flash-sukses')) {
+    setTimeout(function () { toastSukses(pesanFlash.getAttribute('data-flash-sukses')); }, 80);
   }
 
   // ---------- Tombol mata pada setiap input password ----------
@@ -98,37 +102,4 @@
     window.requestAnimationFrame(gerak);
   })();
 
-  // ---------- Tombol hapus dengan dialog kustom ----------
-  document.querySelectorAll('form[data-dialog-utama]').forEach(function (form) {
-    var dialog = document.getElementById('dialog-hapus');
-    if (!dialog) return;
-    var judul = dialog.querySelector('#dialog-judul');
-    var isi = dialog.querySelector('#dialog-teks');
-    var lanjut = dialog.querySelector('[data-dialog-lanjut]');
-    var batal = dialog.querySelector('[data-dialog-batal]');
-    var yangDiform = null;
-
-    function tutup() {
-      dialog.hidden = true;
-      yangDiform = null;
-      document.body.classList.remove('dialog-buka');
-    }
-
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      judul.textContent = form.getAttribute('data-dialog-judul') || 'Konfirmasi';
-      isi.textContent = form.getAttribute('data-dialog-teks') || '';
-      yangDiform = form;
-      dialog.hidden = false;
-      document.body.classList.add('dialog-buka');
-      batal.focus();
-    });
-
-    batal.addEventListener('click', tutup);
-    dialog.addEventListener('click', function (e) { if (e.target === dialog) tutup(); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') tutup(); });
-    lanjut.addEventListener('click', function () {
-      if (yangDiform) yangDiform.submit();
-    });
-  });
 })();

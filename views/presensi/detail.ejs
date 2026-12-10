@@ -180,7 +180,13 @@
           </button>
         </form>
         <% if (bolehUbah) { %>
-          <form method="post" action="/presensi/<%= a.id %>/hapus" class="m-0" onsubmit="return confirm('Hapus acara ini beserta daftar presensinya?');">
+          <form method="post" action="/presensi/<%= a.id %>/hapus" class="m-0"
+            data-dialog-utama="hapus-acara"
+            data-dialog-judul="Hapus acara ini?"
+            data-dialog-teks="Acara dan daftar presensinya dihapus. Tindakan ini tidak bisa dibatalkan."
+            data-dialog-label="Hapus acara"
+            data-dialog-bahaya="1"
+            onsubmit="return false">
             <button class="btn btn-sm btn-outline-danger" type="submit"><i class="bi bi-trash"></i> Hapus acara</button>
           </form>
         <% } %>

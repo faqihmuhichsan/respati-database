@@ -37,7 +37,8 @@
     <% if (currentUser.peran === roles.SUPER_ADMIN) { %>
       <form method="post" action="/generus/<%= encodeURIComponent(b.id) %>/hapus" class="m-0" data-dialog-utama="hapus"
         data-dialog-judul="Hapus permanen data ini?"
-        data-dialog-teks="Data generus, presensi, izin, dan akun login dihapus. Tindakan ini tidak bisa dibatalkan.">
+        data-dialog-teks="Data generus, presensi, izin, dan akun login dihapus. Tindakan ini tidak bisa dibatalkan."
+        onsubmit="return false">
         <button class="btn btn-sm btn-outline-danger" type="submit"><i class="bi bi-trash"></i> Hapus permanen</button>
       </form>
     <% } %>
@@ -48,9 +49,9 @@
   <div class="card-body">
     <div class="detail-hero mb-3">
       <% if (urlFoto) { %>
-        <a class="foto-besar-link" href="<%= urlFoto %>" data-bs-toggle="modal" data-bs-target="#modal-foto" role="button" title="Lihat foto">
+        <button class="foto-besar-link" type="button" data-foto-popup="<%= urlFoto %>" data-foto-nama="<%= b.nama %>" title="Lihat foto">
           <img class="foto-besar" src="<%= urlFoto %>" data-inisial="<%= inisial(b.nama) %>" alt="Foto <%= b.nama %>">
-        </a>
+        </button>
       <% } else { %>
         <div class="foto-besar inisial"><%= inisial(b.nama) %></div>
       <% } %>
@@ -65,7 +66,7 @@
         </div>
         <% if (urlFoto) { %>
           <div class="d-flex flex-wrap gap-2 mt-2">
-            <a class="btn btn-sm btn-outline-secondary" href="<%= urlFoto %>" data-bs-toggle="modal" data-bs-target="#modal-foto" role="button"><i class="bi bi-zoom-in"></i> Lihat foto</a>
+            <button class="btn btn-sm btn-outline-secondary" type="button" data-foto-popup="<%= urlFoto %>" data-foto-nama="<%= b.nama %>"><i class="bi bi-zoom-in"></i> Lihat foto</button>
             <% if (bolehUnduh) { %>
               <a class="btn btn-sm btn-outline-secondary" href="<%= urlUnduh %>"><i class="bi bi-download"></i> Unduh foto</a>
             <% } %>
@@ -107,47 +108,4 @@
   </div>
 </div>
 
-<% if (urlFoto) { %>
-  <div class="modal fade" id="modal-foto" tabindex="-1" aria-labelledby="modal-foto-judul" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-lg">
-      <div class="modal-content">
-        <div class="modal-header py-2">
-          <h2 class="modal-title h6" id="modal-foto-judul">Foto <%= b.nama %></h2>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
-        </div>
-        <div class="modal-body text-center">
-          <img class="modal-foto" src="<%= urlFoto %>" alt="Foto <%= b.nama %>">
-        </div>
-        <div class="modal-footer py-2">
-          <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Tutup</button>
-          <% if (bolehUnduh) { %>
-            <a class="btn btn-sm btn-teal" href="<%= urlUnduh %>"><i class="bi bi-download"></i> Unduh foto</a>
-          <% } %>
-        </div>
-      </div>
-    </div>
-  </div>
-<% } %>
-
-<div class="dialog galat" id="dialog-hapus" role="dialog" aria-modal="true" aria-labelledby="dialog-judul" hidden>
-  <div class="dialog-kotak card">
-    <div class="dialog-kepala card-header py-2"><h2 class="h6 mb-0" id="dialog-judul">Hapus permanen</h2></div>
-    <div class="dialog-isi card-body small" id="dialog-teks"></div>
-    <div class="dialog-kaki card-footer bg-white py-2">
-      <button type="button" class="btn btn-sm btn-outline-secondary" data-dialog-batal>Batal</button>
-      <button type="button" class="btn btn-sm btn-danger" data-dialog-lanjut>Hapus permanen</button>
-    </div>
-  </div>
-</div>
-
-<div class="toast-sukses d-none" id="toast-sukses" role="alert" aria-live="polite" data-flash-sukses="<%= flash && flash.type === 'success' ? flash.message : '' %>">
-
-  <div class="toast-isi"><i class="bi bi-check-circle-fill"></i><span class="toast-teks"></span></div>
-</div>
-
-<div class="alert alert-info alert-animasi" role="status" aria-live="polite">
-  <i class="bi bi-hand-wave"></i> <%= flash && flash.type === 'warning' ? flash.message : '' %>
-</div>
-
-
-
+<%- include('../partials/foot') %>

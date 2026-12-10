@@ -160,7 +160,7 @@
             <td>
               <div class="d-flex align-items-center gap-2">
                 <% if (fotoUrl(b)) { %>
-                  <img class="foto-bulat" src="<%= fotoUrl(b) %>" data-inisial="<%= inisial(b.nama) %>" alt="Foto <%= b.nama %>" loading="lazy">
+                  <img class="foto-bulat" src="<%= fotoUrl(b) %>" data-inisial="<%= inisial(b.nama) %>" data-foto-popup="<%= fotoUrl(b) %>" data-foto-nama="<%= b.nama %>" role="button" tabindex="0" title="Lihat foto" alt="Foto <%= b.nama %>" loading="lazy" style="cursor: zoom-in">
                 <% } else { %>
                   <div class="foto-bulat inisial"><%= inisial(b.nama) %></div>
                 <% } %>
@@ -190,7 +190,7 @@
       <div class="kartu-generus">
         <div class="d-flex gap-2 align-items-start">
           <% if (fotoUrl(b)) { %>
-            <img class="foto-bulat" src="<%= fotoUrl(b) %>" data-inisial="<%= inisial(b.nama) %>" alt="Foto <%= b.nama %>" loading="lazy">
+            <img class="foto-bulat" src="<%= fotoUrl(b) %>" data-inisial="<%= inisial(b.nama) %>" data-foto-popup="<%= fotoUrl(b) %>" data-foto-nama="<%= b.nama %>" role="button" tabindex="0" title="Lihat foto" alt="Foto <%= b.nama %>" loading="lazy" style="cursor: zoom-in">
           <% } else { %>
             <div class="foto-bulat inisial"><%= inisial(b.nama) %></div>
           <% } %>

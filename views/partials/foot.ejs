@@ -43,6 +43,38 @@
   <%= orgName %> · Data disimpan di server sendiri
 </footer>
 
+<div class="dialog" id="dialog-hapus" role="dialog" aria-modal="true" aria-labelledby="dialog-judul" hidden>
+  <div class="dialog-kotak card">
+    <div class="dialog-kepala card-header py-2"><h2 class="h6 mb-0" id="dialog-judul">Konfirmasi</h2></div>
+    <div class="dialog-isi card-body small" id="dialog-teks"></div>
+    <div class="dialog-kaki card-footer bg-white py-2">
+      <button type="button" class="btn btn-sm btn-outline-secondary" data-dialog-batal>Batal</button>
+      <button type="button" class="btn btn-sm btn-danger" data-dialog-lanjut>Lanjutkan</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="modal-foto-popup" tabindex="-1" aria-labelledby="judul-foto" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header py-2">
+        <h2 class="modal-title h6" id="judul-foto">Foto profil</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+      </div>
+      <div class="modal-body text-center">
+        <img class="modal-foto" id="gambar-foto" src="" alt="Foto profil">
+      </div>
+      <div class="modal-footer py-2">
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Tutup</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-sukses" id="toast-sukses" role="alert" aria-live="polite" data-flash-sukses="<%= flash && flash.type === 'success' ? flash.message : '' %>">
+  <div class="toast-isi"><i class="bi bi-check-circle-fill"></i><span class="toast-teks"></span></div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
   // Daftarkan service worker supaya aplikasi bisa dipasang ke layar utama.
@@ -52,17 +84,126 @@
     });
   }
 </script>
-<script src="/app.js?v=3"></script>
+<script src="/app.js?v=5"></script>
 <script>
   // Foto yang gagal dimuat diganti inisial nama.
-  document.querySelectorAll('img.foto-bulat, img.foto-besar').forEach(function (img) {
+  document.querySelectorAll('img.foto-bulat, img.foto-besar, img.foto-profil').forEach(function (img) {
     img.addEventListener('error', function () {
+      var kelas = img.classList.contains('foto-besar') ? 'foto-besar' : img.classList.contains('foto-profil') ? 'foto-profil' : 'foto-bulat';
       var div = document.createElement('div');
-      div.className = (img.classList.contains('foto-besar') ? 'foto-besar' : 'foto-bulat') + ' inisial';
+      div.className = kelas + ' inisial';
       div.textContent = img.getAttribute('data-inisial') || '?';
       img.replaceWith(div);
     }, { once: true });
   });
+
+  // Ketuk foto mana pun untuk membuka popup foto.
+  (function () {
+    var modalEl = document.getElementById('modal-foto-popup');
+    if (!modalEl || !window.bootstrap) return;
+    var gambar = document.getElementById('gambar-foto');
+    var judul = document.getElementById('judul-foto');
+    document.addEventListener('click', function (e) {
+      var pemicu = e.target.closest ? e.target.closest('[data-foto-popup]') : null;
+      if (!pemicu) return;
+      e.preventDefault();
+      var url = pemicu.getAttribute('data-foto-popup');
+      if (!url) return;
+      var nama = pemicu.getAttribute('data-foto-nama') || 'profil';
+      gambar.src = url;
+      gambar.alt = 'Foto ' + nama;
+      judul.textContent = 'Foto ' + nama;
+      bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    });
+  })();
+
+  // Akun generus: daftarkan push otomatis, tanpa tombol matikan.
+  (function () {
+    if (document.body.getAttribute('data-peran') !== 'GENERUS') return;
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return;
+    var sudah = false;
+    function ubahKunci(base64) {
+      var padding = '='.repeat((4 - (base64.length % 4)) % 4);
+      var teks = (base64 + padding).replace(/-/g, '+').replace(/_/g, '/');
+      var mentah = window.atob(teks);
+      var hasil = new Uint8Array(mentah.length);
+      for (var i = 0; i < mentah.length; i++) hasil[i] = mentah.charCodeAt(i);
+      return hasil;
+    }
+    function daftar() {
+      if (sudah) return;
+      sudah = true;
+      fetch('/push/vapid-public-key', { credentials: 'same-origin' })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (!d || !d.aktif || !d.key) throw new Error('Push belum aktif.');
+          return navigator.serviceWorker.ready.then(function (reg) {
+            return reg.pushManager.getSubscription().then(function (sub) {
+              return sub || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: ubahKunci(d.key) });
+            });
+          });
+        })
+        .then(function (sub) {
+          return fetch('/push/langganan', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify(sub.toJSON()),
+          });
+        })
+        .catch(function () { sudah = false; });
+    }
+    if (Notification.permission === 'granted') daftar();
+    document.addEventListener('click', function () {
+      if (Notification.permission === 'granted') return daftar();
+      if (Notification.permission !== 'default') return;
+      Notification.requestPermission().then(function (izin) {
+        if (izin === 'granted') daftar();
+      });
+    });
+  })();
+</script>
+<script>
+  // Dialog konfirmasi. Ditulis di halaman supaya selalu ikut versi terbaru.
+  (function () {
+    var dialog = document.getElementById('dialog-hapus');
+    if (!dialog) return;
+    var judul = document.getElementById('dialog-judul');
+    var isi = document.getElementById('dialog-teks');
+    var lanjut = dialog.querySelector('[data-dialog-lanjut]');
+    var batal = dialog.querySelector('[data-dialog-batal]');
+    var formAktif = null;
+
+    function tutup() {
+      dialog.hidden = true;
+      formAktif = null;
+      document.body.classList.remove('dialog-buka');
+    }
+
+    document.querySelectorAll('form[data-dialog-utama]').forEach(function (form) {
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        judul.textContent = form.getAttribute('data-dialog-judul') || 'Konfirmasi';
+        isi.textContent = form.getAttribute('data-dialog-teks') || '';
+        lanjut.textContent = form.getAttribute('data-dialog-label') || 'Lanjutkan';
+        lanjut.className = 'btn btn-sm ' + (form.getAttribute('data-dialog-bahaya') === '1' ? 'btn-danger' : 'btn-teal');
+        formAktif = form;
+        dialog.hidden = false;
+        document.body.classList.add('dialog-buka');
+        batal.focus();
+      });
+    });
+
+    batal.addEventListener('click', tutup);
+    dialog.addEventListener('click', function (e) { if (e.target === dialog) tutup(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !dialog.hidden) tutup(); });
+    lanjut.addEventListener('click', function () {
+      var form = formAktif;
+      if (!form) return;
+      tutup();
+      form.submit();
+    });
+  })();
 </script>
 </body>
 </html>

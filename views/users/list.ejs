@@ -52,7 +52,13 @@
         <% } %>
       </div>
     </div>
-    <form method="post" action="/pengguna/akun-generus" class="m-0" onsubmit="return confirm('Buat akun untuk semua generus yang belum punya akun?');">
+    <form method="post" action="/pengguna/akun-generus" class="m-0"
+      data-dialog-utama="buat-akun"
+      data-dialog-judul="Buat akun generus?"
+      data-dialog-teks="Semua generus yang belum punya akun akan dibuatkan akun login dengan password awal tanggal lahir."
+      data-dialog-label="Buat akun"
+      data-dialog-bahaya="0"
+      onsubmit="return false">
       <button class="btn btn-outline-secondary btn-sm" type="submit" <%= akunGenerus >= totalGenerus ? 'disabled' : '' %>>
         <i class="bi bi-people"></i> Buat akun yang belum ada
       </button>
@@ -106,7 +112,13 @@
                     <%= u.aktif ? 'Nonaktifkan' : 'Aktifkan' %>
                   </button>
                 </form>
-                <form method="post" action="/pengguna/<%= u.id %>/hapus" class="d-inline m-0" onsubmit="return confirm('Hapus pengguna ini? Email ini tidak bisa masuk lagi.');">
+                <form method="post" action="/pengguna/<%= u.id %>/hapus" class="d-inline m-0"
+                  data-dialog-utama="hapus-pengguna"
+                  data-dialog-judul="Hapus pengguna ini?"
+                  data-dialog-teks="Akun ini tidak bisa masuk lagi. Tindakan ini tidak bisa dibatalkan."
+                  data-dialog-label="Hapus"
+                  data-dialog-bahaya="1"
+                  onsubmit="return false">
                   <input type="hidden" name="kembali" value="<%= urlSekarang %>">
                   <button class="btn btn-sm btn-outline-danger" type="submit" <%= u.email === currentUser.email ? 'disabled' : '' %>>Hapus</button>
                 </form>
@@ -177,7 +189,13 @@
                   <input type="hidden" name="kembali" value="<%= urlSekarang %>">
                   <button class="btn btn-sm btn-outline-secondary" type="submit"><%= u.aktif ? 'Nonaktifkan' : 'Aktifkan' %></button>
                 </form>
-                <form method="post" action="/pengguna/<%= u.id %>/hapus" class="d-inline m-0" onsubmit="return confirm('Hapus akun generus ini? Akun ini tidak bisa masuk lagi.');">
+                <form method="post" action="/pengguna/<%= u.id %>/hapus" class="d-inline m-0"
+                  data-dialog-utama="hapus-akun-generus"
+                  data-dialog-judul="Hapus akun generus ini?"
+                  data-dialog-teks="Akun ini tidak bisa masuk lagi. Data generus tetap disimpan. Tindakan ini tidak bisa dibatalkan."
+                  data-dialog-label="Hapus"
+                  data-dialog-bahaya="1"
+                  onsubmit="return false">
                   <input type="hidden" name="kembali" value="<%= urlSekarang %>">
                   <button class="btn btn-sm btn-outline-danger" type="submit">Hapus</button>
                 </form>

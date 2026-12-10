@@ -74,6 +74,20 @@ function injectUser(req, res, next) {
   res.locals.accounts = accounts.map(publicAccount);
   res.locals.activeAccountId = activeId;
 
+  // Pengingat untuk lonceng notifikasi akun generus.
+  res.locals.pengingat = [];
+  res.locals.jumlahPengingat = 0;
+  if (res.locals.currentUser && res.locals.currentUser.peran === CONFIG.ROLES.GENERUS) {
+    try {
+      const { pengingatAcara } = require('../services/presensiService');
+      const daftar = pengingatAcara(res.locals.currentUser.generusId) || [];
+      res.locals.pengingat = daftar;
+      res.locals.jumlahPengingat = daftar.length;
+    } catch (err) {
+      res.locals.pengingat = [];
+    }
+  }
+
   // Foto lokal diutamakan. Foto lama dari Drive tetap ditampilkan.
   res.locals.fotoUrl = (row) => {
     if (!row) return '';

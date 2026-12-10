@@ -1,0 +1,36 @@
+<%
+  // Lonceng pengingat untuk akun generus. Dipakai di sidebar dan appbar.
+  const daftarNotif = (typeof pengingat !== 'undefined' && Array.isArray(pengingat)) ? pengingat : [];
+  const jumlahNotif = (typeof jumlahPengingat !== 'undefined' && Number(jumlahPengingat)) || daftarNotif.length;
+  const arahAtas = typeof arah !== 'undefined' && arah === 'atas';
+  const tanggalNotif = (iso) => iso ? new Date(iso + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) : '';
+%>
+<div class="<%= arahAtas ? 'dropup' : 'dropdown' %> lonceng-wrap">
+  <button class="lonceng" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" aria-label="Notifikasi pengingat acara">
+    <i class="bi bi-bell"></i>
+    <% if (jumlahNotif) { %><span class="lonceng-titik"><%= jumlahNotif > 9 ? '9+' : jumlahNotif %></span><% } %>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end lonceng-menu">
+    <li class="lonceng-kepala"><i class="bi bi-bell-fill"></i> Pengingat acara</li>
+    <% if (!daftarNotif.length) { %>
+      <li class="lonceng-kosong">Belum ada pengingat. Pengingat muncul saat H-3, H-1, dan hari acara.</li>
+    <% } else { %>
+      <% daftarNotif.slice(0, 5).forEach((a) => { %>
+        <li>
+          <a class="lonceng-item" href="/presensi/saya#pengingat">
+            <span class="lonceng-ikon"><i class="bi bi-calendar-event"></i></span>
+            <span class="min-w-0">
+              <span class="d-block fw-semibold text-truncate"><%= a.nama %></span>
+              <span class="d-block small text-secondary">
+                <%= tanggalNotif(a.tanggal) %>
+                <% if (a.sisaHari === 1) { %>· besok<% } else if (a.sisaHari === 0) { %>· hari ini<% } else if (a.sisaHari > 1) { %>· <%= a.sisaHari %> hari lagi<% } %>
+              </span>
+            </span>
+          </a>
+        </li>
+      <% }) %>
+    <% } %>
+    <li><hr class="dropdown-divider"></li>
+    <li class="lonceng-kaki"><i class="bi bi-broadcast"></i> Pengingat otomatis dikirim ke HP ini.</li>
+  </ul>
+</div>
