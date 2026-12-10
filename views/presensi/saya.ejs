@@ -242,9 +242,18 @@
         return fetch('/push/langganan', {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
+          credentials: 'same-origin',
           body: JSON.stringify(sub.toJSON()),
-        }).then(function (r) { return r.json(); }).then(function (d) {
-          if (!d.ok) throw new Error(d.pesan || 'Gagal menyimpan langganan.');
+        }).then(function (r) {
+          return r.text().then(function (t) {
+            var d = null;
+            try { d = JSON.parse(t); } catch (e) { d = null; }
+            if (!r.ok || !d || !d.ok) {
+              throw new Error((d && d.pesan) || (r.status === 401 ? 'Sesi berakhir. Muat ulang halaman lalu masuk lagi.' : 'Server tidak membalas dengan benar (HTTP ' + r.status + ').'));
+            }
+            return d;
+          });
+        }).then(function () {
           tampilAktif();
           setStatus('Notifikasi aktif. Pengingat akan datang ke HP ini.', true);
         });
@@ -262,6 +271,7 @@
         return fetch('/push/langganan/hapus', {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
+          credentials: 'same-origin',
           body: JSON.stringify({ endpoint: endpoint }),
         }).then(function () { return sub.unsubscribe(); });
       }).then(function () {
