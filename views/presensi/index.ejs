@@ -2,8 +2,8 @@
 <%
   const tanggal = (iso) => iso ? new Date(iso + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : '—';
   const hariIni = new Date().toISOString().slice(0, 10);
-  // Hanya Admin Respati yang boleh mengelola acara presensi.
-  const bolehUbah = currentUser.peran === roles.SUPER_ADMIN;
+  // Admin Respati, Admin Desa, dan Admin Kelompok boleh membuat acara wilayahnya.
+  const bolehUbah = currentUser.peran !== roles.VIEWER;
   const lingkup = currentUser.peran === roles.ADMIN_DESA ? `Desa ${currentUser.desa}`
     : currentUser.peran === roles.ADMIN_KELOMPOK ? `Kelompok ${currentUser.kelompok}, Desa ${currentUser.desa}` : 'Semua data';
 %>
@@ -15,11 +15,15 @@
       <% if (bolehUbah) { %>Buat acara, tampilkan QR, lalu catat kehadiran generus.<% } else { %>Lihat kehadiran generus wilayah Anda: <%= lingkup %>.<% } %>
     </p>
   </div>
-  <% if (bolehUbah) { %>
-    <button class="btn btn-teal btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#form-acara" aria-expanded="false">
-      <i class="bi bi-plus-lg"></i> Acara baru
-    </button>
-  <% } %>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-outline-secondary btn-sm" href="/presensi/rekap-tahunan"><i class="bi bi-file-earmark-bar-graph"></i> Rekap tahunan</a>
+    <a class="btn btn-outline-secondary btn-sm" href="/presensi/tindak-lanjut"><i class="bi bi-person-exclamation"></i> Tindak lanjut</a>
+    <% if (bolehUbah) { %>
+      <button class="btn btn-teal btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#form-acara" aria-expanded="false">
+        <i class="bi bi-plus-lg"></i> Acara baru
+      </button>
+    <% } %>
+  </div>
 </div>
 
 <% if (bolehUbah) { %>
@@ -27,6 +31,11 @@
     <div class="card kartu-panel">
       <div class="card-body">
         <h2 class="h6 mb-3">Buat acara</h2>
+        <p class="small text-secondary mb-3">
+          <% if (currentUser.peran === roles.SUPER_ADMIN) { %>Acara ini untuk semua generus (acara daerah).<% } %>
+          <% if (currentUser.peran === roles.ADMIN_DESA) { %>Acara ini hanya untuk generus Desa <%= currentUser.desa %>. Admin lain tidak bisa mengubahnya.<% } %>
+          <% if (currentUser.peran === roles.ADMIN_KELOMPOK) { %>Acara ini hanya untuk generus Kelompok <%= currentUser.kelompok %>, Desa <%= currentUser.desa %>. Admin lain tidak bisa mengubahnya.<% } %>
+        </p>
         <form method="post" action="/presensi/acara" class="row g-2 align-items-end">
           <div class="col-12 col-md-4">
             <label class="form-label small" for="nama">Nama acara</label>
@@ -68,6 +77,8 @@
               <div>
                 <h2 class="h6 mb-1"><%= a.nama %></h2>
                 <div class="small text-secondary"><%= tanggal(a.tanggal) %><% if (a.jam_mulai) { %> · Pukul <%= a.jam_mulai.replace(':', '.') %> WIB<% } %><% if (a.lokasi) { %> · <%= a.lokasi %><% } %></div>
+                <span class="badge text-bg-light mt-1"><%= a.lingkupLabel %></span>
+                <% if (!a.bisaKelola) { %><span class="badge text-bg-secondary mt-1">Lihat saja</span><% } %>
               </div>
               <% if (a.aktif) { %><span class="badge text-bg-success">Dibuka</span><% } else { %><span class="badge text-bg-secondary">Ditutup</span><% } %>
             </div>

@@ -92,6 +92,8 @@ function migrate(database) {
       tanggal TEXT NOT NULL,
       jam_mulai TEXT,
       lokasi TEXT,
+      desa TEXT,
+      kelompok TEXT,
       aktif INTEGER NOT NULL DEFAULT 1,
       dibuat_pada TEXT NOT NULL,
       dibuat_oleh TEXT
@@ -190,6 +192,14 @@ function migrate(database) {
   const acaraColumns = database.prepare('PRAGMA table_info(acara)').all().map((col) => col.name);
   if (!acaraColumns.includes('jam_mulai')) {
     database.exec('ALTER TABLE acara ADD COLUMN jam_mulai TEXT');
+  }
+  // Lingkup acara: kosong = acara daerah (semua generus).
+  // Desa terisi = acara desa. Desa dan kelompok terisi = acara kelompok.
+  if (!acaraColumns.includes('desa')) {
+    database.exec('ALTER TABLE acara ADD COLUMN desa TEXT');
+  }
+  if (!acaraColumns.includes('kelompok')) {
+    database.exec('ALTER TABLE acara ADD COLUMN kelompok TEXT');
   }
 
   // Setiap generus butuh token QR tetap untuk presensi.

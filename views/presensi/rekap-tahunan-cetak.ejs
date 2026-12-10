@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> · Database Respati</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: Arial, Helvetica, sans-serif; color: #111; margin: 24px; font-size: 12px; }
+    h1 { font-size: 18px; margin: 0 0 4px; }
+    .sub { color: #555; margin-bottom: 14px; }
+    .ringkas { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .ringkas div { border: 1px solid #ccc; border-radius: 6px; padding: 8px 12px; min-width: 130px; }
+    .ringkas strong { display: block; font-size: 16px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { border-bottom: 1px solid #ddd; padding: 6px 6px; text-align: left; vertical-align: top; }
+    th { background: #f1f5f9; font-size: 11px; }
+    td.angka, th.angka { text-align: center; }
+    .bar { background: #e5e7eb; height: 8px; border-radius: 4px; overflow: hidden; width: 80px; display: inline-block; vertical-align: middle; }
+    .bar span { display: block; height: 100%; background: #0f766e; }
+    .bar.rendah span { background: #dc2626; }
+    .alat { margin-bottom: 16px; display: flex; gap: 8px; }
+    .alat button { padding: 8px 14px; border-radius: 6px; border: 1px solid #999; background: #fff; cursor: pointer; font-size: 12px; }
+    .alat button.utama { background: #0f766e; color: #fff; border-color: #0f766e; }
+    footer { margin-top: 18px; color: #666; font-size: 10px; }
+    @media print {
+      body { margin: 0; font-size: 10.5px; }
+      .alat { display: none; }
+      tr { page-break-inside: avoid; }
+      thead { display: table-header-group; }
+    }
+  </style>
+</head>
+<body>
+  <div class="alat">
+    <button class="utama" type="button" onclick="window.print()">Simpan sebagai PDF</button>
+    <button type="button" onclick="window.close()">Tutup</button>
+  </div>
+
+  <h1>Rekap Kehadiran Generus Tahun <%= data.tahun %></h1>
+  <div class="sub">Muda-Mudi Daerah Purwokerto · Database Respati · dibuat <%= data.dibuatPada %></div>
+
+  <div class="ringkas">
+    <div><strong><%= data.jumlahAcara %></strong>Acara tahun ini</div>
+    <div><strong><%= data.ringkasan.generus %></strong>Generus aktif</div>
+    <div><strong><%= data.ringkasan.persen %>%</strong>Kehadiran keseluruhan</div>
+    <div><strong><%= data.ringkasan.rataRata %>%</strong>Rata-rata per generus</div>
+    <div><strong><%= data.ringkasan.diBawah50 %></strong>Generus di bawah 50%</div>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>No</th>
+        <th>Nama</th>
+        <th>ID</th>
+        <th>Desa / Kelompok</th>
+        <th class="angka">Acara</th>
+        <th class="angka">Hadir</th>
+        <th class="angka">Izin</th>
+        <th class="angka">Alpa</th>
+        <th>Persentase</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% data.rows.forEach((r, i) => { %>
+        <tr>
+          <td class="angka"><%= i + 1 %></td>
+          <td><%= r.nama %></td>
+          <td><%= r.id %></td>
+          <td><%= r.desa || '—' %> / <%= r.kelompok || '—' %></td>
+          <td class="angka"><%= r.total %></td>
+          <td class="angka"><%= r.hadir %></td>
+          <td class="angka"><%= r.izin %></td>
+          <td class="angka"><%= r.alpa %></td>
+          <td>
+            <span class="bar <%= r.persen < 50 ? 'rendah' : '' %>"><span style="width:<%= r.persen %>%"></span></span>
+            <strong><%= r.persen %>%</strong>
+          </td>
+        </tr>
+      <% }) %>
+      <% if (!data.rows.length) { %>
+        <tr><td colspan="9">Belum ada generus aktif pada tahun ini.</td></tr>
+      <% } %>
+    </tbody>
+  </table>
+
+  <footer>
+    Persentase = hadir dibagi jumlah acara yang berlaku untuk generus itu pada tahun <%= data.tahun %>.
+    Izin sah tidak dihitung alpa. Data ini diambil dari aplikasi Database Respati.
+  </footer>
+</body>
+</html>

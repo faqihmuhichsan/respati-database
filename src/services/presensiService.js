@@ -2,6 +2,12 @@
  * Presensi acara dengan QR.
  * - QR pribadi generus: token tetap, dipindai admin.
  * - QR acara: token berubah tiap 30 detik, dipindai generus sendiri.
+ *
+ * Lingkup acara:
+ * - desa dan kelompok kosong = acara daerah, untuk semua generus.
+ * - desa terisi = acara desa, hanya generus desa itu.
+ * - desa dan kelompok terisi = acara kelompok, hanya generus kelompok itu.
+ * Acara hanya bisa diubah oleh pembuatnya di tingkat yang sama.
  */
 const crypto = require('crypto');
 const QRCode = require('qrcode');
@@ -13,23 +19,107 @@ const { scopeGenerusWhere } = require('./authService');
 
 const PREFIX_KODE = 'RSP-';
 
+/** Gabung dua syarat SQL menjadi satu, dengan urutan parameter yang benar. */
+function gabungSyarat(...daftar) {
+  const dipakai = daftar.filter(Boolean);
+  return {
+    clause: dipakai.map((s) => `(${s.clause})`).join(' AND ') || '1=1',
+    params: dipakai.flatMap((s) => s.params),
+  };
+}
+
+/** Syarat generus yang termasuk dalam lingkup acara. */
+function syaratGenerusAcara(acara) {
+  if (!acara || !acara.desa) return { clause: '1=1', params: [] };
+  if (!acara.kelompok) return { clause: 'desa = ?', params: [acara.desa] };
+  return { clause: 'desa = ? AND kelompok = ?', params: [acara.desa, acara.kelompok] };
+}
+
+function dalamLingkupAcara(acara, generus) {
+  if (!acara || !acara.desa) return true;
+  if (!generus || generus.desa !== acara.desa) return false;
+  if (!acara.kelompok) return true;
+  return generus.kelompok === acara.kelompok;
+}
+
+/** Acara yang boleh dilihat user. Admin desa dan kelompok hanya lingkupnya. */
+function syaratAcaraTerlihat(user, alias = 'a') {
+  if (!user) return { clause: '1=0', params: [] };
+  if (user.peran === CONFIG.ROLES.SUPER_ADMIN || user.peran === CONFIG.ROLES.VIEWER) {
+    return { clause: '1=1', params: [] };
+  }
+  if (user.peran === CONFIG.ROLES.ADMIN_DESA) {
+    return {
+      clause: `(${alias}.desa IS NULL OR ${alias}.desa = ?)`,
+      params: [user.desa || ''],
+    };
+  }
+  if (user.peran === CONFIG.ROLES.ADMIN_KELOMPOK) {
+    return {
+      clause: `(${alias}.desa IS NULL OR (${alias}.desa = ? AND (${alias}.kelompok IS NULL OR ${alias}.kelompok = ?)))`,
+      params: [user.desa || '', user.kelompok || ''],
+    };
+  }
+  return { clause: '1=0', params: [] };
+}
+
+function bisaLihatAcara(user, acara) {
+  if (!user || !acara) return false;
+  if (user.peran === CONFIG.ROLES.SUPER_ADMIN || user.peran === CONFIG.ROLES.VIEWER) return true;
+  if (user.peran === CONFIG.ROLES.ADMIN_DESA) return !acara.desa || acara.desa === user.desa;
+  if (user.peran === CONFIG.ROLES.ADMIN_KELOMPOK) {
+    if (!acara.desa) return true;
+    return acara.desa === user.desa && (!acara.kelompok || acara.kelompok === user.kelompok);
+  }
+  return false;
+}
+
+/**
+ * Siapa yang boleh mengubah acara. Acara daerah hanya Admin Respati.
+ * Acara desa hanya Admin Desa itu. Acara kelompok hanya Admin Kelompok itu.
+ */
+function bisaKelolaAcara(user, acara) {
+  if (!user || !acara) return false;
+  if (user.peran === CONFIG.ROLES.SUPER_ADMIN) return !acara.desa;
+  if (user.peran === CONFIG.ROLES.ADMIN_DESA) return acara.desa === user.desa && !acara.kelompok;
+  if (user.peran === CONFIG.ROLES.ADMIN_KELOMPOK) {
+    return acara.desa === user.desa && acara.kelompok === user.kelompok;
+  }
+  return false;
+}
+
+function labelLingkupAcara(acara) {
+  if (!acara || !acara.desa) return 'Daerah';
+  if (!acara.kelompok) return `Desa ${acara.desa}`;
+  return `Kelompok ${acara.kelompok}, Desa ${acara.desa}`;
+}
+
 function listAcara(user) {
   const db = getDb();
-  // Admin desa/kelompok hanya melihat hitungan wilayahnya sendiri.
-  const scope = scopeGenerusWhere(user);
-  const totalAktif = db
-    .prepare(`SELECT COUNT(*) AS c FROM generus WHERE aktif = 1 AND ${scope.clause}`)
-    .get(...scope.params).c;
+  const scopeUser = scopeGenerusWhere(user);
+  const terlihat = syaratAcaraTerlihat(user);
   const rows = db
-    .prepare(
-      `SELECT a.*,
-        (SELECT COUNT(*) FROM presensi p
-         WHERE p.acara_id = a.id
-           AND p.generus_id IN (SELECT id FROM generus WHERE ${scope.clause})) AS hadir
-       FROM acara a ORDER BY a.tanggal DESC, a.id DESC`
-    )
-    .all(...scope.params);
-  return rows.map((row) => ({ ...row, totalAktif }));
+    .prepare(`SELECT a.* FROM acara a WHERE ${terlihat.clause} ORDER BY a.tanggal DESC, a.id DESC`)
+    .all(...terlihat.params);
+  return rows.map((row) => {
+    const scope = gabungSyarat(scopeUser, syaratGenerusAcara(row));
+    const totalAktif = db
+      .prepare(`SELECT COUNT(*) AS c FROM generus WHERE aktif = 1 AND ${scope.clause}`)
+      .get(...scope.params).c;
+    const hadir = db
+      .prepare(
+        `SELECT COUNT(*) AS c FROM presensi p
+         WHERE p.acara_id = ? AND p.generus_id IN (SELECT id FROM generus WHERE ${scope.clause})`
+      )
+      .get(row.id, ...scope.params).c;
+    return {
+      ...row,
+      totalAktif,
+      hadir,
+      bisaKelola: bisaKelolaAcara(user, row),
+      lingkupLabel: labelLingkupAcara(row),
+    };
+  });
 }
 
 function getAcara(id) {
@@ -50,6 +140,15 @@ function normalJam(value) {
   return `${String(jam).padStart(2, '0')}:${String(menit).padStart(2, '0')}`;
 }
 
+/** Lingkup acara ditentukan dari peran pembuat, bukan dari isian form. */
+function lingkupPembuat(user) {
+  if (user.peran === CONFIG.ROLES.ADMIN_DESA) return { desa: user.desa || null, kelompok: null };
+  if (user.peran === CONFIG.ROLES.ADMIN_KELOMPOK) {
+    return { desa: user.desa || null, kelompok: user.kelompok || null };
+  }
+  return { desa: null, kelompok: null };
+}
+
 function createAcara(user, input) {
   const db = getDb();
   const nama = trimStr(input.nama);
@@ -59,10 +158,25 @@ function createAcara(user, input) {
   if (!nama) throw new Error('Nama acara wajib diisi.');
   if (!tanggal) throw new Error('Tanggal acara wajib diisi.');
   if (trimStr(input.jamMulai) && !jamMulai) throw new Error('Jam mulai tidak valid. Contoh: 19:30.');
+  const lingkup = lingkupPembuat(user);
+  if (user.peran === CONFIG.ROLES.ADMIN_DESA && !lingkup.desa) {
+    throw new Error('Akun Admin Desa belum punya desa. Hubungi Admin Respati.');
+  }
+  if (user.peran === CONFIG.ROLES.ADMIN_KELOMPOK && (!lingkup.desa || !lingkup.kelompok)) {
+    throw new Error('Akun Admin Kelompok belum punya desa dan kelompok. Hubungi Admin Respati.');
+  }
   const info = db
-    .prepare('INSERT INTO acara (nama, tanggal, jam_mulai, lokasi, aktif, dibuat_pada, dibuat_oleh) VALUES (?, ?, ?, ?, 1, ?, ?)')
-    .run(nama, tanggal, jamMulai, lokasi, nowIso(), user.email);
-  writeLog({ email: user.email, aksi: CONFIG.ACTIONS.CREATE, targetId: String(info.lastInsertRowid), detail: `Buat acara ${nama}` });
+    .prepare(
+      `INSERT INTO acara (nama, tanggal, jam_mulai, lokasi, desa, kelompok, aktif, dibuat_pada, dibuat_oleh)
+       VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?)`
+    )
+    .run(nama, tanggal, jamMulai, lokasi, lingkup.desa, lingkup.kelompok, nowIso(), user.email);
+  writeLog({
+    email: user.email,
+    aksi: CONFIG.ACTIONS.CREATE,
+    targetId: String(info.lastInsertRowid),
+    detail: `Buat acara ${nama} (${labelLingkupAcara(lingkup)})`,
+  });
   return Number(info.lastInsertRowid);
 }
 
@@ -70,6 +184,7 @@ function createAcara(user, input) {
 function setJamMulai(user, id, jamMulai) {
   const db = getDb();
   const acara = getAcara(id);
+  if (!bisaKelolaAcara(user, acara)) throw new Error('Acara ini bukan acara Anda. Hanya pembuatnya yang bisa mengubah.');
   const jam = normalJam(jamMulai);
   if (trimStr(jamMulai) && !jam) throw new Error('Jam mulai tidak valid. Contoh: 19:30.');
   db.prepare('UPDATE acara SET jam_mulai = ? WHERE id = ?').run(jam, acara.id);
@@ -85,6 +200,7 @@ function setJamMulai(user, id, jamMulai) {
 function setAcaraAktif(user, id, aktif) {
   const db = getDb();
   const acara = getAcara(id);
+  if (!bisaKelolaAcara(user, acara)) throw new Error('Acara ini bukan acara Anda. Hanya pembuatnya yang bisa menutup.');
   db.prepare('UPDATE acara SET aktif = ? WHERE id = ?').run(aktif ? 1 : 0, acara.id);
   writeLog({
     email: user.email,
@@ -97,6 +213,7 @@ function setAcaraAktif(user, id, aktif) {
 function deleteAcara(user, id) {
   const db = getDb();
   const acara = getAcara(id);
+  if (!bisaKelolaAcara(user, acara)) throw new Error('Acara ini bukan acara Anda. Hanya pembuatnya yang bisa menghapus.');
   db.prepare('DELETE FROM acara WHERE id = ?').run(acara.id);
   writeLog({ email: user.email, aksi: CONFIG.ACTIONS.DELETE, targetId: String(acara.id), detail: `Hapus acara ${acara.nama}` });
 }
@@ -153,6 +270,11 @@ function catatHadir(acaraId, generusId, metode, oleh) {
   const db = getDb();
   const acara = getAcara(acaraId);
   if (!acara.aktif) throw new Error('Acara ini sudah ditutup.');
+  const generus = db.prepare('SELECT id, desa, kelompok FROM generus WHERE id = ?').get(generusId);
+  if (!generus) throw new Error('Data generus tidak ditemukan.');
+  if (!dalamLingkupAcara(acara, generus)) {
+    throw new Error('Generus ini tidak termasuk dalam lingkup acara.');
+  }
   const info = db
     .prepare('INSERT OR IGNORE INTO presensi (acara_id, generus_id, waktu, metode, dicatat_oleh) VALUES (?, ?, ?, ?, ?)')
     .run(acara.id, generusId, nowIso(), metode, oleh || '');
@@ -161,7 +283,8 @@ function catatHadir(acaraId, generusId, metode, oleh) {
 
 function daftarIzin(acaraId, user) {
   const db = getDb();
-  const scope = scopeGenerusWhere(user);
+  const acara = getAcara(acaraId);
+  const scope = gabungSyarat(scopeGenerusWhere(user), syaratGenerusAcara(acara));
   return db
     .prepare(
       `SELECT i.id, i.alasan, i.status, i.waktu, i.diverifikasi_oleh, i.diverifikasi_pada,
@@ -188,9 +311,11 @@ function selisihHari(dariIso, sampaiIso) {
   return Math.round((b - a) / 86400000);
 }
 
-/** Acara yang masih dibuka, lengkap dengan status presensi dan izin generus. */
+/** Acara yang masih dibuka dan sesuai lingkup generus, lengkap dengan presensi dan izin. */
 function acaraTerbukaUntuk(generusId) {
   const db = getDb();
+  const g = db.prepare('SELECT desa, kelompok FROM generus WHERE id = ?').get(generusId);
+  if (!g) return [];
   return db
     .prepare(
       `SELECT a.*,
@@ -200,29 +325,32 @@ function acaraTerbukaUntuk(generusId) {
        LEFT JOIN presensi p ON p.acara_id = a.id AND p.generus_id = ?
        LEFT JOIN izin i ON i.acara_id = a.id AND i.generus_id = ?
        WHERE a.aktif = 1
+         AND (a.desa IS NULL OR (a.desa = ? AND (a.kelompok IS NULL OR a.kelompok = ?)))
        ORDER BY a.tanggal DESC, a.id DESC`
     )
-    .all(generusId, generusId);
+    .all(generusId, generusId, g.desa || '', g.kelompok || '');
 }
 
+/**
+ * Ajukan izin. Satu generus hanya bisa mengisi izin satu kali per acara.
+ * Perubahan setelah dikirim harus lewat Admin Respati.
+ */
 function ajukanIzin(acaraId, generusId, alasan) {
   const db = getDb();
   const acara = getAcara(acaraId);
   if (!acara.aktif) throw new Error('Acara ini sudah ditutup. Izin tidak bisa diajukan.');
+  const generus = db.prepare('SELECT id, desa, kelompok FROM generus WHERE id = ?').get(generusId);
+  if (!generus || !dalamLingkupAcara(acara, generus)) {
+    throw new Error('Acara ini bukan untuk wilayah Anda.');
+  }
   const isi = trimStr(alasan);
   if (!isi) throw new Error('Alasan izin wajib diisi.');
   if (isi.length > 300) throw new Error('Alasan izin terlalu panjang. Maksimal 300 huruf.');
   if (db.prepare('SELECT 1 FROM presensi WHERE acara_id = ? AND generus_id = ?').get(acara.id, generusId)) {
     throw new Error('Anda sudah tercatat hadir di acara ini.');
   }
-  const ada = db.prepare('SELECT * FROM izin WHERE acara_id = ? AND generus_id = ?').get(acara.id, generusId);
-  if (ada && ada.status === 'SAH') throw new Error('Izin Anda sudah disahkan Admin Respati.');
-  if (ada) {
-    db.prepare(
-      "UPDATE izin SET alasan = ?, status = 'MENUNGGU', waktu = ?, diverifikasi_oleh = NULL, diverifikasi_pada = NULL WHERE id = ?"
-    ).run(isi, nowIso(), ada.id);
-    return { baru: false };
-  }
+  const ada = db.prepare('SELECT id FROM izin WHERE acara_id = ? AND generus_id = ?').get(acara.id, generusId);
+  if (ada) throw new Error('Izin untuk acara ini sudah dikirim. Izin hanya bisa diisi satu kali.');
   db.prepare("INSERT INTO izin (acara_id, generus_id, alasan, status, waktu) VALUES (?, ?, ?, 'MENUNGGU', ?)").run(
     acara.id,
     generusId,
@@ -255,7 +383,7 @@ function putusIzin(user, acaraId, izinId, status) {
 function rekapAcara(acaraId, user) {
   const db = getDb();
   const acara = getAcara(acaraId);
-  const scope = scopeGenerusWhere(user);
+  const scope = gabungSyarat(scopeGenerusWhere(user), syaratGenerusAcara(acara));
   const hadir = db
     .prepare(
       `SELECT p.waktu, p.metode, p.dicatat_oleh, g.id, g.nama, g.desa, g.kelompok, g.kelas
@@ -274,14 +402,11 @@ function rekapAcara(acaraId, user) {
     )
     .all(acara.id, ...scope.params);
   const totalAktif = hadir.length + belum.length;
-  // Kehadiran per jenis kelamin, memakai lingkup wilayah yang sama.
+  // Kehadiran per jenis kelamin, memakai lingkup yang sama.
   const perJenisKelamin = {};
   for (const jk of ['Laki-Laki', 'Perempuan']) {
     const total = db
-      .prepare(
-        `SELECT COUNT(*) AS c FROM generus
-         WHERE aktif = 1 AND jenis_kelamin = ? AND ${scope.clause}`
-      )
+      .prepare(`SELECT COUNT(*) AS c FROM generus WHERE aktif = 1 AND jenis_kelamin = ? AND ${scope.clause}`)
       .get(jk, ...scope.params).c;
     const hadirJk = db
       .prepare(
@@ -307,6 +432,8 @@ function rekapAcara(acaraId, user) {
     totalAktif,
     persen: totalAktif ? Math.round((hadir.length / totalAktif) * 100) : 0,
     perJenisKelamin,
+    bisaKelola: bisaKelolaAcara(user, acara),
+    lingkupLabel: labelLingkupAcara(acara),
   };
 }
 
@@ -393,6 +520,166 @@ function rekapCsv(acaraId, user) {
   return { nama: `Presensi ${data.acara.nama} ${data.acara.tanggal}.csv`, isi: `\uFEFF${teks}` };
 }
 
+// ---------- Laporan kehadiran tahunan ----------
+
+function tahunTersedia(user) {
+  const db = getDb();
+  const terlihat = syaratAcaraTerlihat(user);
+  const rows = db
+    .prepare(
+      `SELECT DISTINCT substr(a.tanggal, 1, 4) AS tahun FROM acara a
+       WHERE ${terlihat.clause} ORDER BY tahun DESC`
+    )
+    .all(...terlihat.params);
+  const tahunIni = String(new Date().getFullYear());
+  const daftar = rows.map((row) => row.tahun).filter(Boolean);
+  if (!daftar.includes(tahunIni)) daftar.push(tahunIni);
+  return daftar.sort((a, b) => Number(b) - Number(a));
+}
+
+/** Acara dalam satu tahun yang sudah lewat, terlihat oleh user. */
+function acaraTahun(user, tahun) {
+  const db = getDb();
+  const terlihat = syaratAcaraTerlihat(user);
+  return db
+    .prepare(
+      `SELECT a.* FROM acara a
+       WHERE substr(a.tanggal, 1, 4) = ? AND a.tanggal <= ? AND ${terlihat.clause}
+       ORDER BY a.tanggal ASC, a.id ASC`
+    )
+    .all(String(tahun), hariIniIso(), ...terlihat.params);
+}
+
+const kunciPresensi = (acaraId, generusId) => `${acaraId}|${generusId}`;
+
+function muatCatatan(acaraIds) {
+  const db = getDb();
+  const hadir = new Set();
+  const izinSah = new Set();
+  if (!acaraIds.length) return { hadir, izinSah };
+  const tanda = acaraIds.map(() => '?').join(',');
+  for (const row of db
+    .prepare(`SELECT acara_id, generus_id FROM presensi WHERE acara_id IN (${tanda})`)
+    .all(...acaraIds)) {
+    hadir.add(kunciPresensi(row.acara_id, row.generus_id));
+  }
+  for (const row of db
+    .prepare(`SELECT acara_id, generus_id FROM izin WHERE status = 'SAH' AND acara_id IN (${tanda})`)
+    .all(...acaraIds)) {
+    izinSah.add(kunciPresensi(row.acara_id, row.generus_id));
+  }
+  return { hadir, izinSah };
+}
+
+/**
+ * Persentase kehadiran setiap generus pada satu tahun.
+ * Hadir = presensi. Izin sah = tidak dihitung alpa. Persen = hadir / total acara.
+ */
+function rekapTahunan(user, tahun) {
+  const db = getDb();
+  const tahunPilih = String(tahun || new Date().getFullYear());
+  const scopeUser = scopeGenerusWhere(user);
+  const generus = db
+    .prepare(
+      `SELECT id, nama, desa, kelompok, kelas FROM generus
+       WHERE aktif = 1 AND ${scopeUser.clause} ORDER BY nama ASC`
+    )
+    .all(...scopeUser.params);
+  const acara = acaraTahun(user, tahunPilih);
+  const catatan = muatCatatan(acara.map((a) => a.id));
+  const peta = new Map(
+    generus.map((g) => [
+      g.id,
+      { ...g, hadir: 0, izin: 0, alpa: 0, total: 0, persen: 0, acaraAlpa: [] },
+    ])
+  );
+  for (const a of acara) {
+    for (const g of generus) {
+      if (!dalamLingkupAcara(a, g)) continue;
+      const item = peta.get(g.id);
+      item.total += 1;
+      if (catatan.hadir.has(kunciPresensi(a.id, g.id))) item.hadir += 1;
+      else if (catatan.izinSah.has(kunciPresensi(a.id, g.id))) item.izin += 1;
+      else {
+        item.alpa += 1;
+        item.acaraAlpa.push({ id: a.id, nama: a.nama, tanggal: a.tanggal });
+      }
+    }
+  }
+  const rows = [...peta.values()].map((item) => ({
+    ...item,
+    persen: item.total ? Math.round((item.hadir / item.total) * 100) : 0,
+  }));
+  const jumlahAcara = acara.length;
+  const totalHadir = rows.reduce((n, r) => n + r.hadir, 0);
+  const totalSlot = rows.reduce((n, r) => n + r.total, 0);
+  return {
+    tahun: tahunPilih,
+    tahunTersedia: tahunTersedia(user),
+    jumlahAcara,
+    rows,
+    ringkasan: {
+      generus: rows.length,
+      totalHadir,
+      persen: totalSlot ? Math.round((totalHadir / totalSlot) * 100) : 0,
+      rataRata: rows.length ? Math.round(rows.reduce((n, r) => n + r.persen, 0) / rows.length) : 0,
+      diBawah50: rows.filter((r) => r.persen < 50).length,
+    },
+    dibuatPada: new Date().toLocaleString('id-ID', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    }),
+  };
+}
+
+/**
+ * Generus yang tidak hadir 3 kali berturut-turut pada acara terakhir.
+ * Izin sah tidak dihitung alpa.
+ */
+function tindakLanjut(user, batas = 3) {
+  const db = getDb();
+  const scopeUser = scopeGenerusWhere(user);
+  const generus = db
+    .prepare(`SELECT id, nama, desa, kelompok, kelas FROM generus WHERE aktif = 1 AND ${scopeUser.clause} ORDER BY nama ASC`)
+    .all(...scopeUser.params);
+  const terlihat = syaratAcaraTerlihat(user);
+  const acara = db
+    .prepare(
+      `SELECT a.* FROM acara a WHERE a.tanggal <= ? AND ${terlihat.clause}
+       ORDER BY a.tanggal ASC, a.id ASC`
+    )
+    .all(hariIniIso(), ...terlihat.params);
+  const catatan = muatCatatan(acara.map((a) => a.id));
+  const rows = [];
+  for (const g of generus) {
+    const ikut = acara.filter((a) => dalamLingkupAcara(a, g));
+    if (ikut.length < batas) continue;
+    const terakhir = ikut.slice(-batas);
+    const alpaSemua = terakhir.every(
+      (a) => !catatan.hadir.has(kunciPresensi(a.id, g.id)) && !catatan.izinSah.has(kunciPresensi(a.id, g.id))
+    );
+    if (!alpaSemua) continue;
+    const tahunIni = String(new Date().getFullYear());
+    const ikutTahun = ikut.filter((a) => a.tanggal.startsWith(tahunIni));
+    const hadirTahun = ikutTahun.filter((a) => catatan.hadir.has(kunciPresensi(a.id, g.id))).length;
+    const hadirSemua = ikut.filter((a) => catatan.hadir.has(kunciPresensi(a.id, g.id)));
+    const terakhirHadir = hadirSemua.length ? hadirSemua[hadirSemua.length - 1].tanggal : null;
+    rows.push({
+      ...g,
+      totalTahun: ikutTahun.length,
+      hadirTahun,
+      persenTahun: ikutTahun.length ? Math.round((hadirTahun / ikutTahun.length) * 100) : 0,
+      terakhirHadir,
+      acaraAlpa: terakhir.map((a) => ({ id: a.id, nama: a.nama, tanggal: a.tanggal })),
+    });
+  }
+  rows.sort((a, b) => (a.terakhirHadir || '').localeCompare(b.terakhirHadir || '') || a.nama.localeCompare(b.nama, 'id'));
+  return { batas, rows, jumlah: rows.length };
+}
+
 module.exports = {
   listAcara,
   getAcara,
@@ -417,4 +704,10 @@ module.exports = {
   pengingatAcara,
   setJamMulai,
   normalJam,
+  bisaLihatAcara,
+  bisaKelolaAcara,
+  labelLingkupAcara,
+  rekapTahunan,
+  tahunTersedia,
+  tindakLanjut,
 };

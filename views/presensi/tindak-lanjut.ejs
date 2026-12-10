@@ -1,0 +1,107 @@
+<%- include('../partials/head', { title }) %>
+<%
+  const tanggal = (iso) => iso ? new Date(iso + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : '—';
+  const perDesa = {};
+  data.rows.forEach((r) => {
+    const label = r.desa || 'Belum diisi';
+    perDesa[label] = (perDesa[label] || 0) + 1;
+  });
+  const ringkasDesa = Object.keys(perDesa)
+    .map((label) => ({ label, jumlah: perDesa[label] }))
+    .sort((a, b) => b.jumlah - a.jumlah || a.label.localeCompare(b.label, 'id'));
+  const maks = ringkasDesa.reduce((n, x) => Math.max(n, x.jumlah), 1);
+%>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <a class="btn btn-sm btn-outline-secondary tombol-kembali" href="/presensi"><i class="bi bi-arrow-left"></i> Presensi acara</a>
+    <h1 class="h4 mb-0 mt-1">Tindak Lanjut Kehadiran</h1>
+    <p class="small text-secondary mb-0">
+      Generus yang tidak hadir <%= data.batas %> kali berturut-turut pada acara terakhir di wilayahnya.
+      Izin yang disahkan tidak dihitung alpa.
+    </p>
+  </div>
+  <a class="btn btn-outline-secondary btn-sm" href="/presensi/rekap-tahunan"><i class="bi bi-file-earmark-bar-graph"></i> Rekap tahunan</a>
+</div>
+
+<div class="row g-3">
+  <div class="col-12 col-lg-4">
+    <div class="card kartu-panel h-100"><div class="card-body">
+      <div class="small text-secondary">Jumlah generus</div>
+      <div class="angka text-danger"><%= data.jumlah %></div>
+      <div class="small text-secondary mb-3">perlu dihubungi atau dikunjungi</div>
+      <% if (ringkasDesa.length) { %>
+        <ul class="rincian-angka">
+          <% ringkasDesa.forEach((item) => { %>
+            <li>
+              <span class="rincian-nama"><%= item.label %></span>
+              <span class="rincian-bar"><span style="width:<%= Math.round((item.jumlah / maks) * 100) %>%"></span></span>
+              <span class="rincian-jumlah"><%= item.jumlah %></span>
+            </li>
+          <% }) %>
+        </ul>
+      <% } else { %>
+        <p class="text-secondary small mb-0">Tidak ada data.</p>
+      <% } %>
+    </div></div>
+  </div>
+
+  <div class="col-12 col-lg-8">
+    <div class="card kartu-panel h-100"><div class="card-body">
+      <h2 class="h6 mb-2">Cara membaca</h2>
+      <ul class="small text-secondary mb-0">
+        <li>Daftar memakai acara yang sudah lewat dan berlaku untuk generus itu (daerah, desa, atau kelompoknya).</li>
+        <li>Bila generus tidak hadir dan tidak punya izin sah pada <%= data.batas %> acara terakhir, namanya muncul di sini.</li>
+        <li>Persentase tahun ini = hadir dibagi jumlah acara tahun ini di wilayahnya.</li>
+        <li>Klik nama generus untuk membuka data dan nomor HP. Klik nama acara untuk membuka rekap acara.</li>
+      </ul>
+    </div></div>
+  </div>
+</div>
+
+<div class="card kartu-panel mt-3">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Nama dan ID</th>
+          <th>Desa / Kelompok</th>
+          <th>Kehadiran tahun ini</th>
+          <th>Terakhir hadir</th>
+          <th>Acara yang tidak dihadiri</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (!data.rows.length) { %>
+          <tr><td colspan="5" class="text-center py-4 text-secondary">Tidak ada generus yang tidak hadir <%= data.batas %> kali berturut-turut. Semua aman.</td></tr>
+        <% } %>
+        <% data.rows.forEach((r) => { %>
+          <tr>
+            <td>
+              <div class="fw-semibold"><a class="text-decoration-none" href="/generus/<%= encodeURIComponent(r.id) %>"><%= r.nama %></a></div>
+              <div class="small text-secondary"><%= r.id %></div>
+            </td>
+            <td class="small"><%= r.desa || '—' %> / <%= r.kelompok || '—' %></td>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <div class="progress flex-grow-1" role="progressbar" aria-label="Kehadiran tahun ini" aria-valuenow="<%= r.persenTahun %>" aria-valuemin="0" aria-valuemax="100" style="height:6px;min-width:70px">
+                  <div class="progress-bar bg-danger" style="width:<%= r.persenTahun %>%"></div>
+                </div>
+                <span class="small fw-semibold"><%= r.persenTahun %>%</span>
+              </div>
+              <div class="small text-secondary"><%= r.hadirTahun %> dari <%= r.totalTahun %> acara</div>
+            </td>
+            <td class="small"><%= r.terakhirHadir ? tanggal(r.terakhirHadir) : 'Belum pernah' %></td>
+            <td class="small">
+              <% r.acaraAlpa.forEach((a) => { %>
+                <div><a class="text-decoration-none" href="/presensi/<%= a.id %>"><%= a.nama %></a> · <%= tanggal(a.tanggal) %></div>
+              <% }) %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<%- include('../partials/foot') %>

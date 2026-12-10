@@ -49,6 +49,54 @@
 </div>
 
 <div class="row g-3 mt-1">
+  <div class="col-12">
+    <div class="card kartu-panel h-100"><div class="card-body">
+      <div class="kepala-grafik">
+        <div>
+          <h2 class="h6 mb-0"><i class="bi bi-person-exclamation text-danger"></i> Tindak Lanjut Kehadiran</h2>
+          <span class="small text-secondary">Generus yang tidak hadir <%= data.tindakLanjut.batas %> kali berturut-turut pada acara terakhir. Izin sah tidak dihitung alpa.</span>
+        </div>
+        <a class="btn btn-sm btn-outline-secondary" href="/presensi/tindak-lanjut">Lihat detail</a>
+      </div>
+      <div class="row g-3 align-items-center">
+        <div class="col-12 col-lg-3">
+          <div class="angka text-danger"><%= data.tindakLanjut.jumlah %></div>
+          <div class="small text-secondary">generus perlu ditindaklanjuti</div>
+          <a class="btn btn-teal btn-sm mt-2" href="/presensi/tindak-lanjut">Buka daftar <i class="bi bi-arrow-right"></i></a>
+        </div>
+        <div class="col-12 col-lg-4">
+          <% if (data.tindakLanjut.perDesa.length) { %>
+            <div class="grafik"><canvas id="grafik-tindak"></canvas></div>
+          <% } else { %>
+            <p class="text-secondary small mb-0">Tidak ada generus yang tidak hadir 3 kali berturut-turut.</p>
+          <% } %>
+        </div>
+        <div class="col-12 col-lg-5">
+          <% if (data.tindakLanjut.daftar.length) { %>
+            <ul class="list-unstyled mb-0">
+              <% data.tindakLanjut.daftar.forEach((u) => { %>
+                <li class="d-flex justify-content-between border-bottom py-2 small">
+                  <a class="text-decoration-none" href="/generus/<%= encodeURIComponent(u.id) %>"><%= u.nama %></a>
+                  <span class="text-secondary text-end">
+                    <%= u.desa || '—' %> / <%= u.kelompok || '—' %><br>
+                    Hadir tahun ini <%= u.hadirTahun %> dari <%= u.totalTahun %> (<%= u.persenTahun %>%)
+                  </span>
+                </li>
+              <% }) %>
+            </ul>
+            <% if (data.tindakLanjut.jumlah > data.tindakLanjut.daftar.length) { %>
+              <div class="small text-secondary mt-2">Tampil <%= data.tindakLanjut.daftar.length %> dari <%= data.tindakLanjut.jumlah %>. Buka detail untuk daftar lengkap.</div>
+            <% } %>
+          <% } else { %>
+            <p class="text-secondary small mb-0">Semua generus hadir atau izin pada acara terakhir.</p>
+          <% } %>
+        </div>
+      </div>
+    </div></div>
+  </div>
+</div>
+
+<div class="row g-3 mt-1">
   <div class="col-12 col-lg-6">
     <div class="card kartu-panel h-100"><div class="card-body">
       <div class="kepala-grafik">
@@ -236,6 +284,7 @@
   grafik('grafik-kelompok', 'bar', <%- JSON.stringify(data.perKelompok) %>, true);
   grafik('grafik-usia', 'bar', <%- JSON.stringify(data.perRentangUsia) %>);
   grafik('grafik-status', 'doughnut', <%- JSON.stringify(data.perStatus) %>);
+  grafik('grafik-tindak', 'bar', <%- JSON.stringify(data.tindakLanjut.perDesa) %>, true);
 </script>
 
 <%- include('partials/foot') %>

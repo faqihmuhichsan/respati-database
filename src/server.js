@@ -151,6 +151,9 @@ app.use((err, req, res, next) => {
   });
 });
 getDb();
+// Akun generus tanpa data generus tidak bisa login. Hapus supaya hitungan akun benar.
+const akunTerbuang = require('./services/authService').bersihkanAkunGenerusTanpaData();
+if (akunTerbuang) console.log(`${akunTerbuang} akun generus tanpa data dihapus.`);
 app.listen(CONFIG.PORT, '0.0.0.0', () => {
   console.log(`${CONFIG.APP_NAME} berjalan di http://127.0.0.1:${CONFIG.PORT}`);
   // Isi penanda password awal di latar belakang. Hasilnya muncul di Kelola Pengguna.

@@ -266,6 +266,24 @@ async function createGenerusAccounts() {
   return { dibuat, belumPunya: rows.length };
 }
 
+/**
+ * Hapus akun generus yang data generusnya sudah tidak ada.
+ * Akun seperti ini tidak bisa login dan membuat hitungan akun lebih dari data.
+ * Aman dijalankan berulang kali.
+ */
+function bersihkanAkunGenerusTanpaData() {
+  const db = getDb();
+  const info = db
+    .prepare(
+      `DELETE FROM pengguna
+       WHERE peran = ?
+         AND (generus_id IS NULL OR generus_id = ''
+              OR generus_id NOT IN (SELECT id FROM generus))`
+    )
+    .run(CONFIG.ROLES.GENERUS);
+  return info.changes || 0;
+}
+
 function setUserActive(userId, aktif) {
   const db = getDb();
   db.prepare('UPDATE pengguna SET aktif = ?, diubah_pada = ? WHERE id = ?').run(aktif ? 1 : 0, nowIso(), userId);
@@ -343,6 +361,7 @@ module.exports = {
   setUserActive,
   findUserByLogin,
   createGenerusAccounts,
+  bersihkanAkunGenerusTanpaData,
   passwordAwalGenerus,
   masihPasswordBawaan,
   hitungPasswordBawaan,

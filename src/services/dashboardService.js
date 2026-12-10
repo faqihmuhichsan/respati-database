@@ -5,6 +5,7 @@ const { getDb } = require('../db');
 const { CONFIG } = require('../config');
 const { scopeGenerusWhere } = require('./authService');
 const { mapRow } = require('./generusService');
+const { tindakLanjut } = require('./presensiService');
 
 function labelLingkup(user) {
   if (!user) return '';
@@ -75,6 +76,14 @@ function getDashboard(user) {
     if (!CONFIG.KELAS_ORDER.includes(item.label)) perKelasRinci.push(item);
   }
 
+  // Generus yang tidak hadir 3 kali berturut-turut, untuk tindak lanjut.
+  const lanjut = tindakLanjut(user);
+  const perDesa = {};
+  for (const row of lanjut.rows) {
+    const label = row.desa || 'Belum diisi';
+    perDesa[label] = (perDesa[label] || 0) + 1;
+  }
+
   return {
     total: jumlah,
     aktif: active.length,
@@ -93,6 +102,14 @@ function getDashboard(user) {
       jumlah: birthdays.length,
       daftar: birthdays.slice(0, 12),
       semua: birthdays,
+    },
+    tindakLanjut: {
+      batas: lanjut.batas,
+      jumlah: lanjut.jumlah,
+      daftar: lanjut.rows.slice(0, 8),
+      perDesa: Object.keys(perDesa)
+        .map((label) => ({ label, jumlah: perDesa[label] }))
+        .sort((a, b) => b.jumlah - a.jumlah || a.label.localeCompare(b.label, 'id')),
     },
     lingkup: labelLingkup(user),
     diperbaruiPada: new Date().toISOString(),
