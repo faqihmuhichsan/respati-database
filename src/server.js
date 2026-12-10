@@ -43,6 +43,7 @@ app.use('/pengguna', require('./routes/users'));
 app.use('/akun', require('./routes/akun'));
 app.use('/export', require('./routes/export'));
 app.use('/presensi', require('./routes/presensi'));
+app.use('/push', require('./routes/push'));
 
 // Nama file unduhan dari nama generus. Buang karakter yang dilarang sistem.
 function namaUnduhan(req, ext) {
@@ -140,6 +141,12 @@ app.listen(CONFIG.PORT, '0.0.0.0', () => {
   require('./services/authService')
     .lengkapiPasswordBawaan()
     .catch((err) => console.error('Gagal memeriksa password awal:', err.message));
+  // Penjadwal push notifikasi HP (H-3, H-1, 1 jam, 15 menit sebelum acara).
+  try {
+    require('./services/pushService').mulaiPenjadwal();
+  } catch (err) {
+    console.error('Penjadwal push tidak mulai:', err.message);
+  }
 });
 
 module.exports = app;

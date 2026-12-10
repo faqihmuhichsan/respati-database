@@ -3,6 +3,7 @@ const { CONFIG } = require('../config');
 const { requireAuth, requireRole, requireManageData, requireStaff, setFlash } = require('../middleware/auth');
 const { findRow } = require('../services/generusService');
 const { getUserById, masihPasswordBawaan } = require('../services/authService');
+const { pushAktif, sudahBerlangganan } = require('../services/pushService');
 const {
   listAcara,
   getAcara,
@@ -49,6 +50,9 @@ router.get('/saya', requireAuth, requireRole(CONFIG.ROLES.GENERUS), async (req, 
       riwayat: riwayatGenerus(row.id),
       acaraTerbuka: acaraTerbukaUntuk(row.id),
       pengingat: pengingatAcara(row.id),
+      pushAktif: pushAktif(),
+      pushSudah: sudahBerlangganan(row.id),
+      vapidPublicKey: CONFIG.VAPID_PUBLIC_KEY || '',
     });
   } catch (err) {
     return next(err);

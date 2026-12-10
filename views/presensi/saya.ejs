@@ -16,6 +16,26 @@
   </div>
 </div>
 
+<% if (typeof pushAktif !== 'undefined' && pushAktif) { %>
+  <div class="card kartu-panel mb-3" id="panel-push">
+    <div class="card-body">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+          <h2 class="h6 mb-1"><i class="bi bi-bell"></i> Push notifikasi HP</h2>
+          <p class="small text-secondary mb-0">Terima pengingat H-3, H-1, 1 jam, dan 15 menit sebelum acara langsung di HP, walau aplikasi tertutup.</p>
+        </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-teal btn-sm" id="btn-push-aktif" type="button"><i class="bi bi-bell-fill"></i> Aktifkan notifikasi</button>
+          <button class="btn btn-outline-secondary btn-sm d-none" id="btn-push-mati" type="button">Matikan di HP ini</button>
+        </div>
+      </div>
+      <div class="small mt-2" id="status-push">
+        <% if (typeof pushSudah !== 'undefined' && pushSudah) { %>Notifikasi di HP ini sudah aktif di server.<% } else { %>Belum aktif. Tekan tombol di atas, lalu izinkan notifikasi dari browser.<% } %>
+      </div>
+    </div>
+  </div>
+<% } %>
+
 <% if (pengingat && pengingat.length) { %>
   <div class="card kartu-panel border-warning mb-3">
     <div class="card-body">
@@ -169,6 +189,88 @@
     }
     tick();
     setInterval(tick, 1000);
+  })();
+</script>
+
+<script>
+  (function () {
+    var vapidKey = '<%= typeof vapidPublicKey !== "undefined" ? vapidPublicKey : "" %>';
+    var btnAktif = document.getElementById('btn-push-aktif');
+    var btnMati = document.getElementById('btn-push-mati');
+    var statusEl = document.getElementById('status-push');
+    if (!btnAktif || !vapidKey) return;
+    function urlBase64ToUint8Array(base64String) {
+      var padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+      var base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+      var raw = window.atob(base64);
+      var arr = new Uint8Array(raw.length);
+      for (var i = 0; i < raw.length; i++) arr[i] = raw.charCodeAt(i);
+      return arr;
+    }
+    function setStatus(teks, ok) {
+      if (!statusEl) return;
+      statusEl.textContent = teks;
+      statusEl.className = 'small mt-2 ' + (ok ? 'text-success' : 'text-secondary');
+    }
+    function tampilAktif() {
+      btnAktif.classList.add('d-none');
+      btnMati.classList.remove('d-none');
+    }
+    function tampilBelum() {
+      btnAktif.classList.remove('d-none');
+      btnMati.classList.add('d-none');
+    }
+    if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+      setStatus('Browser HP ini tidak mendukung push notifikasi.', false);
+      btnAktif.disabled = true;
+      return;
+    }
+    navigator.serviceWorker.ready.then(function (reg) {
+      return reg.pushManager.getSubscription();
+    }).then(function (sub) {
+      if (sub) tampilAktif();
+    }).catch(function () {});
+    btnAktif.addEventListener('click', function () {
+      btnAktif.disabled = true;
+      setStatus('Meminta izin notifikasi...', false);
+      navigator.serviceWorker.ready.then(function (reg) {
+        return reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(vapidKey),
+        });
+      }).then(function (sub) {
+        return fetch('/push/langganan', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(sub.toJSON()),
+        }).then(function (r) { return r.json(); }).then(function (d) {
+          if (!d.ok) throw new Error(d.pesan || 'Gagal menyimpan langganan.');
+          tampilAktif();
+          setStatus('Notifikasi aktif. Pengingat akan datang ke HP ini.', true);
+        });
+      }).catch(function (err) {
+        btnAktif.disabled = false;
+        setStatus('Gagal mengaktifkan: ' + (err && err.message ? err.message : err) + '. Coba lagi atau izinkan notifikasi di pengaturan browser.', false);
+      });
+    });
+    btnMati.addEventListener('click', function () {
+      navigator.serviceWorker.ready.then(function (reg) {
+        return reg.pushManager.getSubscription();
+      }).then(function (sub) {
+        if (!sub) { tampilBelum(); return null; }
+        var endpoint = sub.endpoint;
+        return fetch('/push/langganan/hapus', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ endpoint: endpoint }),
+        }).then(function () { return sub.unsubscribe(); });
+      }).then(function () {
+        tampilBelum();
+        setStatus('Notifikasi di HP ini dimatikan.', false);
+      }).catch(function () {
+        setStatus('Gagal mematikan notifikasi. Coba lagi.', false);
+      });
+    });
   })();
 </script>
 

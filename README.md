@@ -105,7 +105,11 @@ bukan data presensi.
 pada H-3, H-1, dan hari-H bila generus belum hadir dan izinnya belum disahkan. Bila jam mulai diisi,
 terdapat teks "menit lagi" dalam 60 menit terakhir sebelum acara dan 2 jam setelahnya. Pada 15 menit
 terakhir sebelum acara tampil hitung mundur berjalan (menit:detik) yang diperbarui tiap detik.
-Pengingat ini muncul di dalam aplikasi; push saat aplikasi tertutup belum ada.
+
+**Push notifikasi HP.** Generus dapat menekan **Aktifkan notifikasi** di Presensi Saya. Setelah izin
+diberikan, server mengirim notifikasi H-3, H-1, 1 jam sebelum, dan 15 menit sebelum acara. Notifikasi
+tidak dikirim bila generus sudah hadir atau izinnya sudah disahkan. Fitur ini perlu VAPID key di server
+(`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`) dan browser yang mendukung push.
 
 **Izin tidak hadir.** Generus yang tidak bisa hadir membuka **Presensi Saya**, lalu mengisi alasan izin
 pada acara yang masih dibuka. Izin berstatus *Menunggu*. Admin Respati mengesahkannya di halaman acara

@@ -129,6 +129,32 @@ function migrate(database) {
 
     CREATE INDEX IF NOT EXISTS idx_izin_acara ON izin(acara_id);
     CREATE INDEX IF NOT EXISTS idx_izin_generus ON izin(generus_id);
+
+    -- Langganan push notifikasi HP per generus (web push).
+    CREATE TABLE IF NOT EXISTS push_langganan (
+      endpoint TEXT PRIMARY KEY,
+      generus_id TEXT NOT NULL,
+      p256dh TEXT NOT NULL,
+      auth TEXT NOT NULL,
+      dibuat_pada TEXT NOT NULL,
+      terakhir_dipakai TEXT,
+      FOREIGN KEY (generus_id) REFERENCES generus(id) ON DELETE CASCADE
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_push_generus ON push_langganan(generus_id);
+
+    -- Catatan pengingat yang sudah dikirim, supaya tidak terkirim dua kali.
+    CREATE TABLE IF NOT EXISTS push_terkirim (
+      acara_id INTEGER NOT NULL,
+      generus_id TEXT NOT NULL,
+      jenis TEXT NOT NULL,
+      waktu_kirim TEXT NOT NULL,
+      PRIMARY KEY (acara_id, generus_id, jenis),
+      FOREIGN KEY (acara_id) REFERENCES acara(id) ON DELETE CASCADE,
+      FOREIGN KEY (generus_id) REFERENCES generus(id) ON DELETE CASCADE
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_push_terkirim_acara ON push_terkirim(acara_id);
   `);
 
   // Kolom baru untuk database lama: tambah hanya bila belum ada.

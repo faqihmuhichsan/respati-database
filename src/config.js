@@ -37,6 +37,11 @@ const CONFIG = {
   // QR acara berganti setiap jendela waktu ini (detik).
   PRESENSI_WINDOW_SECONDS: 30,
 
+  // Kunci publik/pribadi untuk web push. Dibuat lewat scripts/buat-vapid.js
+  VAPID_PUBLIC_KEY: process.env.VAPID_PUBLIC_KEY || '',
+  VAPID_PRIVATE_KEY: process.env.VAPID_PRIVATE_KEY || '',
+  VAPID_SUBJECT: process.env.VAPID_SUBJECT || 'mailto:respatidatabase@gmail.com',
+
   // Satu sumber label peran untuk semua halaman.
   ROLE_LABELS: {
     SUPER_ADMIN: 'Admin Respati',
