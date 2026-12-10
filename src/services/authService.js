@@ -1,62 +1,56 @@
 'use strict';
 const { getDb } = require('../db');
-const db = () => getDb();
 
+const cek = () => getDb();
+
+// Login dari halaman masuk. Mendukung email dan ID generus.
+// Menolak akun atau data generus yang nonaktif dengan pesan yang jelas.
 async function verifyLoginAsync(identifier, password) {
   if (!identifier || !password) return null;
 
-  const where =
-    identifier.includes('@') ?
-      'email = ?' :
-      'id_generus = ?';
-  const user = db
+  const where = identifier.includes('@') ? 'email = ?' : 'id_generus = ?';
+  const user = cek()
     .prepare(`SELECT * FROM pengguna WHERE ${where} AND aktif = 1`)
     .get(identifier);
 
   if (!user) return null;
 
-  // Cek aktivasi pengguna
-  const aktifUser = Number(user.aktif) === 1;
-  if (!aktifUser) {
+  if (Number(user.aktif) !== 1) {
     return {
       user,
       pesan: 'Akun Anda nonaktif. Hubungi admin respati.',
-      aktif: false
+      aktif: false,
     };
   }
 
   const cocok = (password === user.password);
   if (!cocok) return null;
 
-  const rowGenerus =
-    identifier.includes('@') ?
-      db.prepare('SELECT * FROM generus WHERE nokartu = ?').get(user.email) :
-      db.prepare('SELECT * FROM generus WHERE nokartu = ?').get(identifier);
+  const rowGenerus = identifier.includes('@') ?
+    cek().prepare('SELECT * FROM generus WHERE nokartu = ?').get(user.email) :
+    cek().prepare('SELECT * FROM generus WHERE nokartu = ?').get(identifier);
 
   if (!rowGenerus) {
     return {
       user,
       pesan: 'Data generus untuk akun ini sudah tidak terdaftar. Hubungi admin respati.',
-      aktif: false
+      aktif: false,
     };
   }
 
-  const aktifGenerus = Number(rowGenerus.aktif) === 1;
-  if (!aktifGenerus) {
+  if (Number(rowGenerus.aktif) !== 1) {
     return {
       user,
       pesan: 'Data generus untuk akun ini sudah tidak terdaftar. Hubungi admin respati.',
-      aktif: false
+      aktif: false,
     };
   }
 
   return { user, aktif: true };
 }
 
-// Login lama yang dipanggil router/auth.js. Mendukung login email dan ID generus,
-// dan menolak akun atau generus yang nonaktif dengan pesan yang jelas.
-// Login yang dipanggil router/auth.js. Mendukung email dan ID generus, dan
-// menolak akun atau generus yang nonaktif dengan pesan yang jelas.
+// Login yang dipanggil router/auth.js. Mengubah hasil verifyLoginAsync
+// menjadi bentuk { ok, user } atau { ok: false, reason }.
 async function verifyLogin(identifier, password) {
   if (!identifier || !password) return { ok: false, reason: 'Email dan password wajib diisi.' };
 
@@ -87,17 +81,9 @@ function sanitizeUser(user) {
 // Pastikan ada password di pengguna bawaan. Fungsi ini dipanggil saat aplikasi mulai.
 // Kalau semuanya sudah punya password, tidak ada perubahan.
 async function bootstrapInitialPasswords() {
-  const pengguna = db
-    .prepare('SELECT id_pengguna, nama, email, aktivitas FROM pengguna')
-    .all();
-  if (!pengguna.length) return 0;
-
-  const dicari = db
-    .prepare("SELECT id_pengguna FROM pengguna WHERE aktif = 1 AND (password IS NULL OR password = '') LIMIT 1")
-    .get();
-  if (!dicari) return 0;
-
-  console.log('Pengguna tanpa password ditemukan. Silakan atur ulang password lewat Kelola Pengguna.');
+  const ada = cek().prepare("SELECT id FROM pengguna WHERE aktif = 1 AND (password IS NULL OR password = '') LIMIT 1").get();
+  if (!ada) return 0;
+  console.log('Ada akun tanpa password. Silakan atur ulang password lewat Kelola Pengguna.');
   return 0;
 }
 
@@ -106,5 +92,5 @@ module.exports = {
   verifyLoginAsync,
   verifyLogin,
   verifyLoginOld,
-  sanitizeUser
+  sanitizeUser,
 };
