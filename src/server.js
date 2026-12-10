@@ -155,7 +155,7 @@ app.listen(CONFIG.PORT, '0.0.0.0', () => {
   console.log(`${CONFIG.APP_NAME} berjalan di http://127.0.0.1:${CONFIG.PORT}`);
   // Isi penanda password awal di latar belakang. Hasilnya muncul di Kelola Pengguna.
   require('./services/authService')
-    .bootstrapInitialPasswords()
+    .lengkapiPasswordBawaan()
     .catch((err) => console.error('Gagal memeriksa password awal:', err.message));
   // Penjadwal push notifikasi HP (H-3, H-1, 1 jam, 15 menit sebelum acara).
   try {
