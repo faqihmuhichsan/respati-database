@@ -1,6 +1,7 @@
 'use strict';
 const { getDb } = require('../db');
 const bcrypt = require('bcryptjs');
+const { CONFIG } = require('../config');
 
 const cek = () => getDb();
 
@@ -16,14 +17,12 @@ async function verifyLoginAsync(identifier, password) {
 
   if (!user) return null;
 
-  // Password disimpan sebagai hash bcrypt. Kode generus awal tetap diganti
-  // bila sama dengan tanggal lahir, karena password_hash disimpan ter-hash.
   const cocok = await bcrypt.compare(password, user.password_hash || '');
   if (!cocok) return null;
 
   const rowGenerus = identifier.includes('@') ?
-    cek().prepare('SELECT * FROM generus WHERE nokartu = ?').get(user.email) :
-    cek().prepare('SELECT * FROM generus WHERE nokartu = ?').get(identifier);
+    cek().prepare('SELECT * FROM generus WHERE email = ?').get(user.email) :
+    cek().prepare('SELECT * FROM generus WHERE id = ?').get(identifier);
 
   if (!rowGenerus) {
     return {
@@ -84,19 +83,43 @@ async function bootstrapInitialPasswords() {
   return 0;
 }
 
-// Dibuat atau diubah saat aplikasi mulai. Tidak menimpa password yang sudah ada.
-async function bootstrapAdminPassword() {
-  const ada = cek()
-    .prepare("SELECT id FROM pengguna WHERE aktif = 1 AND (password_hash IS NULL OR password_hash = '') LIMIT 1")
-    .get();
-  return ada ? bootstrapInitialPasswords() : 0;
+// Batasan data: generus hanya melihat data dirinya sendiri.
+// Admin desa lihat satu desa, admin kelompok lihat satu kelompok, sisanya semua.
+function scopeGenerusWhere(user) {
+  if (!user) return '1 = 0';
+  if (user.peran === CONFIG.ROLES.GENERUS) {
+    const id = user.generusId || user.username || '';
+    return id ? "id_generus = ?" : '1 = 0';
+  }
+  if (user.peran === CONFIG.ROLES.ADMIN_DESA) {
+    return user.desa ? "desa = ?" : '1 = 0';
+  }
+  if (user.peran === CONFIG.ROLES.ADMIN_KELOMPOK) {
+    return user.kelompok ? "kelompok = ?" : '1 = 0';
+  }
+  return '1 = 1';
+}
+
+function nilaiScope(user) {
+  if (!user) return null;
+  if (user.peran === CONFIG.ROLES.GENERUS) return user.generusId || user.username || null;
+  if (user.peran === CONFIG.ROLES.ADMIN_DESA) return user.desa || null;
+  if (user.peran === CONFIG.ROLES.ADMIN_KELOMPOK) return user.kelompok || null;
+  return null;
+}
+
+// Admin dan viewer bisa lihat data rahasia, generus tidak.
+function canViewSensitive(user) {
+  return !!user && user.peran !== CONFIG.ROLES.GENERUS;
 }
 
 module.exports = {
   bootstrapInitialPasswords,
-  bootstrapAdminPassword,
   verifyLoginAsync,
   verifyLogin,
   verifyLoginOld,
   sanitizeUser,
+  scopeGenerusWhere,
+  nilaiScope,
+  canViewSensitive,
 };
