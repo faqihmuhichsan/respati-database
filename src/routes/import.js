@@ -177,18 +177,6 @@ function bacaFile(buffer) {
 }
 
 
-router.get('/import', requireAuth, requireManageData, (req, res) => {
-  const db = getDb();
-  const jumlahData = db.prepare('SELECT COUNT(*) AS c FROM generus').get().c;
-  return res.render('generus/import', {
-    title: 'Import Data Generus',
-    jumlahData,
-    pesan: null,
-  });
-});
-
-
-
 router.post('/import', requireAuth, requireManageData, upload.single('file'), (req, res) => {
   const db = getDb();
   try {
@@ -237,5 +225,20 @@ router.post('/import', requireAuth, requireManageData, upload.single('file'), (r
     return res.redirect('/import');
   }
 });
+
+
+
+router.get('/import', requireAuth, requireManageData, (req, res) => {
+  const db = getDb();
+  const jumlahData = db.prepare('SELECT COUNT(*) AS c FROM generus').get().c;
+  return res.render('generus/import', {
+    title: 'Import Data Generus',
+    jumlahData,
+    pesan: null,
+  });
+});
+
+
+
 
 module.exports = router;
