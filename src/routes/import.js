@@ -186,7 +186,7 @@ router.get('/import', requireAuth, requireManageData, (req, res) => {
   });
 });
 
-router.post('/', requireAuth, requireManageData, upload.single('file'), (req, res) => {
+router.post('/import', requireAuth, requireManageData, upload.single('file'), (req, res) => {
   const db = getDb();
   try {
     if (!req.file) throw new Error('Pilih file Excel .xlsx atau .xls.');
