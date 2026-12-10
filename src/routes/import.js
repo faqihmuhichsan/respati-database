@@ -115,10 +115,11 @@ function prosesData(baris, cara) {
     db.exec('DELETE FROM generus');
   }
 
+  const sekarang = new Date().toISOString();
   const sisip = db.prepare(
     `INSERT OR IGNORE INTO generus
-      (nama, email, tempat_lahir, tanggal_lahir, jenis_kelamin, kelas, desa, kelompok, no_hp, aktif)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`
+      (nama, email, tempat_lahir, tanggal_lahir, jenis_kelamin, kelas, desa, kelompok, no_hp, aktif, dibuat_pada)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)`
   );
 
   let gagal = 0;
@@ -133,7 +134,8 @@ function prosesData(baris, cara) {
         r.kelas || null,
         r.kelurahan || null,
         r.kelompok || null,
-        r.telpon || null
+        r.telpon || null,
+        sekarang
       );
     } catch (err) {
       gagal += 1;
