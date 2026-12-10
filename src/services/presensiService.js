@@ -39,16 +39,29 @@ function getAcara(id) {
   return acara;
 }
 
+function normalJam(value) {
+  const s = trimStr(value);
+  if (!s) return null;
+  const m = s.match(/^(\d{1,2})[:.](\d{2})$/);
+  if (!m) return null;
+  const jam = Number(m[1]);
+  const menit = Number(m[2]);
+  if (jam < 0 || jam > 23 || menit < 0 || menit > 59) return null;
+  return `${String(jam).padStart(2, '0')}:${String(menit).padStart(2, '0')}`;
+}
+
 function createAcara(user, input) {
   const db = getDb();
   const nama = trimStr(input.nama);
   const tanggal = toISODate(input.tanggal);
+  const jamMulai = normalJam(input.jamMulai);
   const lokasi = trimStr(input.lokasi);
   if (!nama) throw new Error('Nama acara wajib diisi.');
   if (!tanggal) throw new Error('Tanggal acara wajib diisi.');
+  if (trimStr(input.jamMulai) && !jamMulai) throw new Error('Jam mulai tidak valid. Contoh: 19:30.');
   const info = db
-    .prepare('INSERT INTO acara (nama, tanggal, lokasi, aktif, dibuat_pada, dibuat_oleh) VALUES (?, ?, ?, 1, ?, ?)')
-    .run(nama, tanggal, lokasi, nowIso(), user.email);
+    .prepare('INSERT INTO acara (nama, tanggal, jam_mulai, lokasi, aktif, dibuat_pada, dibuat_oleh) VALUES (?, ?, ?, ?, 1, ?, ?)')
+    .run(nama, tanggal, jamMulai, lokasi, nowIso(), user.email);
   writeLog({ email: user.email, aksi: CONFIG.ACTIONS.CREATE, targetId: String(info.lastInsertRowid), detail: `Buat acara ${nama}` });
   return Number(info.lastInsertRowid);
 }
@@ -282,15 +295,30 @@ function rekapAcara(acaraId, user) {
 }
 
 /**
- * Pengingat acara 3 hari sebelum tanggal acara.
- * Hanya acara aktif yang belum dihadiri dan belum punya izin sah.
+ * Pengingat acara dalam aplikasi.
+ * Muncul pada H-3, H-1, dan hari-H. Bila jam mulai diisi, juga muncul 1 jam sebelum acara.
+ * Hanya untuk acara aktif yang belum dihadiri dan belum punya izin sah.
  */
 function pengingatAcara(generusId) {
+  const now = new Date();
   const hariIni = hariIniIso();
   return acaraTerbukaUntuk(generusId)
-    .map((a) => ({ ...a, sisaHari: selisihHari(hariIni, a.tanggal) }))
-    .filter((a) => a.sisaHari >= 0 && a.sisaHari <= 3 && !a.presensi_id && a.izin_status !== 'SAH')
-    .sort((a, b) => a.sisaHari - b.sisaHari || a.nama.localeCompare(b.nama));
+    .map((a) => {
+      const sisaHari = selisihHari(hariIni, a.tanggal);
+      let menitLagi = null;
+      if (a.jam_mulai && /^\d{2}:\d{2}$/.test(a.jam_mulai)) {
+        const mulai = new Date(`${a.tanggal}T${a.jam_mulai}:00`);
+        menitLagi = Math.round((mulai.getTime() - now.getTime()) / 60000);
+      }
+      return { ...a, sisaHari, menitLagi };
+    })
+    .filter((a) => {
+      if (a.presensi_id || a.izin_status === 'SAH') return false;
+      const hariCocok = a.sisaHari === 0 || a.sisaHari === 1 || a.sisaHari === 3;
+      const jamCocok = a.sisaHari === 0 && a.menitLagi !== null && a.menitLagi <= 60 && a.menitLagi >= -120;
+      return hariCocok || jamCocok;
+    })
+    .sort((a, b) => a.sisaHari - b.sisaHari || (a.menitLagi ?? 9999) - (b.menitLagi ?? 9999) || a.nama.localeCompare(b.nama));
 }
 
 function riwayatGenerus(generusId) {

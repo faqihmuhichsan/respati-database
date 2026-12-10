@@ -90,6 +90,7 @@ function migrate(database) {
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       nama TEXT NOT NULL,
       tanggal TEXT NOT NULL,
+      jam_mulai TEXT,
       lokasi TEXT,
       aktif INTEGER NOT NULL DEFAULT 1,
       dibuat_pada TEXT NOT NULL,
@@ -158,6 +159,12 @@ function migrate(database) {
     CREATE UNIQUE INDEX IF NOT EXISTS idx_pengguna_username ON pengguna(username);
     CREATE UNIQUE INDEX IF NOT EXISTS idx_pengguna_generus ON pengguna(generus_id);
   `);
+
+  // Jam mulai acara (opsional). Dipakai untuk pengingat 1 jam sebelum acara.
+  const acaraColumns = database.prepare('PRAGMA table_info(acara)').all().map((col) => col.name);
+  if (!acaraColumns.includes('jam_mulai')) {
+    database.exec('ALTER TABLE acara ADD COLUMN jam_mulai TEXT');
+  }
 
   // Setiap generus butuh token QR tetap untuk presensi.
   const tanpaToken = database.prepare("SELECT id FROM generus WHERE COALESCE(qr_token, '') = ''").all();

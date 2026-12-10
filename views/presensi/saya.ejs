@@ -28,8 +28,11 @@
               <% if (a.izin_id) { %><span class="badge text-bg-warning ms-1">Izin menunggu</span><% } %>
             </div>
             <div class="small text-secondary">
-              <%= tanggal(a.tanggal) %><% if (a.lokasi) { %> · <%= a.lokasi %><% } %>
-              · <% if (a.sisaHari === 0) { %>hari ini<% } else { %>dalam <%= a.sisaHari %> hari<% } %>
+              <%= tanggal(a.tanggal) %><% if (a.jam_mulai) { %> pukul <%= a.jam_mulai.replace(':', '.') %> WIB<% } %><% if (a.lokasi) { %> · <%= a.lokasi %><% } %>
+              · <% if (a.sisaHari === 1) { %>besok (H-1)<% } else if (a.sisaHari === 0) { %>hari ini (H-0)<% } else { %>dalam <%= a.sisaHari %> hari (H-<%= a.sisaHari %>)<% } %>
+              <% if (a.menitLagi !== null && a.menitLagi !== undefined && a.menitLagi <= 60 && a.menitLagi >= -120) { %>
+                · <strong class="text-danger"><% if (a.menitLagi > 0) { %><%= a.menitLagi %> menit lagi<% } else if (a.menitLagi === 0) { %>mulai sekarang<% } else { %>sudah mulai <%= Math.abs(a.menitLagi) %> menit lalu<% } %></strong>
+              <% } %>
             </div>
             <div class="small">
               <% if (a.izin_id) { %>
@@ -103,7 +106,7 @@
         <% acaraTerbuka.forEach((a) => { %>
           <li class="border-bottom py-3">
             <div class="fw-semibold"><%= a.nama %></div>
-            <div class="small text-secondary"><%= tanggal(a.tanggal) %><% if (a.lokasi) { %> · <%= a.lokasi %><% } %></div>
+            <div class="small text-secondary"><%= tanggal(a.tanggal) %><% if (a.jam_mulai) { %> · Pukul <%= a.jam_mulai.replace(':', '.') %> WIB<% } %><% if (a.lokasi) { %> · <%= a.lokasi %><% } %></div>
             <% if (a.presensi_id) { %>
               <span class="badge text-bg-success mt-2">Sudah tercatat hadir</span>
             <% } else if (a.izin_id) { %>

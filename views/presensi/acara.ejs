@@ -10,7 +10,7 @@
         <div class="text-center mb-3">
           <span class="badge text-bg-light mb-2">Presensi Acara</span>
           <h1 class="h4 mb-1"><%= acara.nama %></h1>
-          <div class="small text-secondary"><%= tanggal(acara.tanggal) %><% if (acara.lokasi) { %> · <%= acara.lokasi %><% } %></div>
+          <div class="small text-secondary"><%= tanggal(acara.tanggal) %><% if (acara.jam_mulai) { %> · Pukul <%= acara.jam_mulai.replace(':', '.') %> WIB<% } %><% if (acara.lokasi) { %> · <%= acara.lokasi %><% } %></div>
         </div>
 
         <% if (!sah) { %>

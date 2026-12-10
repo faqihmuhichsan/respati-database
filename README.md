@@ -88,7 +88,7 @@ bukan data presensi.
 
 ## Presensi QR
 
-1. Admin Respati (SUPER_ADMIN) membuka menu **Presensi Acara**, lalu membuat acara (nama, tanggal, lokasi).
+1. Admin Respati (SUPER_ADMIN) membuka menu **Presensi Acara**, lalu membuat acara (nama, tanggal, jam mulai opsional, lokasi).
    Admin desa dan admin kelompok tidak bisa membuat acara atau memindai QR. Mereka hanya melihat rekap wilayahnya.
 2. Halaman acara menampilkan QR besar. QR berganti otomatis tiap 30 detik.
 3. Generus masuk dengan ID (contoh `GNR-0001`) dan password tanggal lahir (`DDMMYYYY`).
@@ -98,8 +98,10 @@ bukan data presensi.
 5. Admin Respati juga bisa memindai QR pribadi generus dari halaman acara. Buka **Pindai QR generus**.
 6. Rekap acara bisa dilihat, diunduh sebagai CSV, atau dicetak. Admin desa/kelompok hanya melihat generus di desa/kelompoknya.
 
-**Pengingat acara.** Halaman **Presensi Saya** menampilkan pengingat untuk acara yang masih dibuka,
-3 hari sampai hari-H, bila generus belum hadir dan izinnya belum disahkan.
+**Pengingat acara.** Halaman **Presensi Saya** menampilkan pengingat untuk acara yang masih dibuka
+pada H-3, H-1, dan hari-H bila generus belum hadir dan izinnya belum disahkan. Bila jam mulai diisi,
+terdapat teks "menit lagi" dalam 60 menit terakhir sebelum acara dan 2 jam setelahnya. Pengingat ini
+muncul di dalam aplikasi; push saat aplikasi tertutup belum ada.
 
 **Izin tidak hadir.** Generus yang tidak bisa hadir membuka **Presensi Saya**, lalu mengisi alasan izin
 pada acara yang masih dibuka. Izin berstatus *Menunggu*. Admin Respati mengesahkannya di halaman acara
