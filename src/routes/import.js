@@ -188,6 +188,7 @@ router.get('/import', requireAuth, requireManageData, (req, res) => {
 });
 
 
+
 router.post('/import', requireAuth, requireManageData, upload.single('file'), (req, res) => {
   const db = getDb();
   try {
@@ -198,7 +199,6 @@ router.post('/import', requireAuth, requireManageData, upload.single('file'), (r
 
     let masuk = 0;
     if (cara === 'ganti') {
-      // Data lama dihapus dulu. Presensi dan izin ikut dihapus karena sudah tidak cocok.
       db.prepare('DELETE FROM presensi').run();
       db.prepare('DELETE FROM izin').run();
       db.prepare('DELETE FROM generus').run();
@@ -213,22 +213,10 @@ router.post('/import', requireAuth, requireManageData, upload.single('file'), (r
     const tx = db.transaction(() => {
       for (const item of dibuat) {
         simpan.run(
-          item.id,
-          item.nama,
-          item.email,
-          item.tempatLahir,
-          item.tanggalLahir,
-          item.jenisKelamin,
-          item.status,
-          item.kelas,
-          item.desa,
-          item.kelompok,
-          extractDriveFileId(item.fotoLink),
-          item.noHP,
-          item.catatan,
-          nowIso(),
-          nowIso(),
-          res.locals.currentUser.email
+          item.id, item.nama, item.email, item.tempatLahir, item.tanggalLahir,
+          item.jenisKelamin, item.status, item.kelas, item.desa, item.kelompok,
+          extractDriveFileId(item.fotoLink), item.noHP, item.catatan,
+          nowIso(), nowIso(), res.locals.currentUser.email
         );
         masuk += 1;
       }
