@@ -1,38 +1,31 @@
 <%- include('../partials/head', { title }) %>
 
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-  <div>
-    <a class="btn btn-sm btn-outline-secondary tombol-kembali" href="/presensi/saya"><i class="bi bi-arrow-left"></i> Presensi Saya</a>
-    <h1 class="h4 mb-0 mt-1">Pindai QR Acara</h1>
-    <p class="small text-secondary mb-0">Arahkan kamera ke QR acara di layar Admin Respati. Kehadiran Anda langsung tercatat.</p>
-  </div>
-</div>
-
-<div class="row g-3">
-  <div class="col-12 col-lg-6">
-    <div class="card kartu-panel">
-      <div class="card-body">
-        <div class="pemindai">
-          <video id="kamera" playsinline muted></video>
-          <div class="pemindai-bingkai" aria-hidden="true"></div>
-        </div>
-        <div class="d-flex flex-wrap gap-2 mt-3">
-          <button class="btn btn-teal btn-sm" type="button" id="tombol-mulai"><i class="bi bi-camera-video"></i> Nyalakan kamera</button>
-          <button class="btn btn-outline-secondary btn-sm" type="button" id="tombol-henti" disabled><i class="bi bi-stop-circle"></i> Hentikan</button>
-        </div>
-        <p class="small text-secondary mt-2 mb-0" id="status-kamera">Kamera belum menyala.</p>
-      </div>
+<div class="pindai-generus">
+  <div class="pindai-head">
+    <div>
+      <h1>Pindai QR acara</h1>
+      <p>Arahkan kamera ke QR acara di layar Admin Respati. Kehadiran Anda akan tercatat secara otomatis.</p>
     </div>
   </div>
 
-  <div class="col-12 col-lg-6">
-    <div class="card kartu-panel h-100">
-      <div class="card-body">
-        <h2 class="h6 mb-2">Hasil pindai</h2>
-        <p class="small text-secondary">Setiap acara hanya dicatat satu kali untuk akun Anda.</p>
-        <div id="hasil-pindai"></div>
+  <div class="pindai-grid">
+    <section class="pindai-kamera">
+      <div class="pemindai">
+        <video id="kamera" playsinline muted></video>
+        <div class="pemindai-bingkai" aria-hidden="true"></div>
       </div>
-    </div>
+      <div class="pindai-aksi">
+        <button class="btn btn-teal" type="button" id="tombol-mulai"><i class="bi bi-camera-video"></i> Nyalakan kamera</button>
+        <button class="btn btn-outline-secondary" type="button" id="tombol-henti" disabled><i class="bi bi-stop-circle"></i> Hentikan</button>
+      </div>
+      <p class="small text-secondary mt-2 mb-0" id="status-kamera">Kamera belum menyala.</p>
+    </section>
+
+    <section class="pindai-hasil">
+      <h2>Hasil pindai</h2>
+      <p>Setiap acara hanya dicatat satu kali untuk akun Anda.</p>
+      <div id="hasil-pindai"></div>
+    </section>
   </div>
 </div>
 

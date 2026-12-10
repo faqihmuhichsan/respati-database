@@ -150,4 +150,24 @@
 </script>
 </div>
 
+<section class="izin-tidak-hadir" id="izin-tidak-hadir">
+  <h2>Izin Tidak Hadir</h2>
+  <p>Jika Anda tidak dapat hadir, silakan ajukan izin kepada Admin Respati melalui fitur di bawah ini.</p>
+  <form action="/presensi/izin" method="post" class="form-izin-tidak-hadir">
+    <div class="mb-3">
+      <label for="alasan" class="form-label">Alasan tidak hadir</label>
+      <textarea id="alasan" name="alasan" class="form-control" rows="3" required></textarea>
+    </div>
+    <div class="mb-3">
+      <label for="tanggal_izin" class="form-label">Tanggal izin</label>
+      <input type="date" id="tanggal_izin" name="tanggal_izin" class="form-control" required>
+    </div>
+    <div class="mb-3">
+      <label for="jam_izin" class="form-label">Jam izin</label>
+      <input type="time" id="jam_izin" name="jam_izin" class="form-control" required>
+    </div>
+    <button type="submit" class="btn-amar">Ajukan izin</button>
+  </form>
+</section>
+
 <%- include('../partials/foot') %>

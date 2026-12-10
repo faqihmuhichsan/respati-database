@@ -1006,6 +1006,21 @@ img { max-width: 100%; }
   .desktop-topbar { display: none; }
   .app-main { margin-left: 0; }
   .sidebar { width: 72px; }
+  body[data-peran="GENERUS"] .appbar { min-height: 56px; padding-inline: 12px; }
+  body[data-peran="GENERUS"] .appbar-judul { font-size: 20px; }
+  body[data-peran="GENERUS"] .appbar .akun-menu {
+    position: fixed;
+    left: 8px !important;
+    right: 8px !important;
+    bottom: calc(72px + env(safe-area-inset-bottom));
+    top: auto !important;
+    width: auto;
+    max-height: 60vh;
+    overflow: auto;
+    border-radius: 18px;
+    padding: 10px;
+  }
+  body[data-peran="GENERUS"] .bottomnav { min-height: 64px; }
 }
 
 @media (max-width: 899.98px) {
@@ -1040,8 +1055,76 @@ img { max-width: 100%; }
   .izin-form button { width: 100%; }
 }
 
-@media (max-width: 359.98px) {
-  .notice-password { flex-wrap: wrap; }
-  .btn-amber { width: 100%; justify-content: center; }
-  .btn-amber span { display: inline; }
+/* ---------- Perbaikan final UI akun generus ---------- */
+body[data-peran="GENERUS"] .app-container { max-width: 1040px; }
+body[data-peran="GENERUS"] .app-main { background: var(--bg); }
+body[data-peran="GENERUS"] .sidebar { box-shadow: 8px 0 24px rgb(16 35 26 / .02); }
+body[data-peran="GENERUS"] .sidebar-bawah { padding: 8px 4px 4px; }
+body[data-peran="GENERUS"] .sidebar-user { border-radius: 14px; }
+
+body[data-peran="GENERUS"] .presensi-saya-modern { gap: 16px; }
+body[data-peran="GENERUS"] .profil-generus { min-height: 148px; padding: 16px 20px; border-radius: 18px; }
+body[data-peran="GENERUS"] .foto-profil-pas { width: 80px; height: 106px; border-radius: 12px; }
+body[data-peran="GENERUS"] .profil-generus-nama { font-size: 20px; line-height: 26px; }
+body[data-peran="GENERUS"] .profil-generus-stat { min-width: 104px; }
+body[data-peran="GENERUS"] .pengingat-generus { border: 1px solid #edd98a; border-radius: 16px; box-shadow: none; }
+body[data-peran="GENERUS"] .pengingat-head h2 { font-size: 15px; }
+body[data-peran="GENERUS"] .pengingat-acara { font-size: 17px; }
+body[data-peran="GENERUS"] .notice-password { min-height: 68px; border: 1px solid #eddf9a; border-radius: 16px; }
+
+body[data-peran="GENERUS"] .presensi-grid { grid-template-columns: minmax(340px, .9fr) minmax(0, 1.25fr); gap: 16px; }
+body[data-peran="GENERUS"] .presensi-grid > .kartu-panel { min-height: 390px; border-radius: 18px; }
+body[data-peran="GENERUS"] .qr-presensi { align-content: start; }
+body[data-peran="GENERUS"] .qr-box { width: 230px; padding: 14px; }
+body[data-peran="GENERUS"] .riwayat-kosong { min-height: 300px; }
+body[data-peran="GENERUS"] .riwayat-presensi h2, body[data-peran="GENERUS"] .qr-presensi h2 { margin-bottom: 16px; }
+body[data-peran="GENERUS"] .izin-presensi { border-radius: 18px; }
+
+body[data-peran="GENERUS"] .pindai-generus { display: grid; gap: 16px; }
+body[data-peran="GENERUS"] .pindai-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+body[data-peran="GENERUS"] .pindai-head h1 { margin: 0; font-size: 28px; line-height: 36px; }
+body[data-peran="GENERUS"] .pindai-head p { max-width: 520px; margin: 4px 0 0; color: var(--muted); }
+body[data-peran="GENERUS"] .pindai-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(280px, .8fr); gap: 16px; align-items: start; }
+body[data-peran="GENERUS"] .pindai-kamera, body[data-peran="GENERUS"] .pindai-hasil { border: 1px solid var(--line); border-radius: 18px; background: #fff; padding: 20px; }
+body[data-peran="GENERUS"] .pemindai { height: 420px; border: 0; border-radius: 14px; background: #10231a; overflow: hidden; }
+body[data-peran="GENERUS"] .pemindai-bingkai { width: min(58%, 260px); aspect-ratio: 1; border: 3px solid #fff; border-radius: 18px; box-shadow: 0 0 0 999px rgb(16 35 26 / .48); }
+body[data-peran="GENERUS"] .pindai-aksi { display: flex; gap: 8px; margin-top: 12px; }
+body[data-peran="GENERUS"] .pindai-aksi .btn { min-height: 44px; }
+body[data-peran="GENERUS"] .pindai-hasil h2 { font-size: 16px; line-height: 24px; }
+body[data-peran="GENERUS"] .pindai-hasil p { color: var(--muted); }
+
+@media (max-width: 1099px) {
+  body[data-peran="GENERUS"] .app-main { padding-inline: 24px; }
+  body[data-peran="GENERUS"] .presensi-grid { grid-template-columns: minmax(300px, .9fr) minmax(0, 1.1fr); }
+}
+@media (max-width: 899px) {
+  body[data-peran="GENERUS"] .presensi-grid, body[data-peran="GENERUS"] .pindai-grid { grid-template-columns: 1fr; }
+  body[data-peran="GENERUS"] .presensi-grid > .kartu-panel { min-height: 0; }
+  body[data-peran="GENERUS"] .pemindai { height: 360px; }
+}
+@media (max-width: 639px) {
+  body[data-peran="GENERUS"] .app-main { padding: 12px 12px calc(76px + env(safe-area-inset-bottom)); }
+  body[data-peran="GENERUS"] .app-container { max-width: none; }
+  body[data-peran="GENERUS"] .presensi-saya-modern { gap: 12px; }
+  body[data-peran="GENERUS"] .profil-generus { min-height: 0; padding: 16px; }
+  body[data-peran="GENERUS"] .profil-generus-identitas { grid-template-columns: 72px minmax(0, 1fr); }
+  body[data-peran="GENERUS"] .foto-profil-pas { width: 72px; height: 96px; }
+  body[data-peran="GENERUS"] .profil-generus-nama { font-size: 17px; line-height: 22px; }
+  body[data-peran="GENERUS"] .profil-generus-stat strong { font-size: 20px; }
+  body[data-peran="GENERUS"] .pengingat-generus { padding: 14px 16px; }
+  body[data-peran="GENERUS"] .pengingat-head { align-items: flex-start; }
+  body[data-peran="GENERUS"] .pengingat-meta { gap: 6px; }
+  body[data-peran="GENERUS"] .pengingat-meta span, body[data-peran="GENERUS"] .pengingat-hari { min-height: 32px; }
+  body[data-peran="GENERUS"] .notice-password { min-height: 76px; padding: 12px; }
+  body[data-peran="GENERUS"] .notice-password-teks span { max-width: 24ch; }
+  body[data-peran="GENERUS"] .presensi-grid { display: grid; gap: 12px; }
+  body[data-peran="GENERUS"] .qr-box { width: min(72vw, 280px); }
+  body[data-peran="GENERUS"] .riwayat-kosong { min-height: 220px; }
+  body[data-peran="GENERUS"] .izin-presensi { padding: 16px; }
+  body[data-peran="GENERUS"] .pindai-head { display: block; }
+  body[data-peran="GENERUS"] .pindai-head h1 { font-size: 20px; line-height: 28px; }
+  body[data-peran="GENERUS"] .pindai-kamera, body[data-peran="GENERUS"] .pindai-hasil { padding: 12px; border-radius: 16px; }
+  body[data-peran="GENERUS"] .pemindai { height: min(58vh, 380px); min-height: 300px; }
+  body[data-peran="GENERUS"] .pemindai-bingkai { width: min(62%, 240px); }
+  body[data-peran="GENERUS"] .pindai-aksi { display: grid; grid-template-columns: 1fr 1fr; }
 }
