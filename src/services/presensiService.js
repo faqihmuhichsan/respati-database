@@ -66,6 +66,22 @@ function createAcara(user, input) {
   return Number(info.lastInsertRowid);
 }
 
+/** Ubah jam mulai acara lama. Kosongkan untuk menghapus jam mulai. */
+function setJamMulai(user, id, jamMulai) {
+  const db = getDb();
+  const acara = getAcara(id);
+  const jam = normalJam(jamMulai);
+  if (trimStr(jamMulai) && !jam) throw new Error('Jam mulai tidak valid. Contoh: 19:30.');
+  db.prepare('UPDATE acara SET jam_mulai = ? WHERE id = ?').run(jam, acara.id);
+  writeLog({
+    email: user.email,
+    aksi: CONFIG.ACTIONS.UPDATE,
+    targetId: String(acara.id),
+    detail: `${jam ? `Ubah jam mulai acara ${acara.nama} ke ${jam}` : `Hapus jam mulai acara ${acara.nama}`}`,
+  });
+  return { jamMulai: jam, acara };
+}
+
 function setAcaraAktif(user, id, aktif) {
   const db = getDb();
   const acara = getAcara(id);
@@ -316,7 +332,8 @@ function pengingatAcara(generusId) {
       if (a.presensi_id || a.izin_status === 'SAH') return false;
       const hariCocok = a.sisaHari === 0 || a.sisaHari === 1 || a.sisaHari === 3;
       const jamCocok = a.sisaHari === 0 && a.menitLagi !== null && a.menitLagi <= 60 && a.menitLagi >= -120;
-      return hariCocok || jamCocok;
+      const mundur = a.menitLagi !== null && a.menitLagi > 0 && a.menitLagi <= 15;
+      return hariCocok || jamCocok || mundur;
     })
     .sort((a, b) => a.sisaHari - b.sisaHari || (a.menitLagi ?? 9999) - (b.menitLagi ?? 9999) || a.nama.localeCompare(b.nama));
 }
@@ -398,4 +415,6 @@ module.exports = {
   ajukanIzin,
   putusIzin,
   pengingatAcara,
+  setJamMulai,
+  normalJam,
 };

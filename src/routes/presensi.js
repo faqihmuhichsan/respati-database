@@ -24,6 +24,7 @@ const {
   ajukanIzin,
   putusIzin,
   pengingatAcara,
+  setJamMulai,
 } = require('../services/presensiService');
 
 const router = express.Router();
@@ -208,6 +209,17 @@ router.get('/:id/rekap.csv', requireAuth, requireStaff, (req, res, next) => {
     return res.send(hasil.isi);
   } catch (err) {
     return next(err);
+  }
+});
+
+router.post('/:id/jam-mulai', requireAuth, requireRole(CONFIG.ROLES.SUPER_ADMIN), (req, res, next) => {
+  try {
+    const hasil = setJamMulai(res.locals.currentUser, req.params.id, req.body.jamMulai);
+    setFlash(req, 'success', hasil.jamMulai ? `Jam mulai disimpan: ${hasil.jamMulai.replace(':', '.')} WIB.` : 'Jam mulai dihapus dari acara.');
+    return res.redirect(`/presensi/${req.params.id}`);
+  } catch (err) {
+    setFlash(req, 'danger', err.message);
+    return res.redirect(`/presensi/${req.params.id}`);
   }
 });
 

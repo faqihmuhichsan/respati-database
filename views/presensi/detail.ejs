@@ -45,6 +45,21 @@
     <% if (!bolehUbah) { %>
       <p class="small text-secondary mb-2">Rekap untuk <%= lingkup %>.</p>
     <% } %>
+    <% if (bolehUbah) { %>
+      <div class="card kartu-panel mb-3">
+        <div class="card-body py-3">
+          <h2 class="h6 mb-2">Jam mulai acara</h2>
+          <p class="small text-secondary mb-2">Isi jam mulai supaya pengingat 1 jam sebelum acara bisa dipakai. Kosongkan lalu simpan untuk menghapus.</p>
+          <form method="post" action="/presensi/<%= a.id %>/jam-mulai" class="d-flex flex-wrap gap-2 align-items-end">
+            <div>
+              <label class="form-label small mb-1" for="jamMulai">Jam mulai</label>
+              <input class="form-control form-control-sm" id="jamMulai" name="jamMulai" type="time" step="60" value="<%= a.jam_mulai || '' %>" style="max-width:160px">
+            </div>
+            <button class="btn btn-sm btn-teal" type="submit">Simpan jam</button>
+          </form>
+        </div>
+      </div>
+    <% } %>
     <div class="row g-3">
       <div class="col-6 col-lg-3">
         <div class="card kartu-panel h-100"><div class="card-body">

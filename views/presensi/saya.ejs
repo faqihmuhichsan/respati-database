@@ -34,6 +34,12 @@
                 · <strong class="text-danger"><% if (a.menitLagi > 0) { %><%= a.menitLagi %> menit lagi<% } else if (a.menitLagi === 0) { %>mulai sekarang<% } else { %>sudah mulai <%= Math.abs(a.menitLagi) %> menit lalu<% } %></strong>
               <% } %>
             </div>
+            <% if (a.jam_mulai && a.menitLagi !== null && a.menitLagi > 0 && a.menitLagi <= 15) { %>
+              <div class="hitung-mundur mt-2 px-3 py-2 rounded-3" data-tanggal="<%= a.tanggal %>" data-jam="<%= a.jam_mulai %>">
+                <div class="small text-secondary">Hitung mundur sebelum acara</div>
+                <div class="fw-bold fs-5 text-danger hitung-mundur-teks">Memuat...</div>
+              </div>
+            <% } %>
             <div class="small">
               <% if (a.izin_id) { %>
                 <span class="text-secondary">Izin Anda sedang menunggu pengesahan Admin Respati.</span>
@@ -138,5 +144,32 @@
     <% } %>
   </div>
 </div>
+
+<script>
+  (function () {
+    var kotak = document.querySelectorAll('.hitung-mundur[data-tanggal][data-jam]');
+    if (!kotak.length) return;
+    function pad(n) { return String(n).padStart(2, '0'); }
+    function tick() {
+      var now = Date.now();
+      kotak.forEach(function (el) {
+        var parts = String(el.getAttribute('data-tanggal') || '').split('-');
+        var jam = String(el.getAttribute('data-jam') || '').split(':');
+        if (parts.length !== 3 || jam.length < 2) return;
+        var target = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]), Number(jam[0]), Number(jam[1]), 0).getTime();
+        var sisa = Math.max(0, Math.floor((target - now) / 1000));
+        var h = Math.floor(sisa / 3600);
+        var m = Math.floor((sisa % 3600) / 60);
+        var s = sisa % 60;
+        var teks = (h > 0 ? h + ' jam ' : '') + pad(m) + ':' + pad(s);
+        var label = el.querySelector('.hitung-mundur-teks');
+        if (label) label.textContent = sisa > 0 ? teks : 'Acara dimulai';
+        if (sisa <= 0) el.classList.add('opacity-75');
+      });
+    }
+    tick();
+    setInterval(tick, 1000);
+  })();
+</script>
 
 <%- include('../partials/foot') %>
