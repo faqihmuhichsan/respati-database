@@ -187,7 +187,7 @@ router.get('/import', requireAuth, requireManageData, (req, res) => {
   });
 });
 
-router.post('/generus', requireAuth, requireManageData, upload.single('file'), (req, res) => {
+router.post('/', requireAuth, requireManageData, upload.single('file'), (req, res) => {
   const db = getDb();
   try {
     if (!req.file) throw new Error('Pilih file Excel .xlsx atau .xls.');
@@ -247,7 +247,7 @@ router.post('/generus', requireAuth, requireManageData, upload.single('file'), (
     return res.redirect('/generus');
   } catch (err) {
     setFlash(req, 'danger', err.message || 'Gagal mengimpor file.');
-    return res.redirect('/generus/import');
+    return res.redirect('/import');
   }
 });
 
