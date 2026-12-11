@@ -65,8 +65,14 @@ async function kirimKeGenerus(generusId, payload) {
       if (status === 404 || status === 410) {
         hapusLanggananMati(row.endpoint);
         mati += 1;
+        console.log('Push langganan dihapus (mati):', generusId, status);
+      } else if (status === 403) {
+        // Kunci VAPID tidak cocok dengan langganan lama. Hapus agar perangkat bisa daftar ulang.
+        hapusLanggananMati(row.endpoint);
+        mati += 1;
+        console.warn('Push langganan dihapus (VAPID tidak cocok, 403):', generusId, String(row.endpoint || '').slice(0, 60));
       } else {
-        console.error('Push gagal untuk', generusId, err && err.message ? err.message : err);
+        console.error('Push gagal untuk', generusId, status || '-', err && err.message ? err.message : err);
       }
     }
   }
