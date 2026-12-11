@@ -5,6 +5,10 @@
 %>
 
 <div class="presensi-padat presensi-saya-modern">
+  <div class="generus-header">
+    <h1>Presensi Saya</h1>
+    <p>QR pribadi, riwayat kehadiran, dan izin tidak hadir Anda.</p>
+  </div>
   <section class="profil-generus" id="presensi-saya">
     <div class="profil-generus-identitas">
       <% if (foto) { %>
@@ -28,6 +32,11 @@
       <div><strong><%= riwayat.length %></strong><span>Kehadiran</span></div>
     </div>
   </section>
+  <div class="row g-3 kartu-stat-generus">
+    <div class="col-6 col-lg-4"><div class="card kartu-panel stat-card h-100"><div class="card-body"><div class="stat-top"><span class="stat-label">Total kehadiran</span><span class="stat-icon"><i class="bi bi-calendar2-check"></i></span></div><div class="angka"><%= riwayat.length %></div><span class="stat-aksi">Lihat riwayat di bawah</span></div></div></div>
+    <div class="col-6 col-lg-4"><div class="card kartu-panel stat-card h-100"><div class="card-body"><div class="stat-top"><span class="stat-label">Acara terbuka untuk izin</span><span class="stat-icon"><i class="bi bi-calendar-event"></i></span></div><div class="angka"><%= acaraTerbuka.length %></div><span class="stat-aksi">Section izin di bawah</span></div></div></div>
+    <div class="col-12 col-lg-4"><div class="card kartu-panel stat-card h-100"><div class="card-body"><div class="stat-top"><span class="stat-label">Status password</span><span class="stat-icon"><i class="bi bi-shield-check"></i></span></div><div class="angka" style="font-size:18px"><%= passwordBawaan ? 'Masih awal' : 'Aman' %></div><a class="stat-aksi" href="/akun/password">Ganti password <i class="bi bi-arrow-right"></i></a></div></div></div>
+  </div>
 
   <% if (pengingat && pengingat.length) { %>
     <section class="pengingat-generus" id="pengingat">
@@ -126,6 +135,12 @@
     <% } %>
   </section>
 </div>
+
+<section class="quick-grid" aria-label="Aksi cepat">
+    <a class="quick-card" href="/presensi/saya"><span class="quick-icon"><i class="bi bi-person-badge"></i></span><span><strong>Kartu Profil</strong><small>Lihat QR pribadi dan identitas Anda.</small></span><i class="bi bi-arrow-right quick-arrow"></i></a>
+    <a class="quick-card" href="/presensi/pindai"><span class="quick-icon"><i class="bi bi-qr-code-scan"></i></span><span><strong>Pindai QR Acara</strong><small>Pindai QR acara untuk mencatat kehadiran.</small></span><i class="bi bi-arrow-right quick-arrow"></i></a>
+    <a class="quick-card" href="/akun/password"><span class="quick-icon"><i class="bi bi-key"></i></span><span><strong>Ganti Password</strong><small>Ubah password akun Anda.</small></span><i class="bi bi-arrow-right quick-arrow"></i></a>
+  </section>
 
 <div class="modal fade" id="modal-qr-presensi" tabindex="-1" aria-label="QR presensi pribadi" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">

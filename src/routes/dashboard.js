@@ -6,8 +6,10 @@ const router = express.Router();
 
 router.get('/dashboard', (req, res) => {
   if (!res.locals.currentUser) return res.redirect('/login');
-  // Generus tidak melihat dashboard data. Mereka melihat kartu cepat di dashboard.
   if (res.locals.currentUser.peran === CONFIG.ROLES.GENERUS) {
+    return res.redirect('/presensi/saya');
+  }
+  if (false) {
     const db = require('../db').getDb();
     const baris = db.prepare('SELECT id, nama, foto_path, foto_id FROM generus WHERE id = ?').get(res.locals.currentUser.generusId);
     const foto = baris && (baris.foto_path || baris.foto_id)

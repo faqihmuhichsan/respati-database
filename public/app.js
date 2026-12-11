@@ -245,7 +245,7 @@
       toastEl.classList.add('tampil');
     }
     clearTimeout(jamToast);
-    jamToast = setTimeout(sembunyi, 4000);
+    jamToast = setTimeout(sembunyi, 2000);
   }
 
   function alertSukses(teks) {
@@ -313,3 +313,24 @@
 
   window.closeAlert = sembunyi;
 })();
+// Drawer sidebar generus (mobile/tablet)
+(function(){
+  var btn=document.getElementById('tombol-menu-generus');
+  var drawer=document.getElementById('drawer-generus');
+  var overlay=document.getElementById('drawer-overlay');
+  if(!btn||!drawer||!overlay) return;
+  function tutup(){drawer.classList.remove('terbuka');overlay.classList.remove('tampil');btn.setAttribute('aria-expanded','false');}
+  function buka(){drawer.classList.add('terbuka');overlay.classList.add('tampil');btn.setAttribute('aria-expanded','true');}
+  btn.addEventListener('click',function(){ if(drawer.classList.contains('terbuka')) tutup(); else buka(); });
+  overlay.addEventListener('click',tutup);
+  drawer.querySelectorAll('a').forEach(function(a){a.addEventListener('click',tutup);});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')tutup();});
+})();
+
+// Konfirmasi untuk form generus yang ditandai data-konfirmasi (tombol merah bila data-bahaya="1")
+document.querySelectorAll('form[data-konfirmasi]').forEach(function(form){
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    if (window.showConfirm) window.showConfirm('konfirmasi', form.getAttribute('data-konfirmasi') || 'Yakin melanjutkan?', form, form.getAttribute('data-konfirmasi-label') || 'Ya, lanjutkan', form.getAttribute('data-bahaya') === '1');
+  });
+});

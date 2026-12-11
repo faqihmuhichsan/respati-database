@@ -1,7 +1,8 @@
 <%- include('../partials/head', { title }) %>
 
 <div class="pindai-generus">
-  <div class="pindai-head">
+  <div class="generus-header"><h1>Pindai QR Acara</h1><p>Arahkan kamera ke QR acara di layar Admin Respati. Kehadiran Anda akan tercatat secara otomatis.</p></div>
+  <div class="pindai-head" hidden>
     <div>
       <h1>Pindai QR acara</h1>
       <p>Arahkan kamera ke QR acara di layar Admin Respati. Kehadiran Anda akan tercatat secara otomatis.</p>
@@ -18,7 +19,7 @@
         <button class="btn btn-teal" type="button" id="tombol-mulai"><i class="bi bi-camera-video"></i> Nyalakan kamera</button>
         <button class="btn btn-outline-secondary" type="button" id="tombol-henti" disabled><i class="bi bi-stop-circle"></i> Hentikan</button>
       </div>
-      <p class="small text-secondary mt-2 mb-0" id="status-kamera">Kamera belum menyala.</p>
+      <div class="pindai-status" id="status-kamera"><i class="bi bi-camera-video"></i><span>Kamera belum menyala.</span></div>
     </section>
 
     <section class="pindai-hasil">
@@ -32,7 +33,7 @@
 <script>
   (function () {
     var video = document.getElementById('kamera');
-    var statusEl = document.getElementById('status-kamera');
+    var statusEl = document.getElementById('status-kamera'); var statusSpan = statusEl ? statusEl.querySelector('span') : null; function setStatus(teks){ if(statusSpan) statusSpan.textContent=teks; else if(statusEl) statusEl.textContent=teks; }
     var mulaiBtn = document.getElementById('tombol-mulai');
     var hentiBtn = document.getElementById('tombol-henti');
     var hasilEl = document.getElementById('hasil-pindai');
@@ -46,6 +47,7 @@
       var kelas = jenis === 'ok' ? 'alert-success' : jenis === 'info' ? 'alert-info' : 'alert-danger';
       hasilEl.innerHTML = '<div class="alert ' + kelas + ' mb-0"></div>';
       hasilEl.firstChild.textContent = teks;
+      if (window.showAlert) window.showAlert(jenis === 'ok' ? 'sukses' : jenis === 'info' ? 'peringatan' : 'gagal', teks);
     }
 
     function proses(teks) {
@@ -98,7 +100,7 @@
 
     function mulai() {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        statusEl.textContent = 'Browser ini tidak bisa membuka kamera. Buka tautan QR acara dengan kamera HP.';
+        setStatus('Browser ini tidak bisa membuka kamera. Buka tautan QR acara dengan kamera HP.');
         return;
       }
       navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false })
@@ -113,13 +115,13 @@
           if ('BarcodeDetector' in window) {
             detektor = new window.BarcodeDetector({ formats: ['qr_code'] });
             timer = setInterval(pindai, 400);
-            statusEl.textContent = 'Kamera menyala. Arahkan ke QR acara.';
+            setStatus('Kamera menyala. Arahkan ke QR acara.');
           } else {
-            statusEl.textContent = 'Browser ini belum bisa membaca QR otomatis. Buka tautan QR acara dengan kamera HP.';
+            setStatus('Browser ini belum bisa membaca QR otomatis. Buka tautan QR acara dengan kamera HP.');
           }
         })
         .catch(function () {
-          statusEl.textContent = 'Kamera tidak bisa dibuka. Izinkan akses kamera, lalu coba lagi.';
+          setStatus('Kamera tidak bisa dibuka. Izinkan akses kamera, lalu coba lagi.');
         });
     }
 
@@ -132,7 +134,7 @@
       video.srcObject = null;
       mulaiBtn.disabled = false;
       hentiBtn.disabled = true;
-      statusEl.textContent = 'Kamera dimatikan.';
+      setStatus('Kamera dimatikan.');
     }
 
     mulaiBtn.addEventListener('click', mulai);

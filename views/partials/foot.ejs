@@ -11,7 +11,7 @@
   const stafKaki = currentUser && currentUser.peran !== roles.GENERUS;
   const bolehUbahKaki = stafKaki && currentUser.peran !== roles.VIEWER;
 %>
-<nav class="bottomnav d-lg-none">
+<nav class="bottomnav d-lg-none" data-bukan-generus="1">
   <% if (stafKaki) { %>
     <a class="<%= aktifDashboard ? 'aktif' : '' %>" href="/dashboard">
       <i class="bi bi-grid-1x2"></i><span>Dashboard</span>
@@ -184,6 +184,7 @@
       });
     }
     if (Notification.permission === 'granted') daftar();
+    else setTimeout(mintaIzin, 800);
     document.addEventListener('click', mintaIzin);
   })();
 </script>

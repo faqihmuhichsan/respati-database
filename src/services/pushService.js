@@ -78,6 +78,14 @@ async function kirimKeGenerus(generusId, payload) {
  * Kembalikan null bila belum/sudah lewat jendela pengiriman.
  */
 function jenisPengingat(acara, now) {
+  // Acara sedang berlangsung (jam mulai lewat <=2 jam) dan masih aktif: ingatkan yang belum presensi.
+  if (acara.jam_mulai && /^\d{2}:\d{2}$/.test(acara.jam_mulai)) {
+    const mulai = new Date(`${acara.tanggal}T${acara.jam_mulai}:00`);
+    if (!Number.isNaN(mulai.getTime())) {
+      const lewatMenit = Math.round((now.getTime() - mulai.getTime()) / 60000);
+      if (lewatMenit >= 0 && lewatMenit <= 120) return { jenis: 'BELUM', menitLagi: -lewatMenit };
+    }
+  }
   const sisaHari = selisihHariIso(hariIso(now), acara.tanggal);
   let menitLagi = null;
   if (acara.jam_mulai && /^\d{2}:\d{2}$/.test(acara.jam_mulai)) {
@@ -108,6 +116,12 @@ function selisihHariIso(dariIso, sampaiIso) {
 }
 
 function teksPengingat(acara, jenis) {
+  if (jenis === 'BELUM') {
+    return {
+      title: `Anda belum presensi: ${acara.nama}`,
+      body: `Acara sedang berlangsung sejak pukul ${(acara.jam_mulai || '').replace(':', '.')} WIB. Segera pindai QR acara atau ajukan izin.`,
+    };
+  }
   if (jenis === 'M15') {
     return {
       title: `15 menit lagi: ${acara.nama}`,
@@ -166,6 +180,10 @@ async function jalankanPengingat() {
 
     for (const target of targets) {
       const teks = teksPengingat(acara, cocok.jenis);
+      try {
+        db.prepare('INSERT INTO notifikasi (generus_id, jenis, judul, isi, tautan, waktu, dibaca) VALUES (?, ?, ?, ?, ?, ?, 0)')
+          .run(target.generus_id, cocok.jenis === 'BELUM' ? 'tidak_hadir' : 'pengingat', teks.title, teks.body, '/presensi/saya', nowIso());
+      } catch (err) {}
       const hasil = await kirimKeGenerus(target.generus_id, {
         title: teks.title,
         body: teks.body,

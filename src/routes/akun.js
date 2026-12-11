@@ -9,7 +9,7 @@ const router = express.Router();
 router.use(requireAuth);
 
 function halamanAwal(user) {
-  return '/dashboard';
+  return user && user.peran === 'GENERUS' ? '/presensi/saya' : '/dashboard';
 }
 
 
