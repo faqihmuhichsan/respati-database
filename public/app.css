@@ -1440,13 +1440,47 @@ body[data-peran="GENERUS"] .pemindai { border-radius:16px; aspect-ratio:1 / 1; }
 }
 body[data-peran="GENERUS"] .app-main-generus{padding-bottom:28px}
 /* Lonceng: panel tidak keluar layar */
-body[data-peran="GENERUS"] .lonceng-menu{width:min(360px,calc(100vw - 24px));right:0;left:auto;max-height:min(70vh,520px);flex-direction:column;transform:none!important} body[data-peran="GENERUS"] .lonceng-menu.show{display:flex}
-body[data-peran="GENERUS"] .lonceng-list{overflow-y:auto;flex:1 1 auto}
-@media (max-width:767.98px){
-  body[data-peran="GENERUS"] .lonceng-menu.show{position:fixed!important;left:12px!important;right:12px!important;top:auto!important;bottom:12px;width:auto;max-height:62vh;border-radius:20px;transform:none!important}
-  body.notif-terbuka{overflow:hidden}
+/* Ukuran panel di desktop. Kotak tetap di kanan. */
+body[data-peran="GENERUS"] .lonceng-menu {
+  width: min(360px, calc(100vw - 24px));
+  right: 0;
+  left: auto;
+  max-height: min(70vh, 520px);
+  flex-direction: column;
+  transform: none !important;
 }
-/* Presensi Saya + Pindai */
+
+/* Panel buka dari atas: kotak di bawah tombol, tidak terpotong. */
+body[data-peran="GENERUS"] .lonceng-menu[data-lonceng-posisi="atas"] {
+  left: auto;
+  right: 0;
+  margin-top: 6px;
+  margin-bottom: 0;
+}
+
+/* Panel buka dari bawah: pesan bawah tidak dipakai, isi tampil penuh. */
+body[data-peran="GENERUS"] .lonceng-menu[data-lonceng-posisi="bawah"] .lonceng-kaki {
+  display: none;
+}
+
+/* Di HP: panel jadi kertas naik dari bawah. */
+@media (max-width: 767.98px) {
+  body[data-peran="GENERUS"] .lonceng-menu.show {
+    position: fixed !important;
+    left: 12px !important;
+    right: 12px !important;
+    top: auto !important;
+    bottom: 12px !important;
+    width: auto;
+    max-height: 62vh;
+    border-radius: 20px;
+    transform: none !important;
+  }
+  body.notif-terbuka {
+    overflow: hidden;
+  }
+}
+
 .generus-header{margin-bottom:18px}
 .generus-header h1{font-size:28px;line-height:34px;font-weight:700;margin:0}
 .generus-header p{color:var(--muted);margin:4px 0 0;font-size:14px}
