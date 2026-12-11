@@ -1483,3 +1483,8 @@ body[data-peran="GENERUS"] .bottomnav{display:none!important}
   body[data-peran="GENERUS"] .sidebar.sidebar-generus{width:264px!important}
   body[data-peran="GENERUS"] .app-main-generus{margin-left:264px!important}
 }
+/* paksa segar: drawer generus selalu 264px, bottomnav generus sembunyi */
+body[data-peran="GENERUS"] .sidebar#drawer-generus{width:264px}
+body[data-peran="GENERUS"] .bottomnav{display:none!important}
+@media (max-width:1023.98px){body[data-peran="GENERUS"] .sidebar#drawer-generus{transform:translateX(-105%)}body[data-peran="GENERUS"] .sidebar#drawer-generus.terbuka{transform:translateX(0)}}
+@media (min-width:1024px){body[data-peran="GENERUS"] .sidebar#drawer-generus{transform:none}}
