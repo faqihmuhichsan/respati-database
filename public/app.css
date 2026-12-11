@@ -1220,6 +1220,7 @@ img { max-width: 100%; }
 body[data-peran="GENERUS"] {
   --modern-bg: #F4F7F5;
   --modern-card: #FFFFFF;
+}
 
 /* Panel notifikasi (lonceng) mobile bottom sheet */
 .panel-notifikasi .lonceng-menu {
