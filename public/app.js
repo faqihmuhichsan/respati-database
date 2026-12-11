@@ -188,9 +188,8 @@
         if (!d || !d.ok) return;
         muat(wrap);
         // perbarui panel lain juga
-        document.querySelectorAll('[data-panel-notifikasi-menu]').forEach(function (menu) {
-          var w = menu.closest('.lonceng-wrap');
-          if (w && w !== wrap) muat(w);
+        document.querySelectorAll('.lonceng-wrap').forEach(function (w) {
+          if (w !== wrap) muat(w);
         });
       })
       .catch(function () {});
