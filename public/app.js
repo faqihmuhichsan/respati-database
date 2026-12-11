@@ -201,6 +201,9 @@
     var btnTandai = wrap.querySelector('[data-tandai-semua]');
     if (btn) {
       btn.addEventListener('click', function () { muat(wrap); });
+      // Kunci scroll halaman saat panel notifikasi terbuka (khususnya HP), supaya panel tidak ikut lari.
+      btn.addEventListener('shown.bs.dropdown', function () { document.body.classList.add('notif-terbuka'); });
+      btn.addEventListener('hidden.bs.dropdown', function () { document.body.classList.remove('notif-terbuka'); });
     }
     if (btnTandai) {
       btnTandai.addEventListener('click', function (e) {

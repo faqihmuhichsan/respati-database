@@ -7,7 +7,7 @@
   const belum = notifAwal.filter((n) => !n.dibaca).length;
 %>
 <div class="lonceng-wrap" id="<%= idPanel %>">
-  <button class="lonceng" type="button" data-bs-toggle="<%= arahAtas ? 'dropup' : 'dropdown' %>" data-bs-auto-close="outside" aria-expanded="false" aria-label="Notifikasi" data-panel-notifikasi>
+  <button class="lonceng" type="button" data-bs-toggle="<%= arahAtas ? 'dropup' : 'dropdown' %>" data-bs-display="static" data-bs-auto-close="outside" aria-expanded="false" aria-label="Notifikasi" data-panel-notifikasi>
     <i class="bi bi-bell"></i>
     <% if (belum > 0) { %><span class="lonceng-titik" data-lonceng-badge><%= belum > 9 ? '9+' : belum %></span><% } %>
   </button>
