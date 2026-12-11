@@ -1410,15 +1410,13 @@ body[data-peran="GENERUS"] .pemindai { border-radius:16px; aspect-ratio:1 / 1; }
 .brand-topbar-teks{display:block;min-width:0;line-height:1.15}
 .brand-topbar-teks strong{display:block;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .brand-topbar-teks small{display:block;font-size:12px;color:var(--muted)}
-.profil-topbar{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 8px;border-radius:12px;background:transparent;color:var(--ink);border:1px solid transparent}
-.profil-topbar:hover{background:var(--green-50)}
-.profil-topbar-teks{display:block;text-align:left;line-height:1.2;min-width:0}
-.profil-topbar-nama{display:block;font-weight:600;font-size:14px;max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.profil-topbar-peran{display:block;font-size:12px;color:var(--muted)}
 .sidebar-generus{overflow-y:auto}
-.drawer-profil-generus{display:flex;align-items:center;gap:12px;padding:14px 14px 12px;border-bottom:1px solid var(--line);margin:0 0 8px}
+.drawer-profil-generus{padding:14px 14px 12px;border-bottom:1px solid var(--line);margin:0 0 8px}
+.drawer-profil-tombol{display:flex;align-items:center;gap:12px;width:100%;padding:0;border:0;background:transparent;color:var(--ink);text-align:left}
+.drawer-profil-chevron{margin-left:auto;flex:0 0 auto;color:var(--muted);font-size:18px}
+.drawer-profil-generus .dropdown-menu{position:static!important;transform:none!important;width:100%;border:0;padding:4px;box-shadow:none;background:var(--green-50)}
 .drawer-foto-generus{width:56px;height:56px;border-radius:14px;object-fit:cover;object-position:50% 15%;flex:0 0 auto;background:var(--green-50);color:var(--green-800);display:grid;place-items:center;font-weight:700;font-size:18px}
-.drawer-profil-teks{min-width:0;display:grid;gap:2px}
+.drawer-profil-teks{min-width:0;display:grid;gap:2px;text-align:left}
 .drawer-profil-teks strong{font-size:16px;line-height:20px}
 .drawer-profil-teks span{font-size:13px;color:var(--muted)}
 .drawer-kehadiran{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--green-700);font-weight:600}
@@ -1429,14 +1427,7 @@ body[data-peran="GENERUS"] .pemindai { border-radius:16px; aspect-ratio:1 / 1; }
   .brand-topbar-teks small{display:none}
   .brand-topbar-teks strong{max-width:min(46vw,170px);font-size:14px}
   .topbar-generus-kanan{gap:6px}
-  .profil-topbar-teks,.profil-topbar-chevron{display:none!important}
-  .profil-topbar{padding:2px}
   .drawer-toggle{width:40px;height:40px}
-}
-@media (min-width:768px) and (max-width:1023.98px){
-  .profil-topbar-teks{display:block}
-  .profil-topbar-peran,.profil-topbar-chevron{display:none}
-  .profil-topbar-nama{max-width:110px}
 }
 body[data-peran="GENERUS"] .app-main-generus{padding-bottom:28px}
 /* Lonceng: panel tidak keluar layar */
@@ -1496,8 +1487,10 @@ body[data-peran="GENERUS"] .lonceng-menu[data-lonceng-posisi="bawah"] .lonceng-k
 .quick-arrow{margin-left:auto;color:var(--green-700);font-size:18px;flex:0 0 auto}
 @media (max-width:900px){.quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:767.98px){.quick-grid{grid-template-columns:1fr}.generus-header h1{font-size:22px;line-height:28px}}
-body[data-peran="GENERUS"] .pindai-kamera{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px;max-width:640px;margin:0 auto}
-body[data-peran="GENERUS"] .pindai-hasil{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px;max-width:640px;margin:16px auto 0}
+body[data-peran="GENERUS"] .pindai-kamera{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px;max-width:520px;margin:0 auto}
+body[data-peran="GENERUS"] .pindai-hasil{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px;max-width:520px;margin:16px auto 0}
+/* Kamera pindai: kotak 1:1, lebarnya dibatasi supaya sebanding di layar besar. */
+body[data-peran="GENERUS"] .pindai-kamera .pemindai{width:100%;max-width:420px;margin:0 auto}
 body[data-peran="GENERUS"] .pindai-generus h1{font-size:28px;font-weight:700;margin:0}
 @media (max-width:767.98px){body[data-peran="GENERUS"] .pindai-generus h1{font-size:22px}}
 .pemindai-bingkai{border-color:#fff}
