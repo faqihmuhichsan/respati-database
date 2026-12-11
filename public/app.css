@@ -1460,6 +1460,13 @@ body[data-peran="GENERUS"] .pemindai { border-radius:16px; aspect-ratio:1 / 1; }
 .profil-topbar-nama{display:block;font-weight:600;font-size:14px;max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .profil-topbar-peran{display:block;font-size:12px;color:var(--muted)}
 .sidebar-generus{overflow-y:auto}
+/* Profil generus di menu hamburger: foto, nama, ID, tanda Generus, tersusun vertikal. */
+.drawer-profil-generus{display:flex;flex-direction:column;align-items:center;gap:4px;padding:18px 14px 16px;border-bottom:1px solid var(--line);margin:0 0 8px;text-align:center}
+.drawer-foto-generus{width:64px;height:64px;border-radius:18px;object-fit:cover;object-position:50% 15%;background:var(--green-50);color:var(--green-800);display:grid;place-items:center;font-weight:700;font-size:20px;margin-bottom:6px}
+.drawer-profil-nama{font-size:16px;line-height:22px}
+.drawer-profil-id{font-size:13px;color:var(--muted)}
+.drawer-profil-badge{display:inline-flex;align-items:center;gap:6px;margin-top:4px;padding:3px 10px;border-radius:999px;background:var(--green-50);color:var(--green-700);font-size:12px;font-weight:600}
+.drawer-kehadiran{display:inline-flex;align-items:center;gap:6px;margin-top:4px;font-size:13px;color:var(--green-700);font-weight:600}
 @media (max-width:767.98px){
   .profil-topbar-teks,.profil-topbar-chevron{display:none!important}
   .profil-topbar{padding:2px}

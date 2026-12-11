@@ -27,7 +27,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/app.css?v=17">
+  <link rel="stylesheet" href="/app.css?v=42">
 </head>
 <body class="error-page">
   <div style="max-width: 520px; width: 100%">
@@ -35,12 +35,16 @@
       <div class="card-body p-4 text-center">
         <i class="bi bi-<%= ikon %> fs-1 text-teal"></i>
         <h1 class="h4 mt-3"><%= judul %></h1>
-        <p class="text-secondary mb-1"><%= message %></p>
         <p class="small text-secondary mb-4">Kode galat: <%= kode %></p>
         <a class="btn btn-teal" href="/dashboard">Ke Dashboard</a>
         <a class="btn btn-outline-secondary" href="/login">Masuk</a>
       </div>
     </div>
   </div>
+  <div class="toast-sukses" id="toast-sukses" role="alert" aria-live="polite" data-flash-pesan="<%= message %>" data-flash-jenis="<%= kode >= 500 ? 'danger' : 'warning' %>">
+    <div class="toast-isi"><i class="bi bi-check-circle-fill"></i><span class="toast-teks"></span></div>
+    <button class="toast-tutup" type="button" aria-label="Tutup pesan"><i class="bi bi-x-lg"></i></button>
+  </div>
+  <script src="/app.js?v=7"></script>
 </body>
 </html>
