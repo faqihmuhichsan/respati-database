@@ -1,111 +1,125 @@
 <%- include('../partials/head', { title }) %>
 <%
   const tanggal = (iso) => iso ? new Date(iso + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : '—';
-  const waktu = (iso) => iso ? new Date(iso).toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
   const inisialNama = String(baris.nama || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((k) => k[0]).join('').toUpperCase() || '?';
 %>
 
 <div class="presensi-padat presensi-saya-modern">
-<section class="profil-generus" id="presensi-saya">
-  <div class="profil-generus-identitas">
-    <% if (foto) { %>
-      <button class="foto-profil-link" type="button" data-foto-popup="<%= foto %>" data-foto-nama="<%= baris.nama %>" title="Lihat foto profil">
-        <img class="foto-profil-pas" src="<%= foto %>" data-inisial="<%= inisialNama %>" width="96" height="128" alt="Foto <%= baris.nama %>">
-      </button>
-    <% } else { %>
-      <div class="foto-profil-pas inisial"><%= inisialNama %></div>
-    <% } %>
-    <div class="profil-generus-teks">
-      <h2 class="profil-generus-nama"><%= baris.nama %></h2>
-      <div class="profil-chips">
-        <span class="profil-chip"><%= baris.id %></span>
-        <span class="profil-chip profil-chip-role">Generus</span>
-      </div>
-    </div>
-  </div>
-  <div class="profil-generus-stat">
-    <strong><%= riwayat.length %></strong>
-    <span>kehadiran</span>
-  </div>
-</section>
-
-<% if (pengingat && pengingat.length) { %>
-  <section class="pengingat-generus" id="pengingat">
-    <% pengingat.forEach((a) => { %>
-      <div class="pengingat-head">
-        <span class="pengingat-ikon"><i class="bi bi-bell-fill"></i></span>
-        <h2>Pengingat acara</h2>
-      </div>
-      <div class="pengingat-isi">
-        <div class="pengingat-acara"><%= a.nama %></div>
-        <div class="pengingat-meta">
-          <span><i class="bi bi-calendar3"></i><%= tanggal(a.tanggal) %></span>
-          <% if (a.jam_mulai) { %><span><i class="bi bi-clock"></i><%= a.jam_mulai.replace(':', '.') %> WIB</span><% } %>
-          <% if (a.sisaHari === 0) { %><b class="pengingat-hari">Hari ini</b><% } else if (a.sisaHari === 1) { %><b class="pengingat-hari">Besok</b><% } else { %><b class="pengingat-hari">H-<%= a.sisaHari %></b><% } %>
+  <section class="profil-generus" id="presensi-saya">
+    <div class="profil-generus-identitas">
+      <% if (foto) { %>
+        <button class="foto-profil-link" type="button" data-foto-popup="<%= foto %>" data-foto-nama="<%= baris.nama %>" title="Lihat foto profil">
+          <img class="foto-profil-pas" src="<%= foto %>" data-inisial="<%= inisialNama %>" width="72" height="72" alt="Foto <%= baris.nama %>">
+        </button>
+      <% } else { %>
+        <div class="foto-profil-pas inisial"><%= inisialNama %></div>
+      <% } %>
+      <div class="profil-generus-teks">
+        <p class="profil-eyebrow">Profil generus</p>
+        <h2 class="profil-generus-nama"><%= baris.nama %></h2>
+        <div class="profil-chips">
+          <span class="profil-chip"><i class="bi bi-person-badge"></i><%= baris.id %></span>
+          <span class="profil-chip profil-chip-role"><i class="bi bi-patch-check-fill"></i>Generus</span>
         </div>
-        <% if (a.jam_mulai && a.menitLagi !== null && a.menitLagi > 0 && a.menitLagi <= 15) { %>
-          <div class="hitung-mundur" data-tanggal="<%= a.tanggal %>" data-jam="<%= a.jam_mulai %>">
-            <span>Hitung mundur sebelum acara</span>
-            <strong class="hitung-mundur-teks">Memuat...</strong>
+      </div>
+    </div>
+    <div class="profil-generus-stat">
+      <span class="stat-icon"><i class="bi bi-calendar2-check"></i></span>
+      <div><strong><%= riwayat.length %></strong><span>Kehadiran</span></div>
+    </div>
+  </section>
+
+  <% if (pengingat && pengingat.length) { %>
+    <section class="pengingat-generus" id="pengingat">
+      <% pengingat.forEach((a) => { %>
+        <div class="pengingat-head">
+          <span class="pengingat-ikon"><i class="bi bi-bell-fill"></i></span>
+          <h2>Pengingat acara</h2>
+        </div>
+        <div class="pengingat-isi">
+          <div class="pengingat-acara"><%= a.nama %></div>
+          <div class="pengingat-meta">
+            <span><i class="bi bi-calendar3"></i><%= tanggal(a.tanggal) %></span>
+            <% if (a.jam_mulai) { %><span><i class="bi bi-clock"></i><%= a.jam_mulai.replace(':', '.') %> WIB</span><% } %>
+            <% if (a.sisaHari === 0) { %><b class="pengingat-hari">Hari ini</b><% } else if (a.sisaHari === 1) { %><b class="pengingat-hari">Besok</b><% } else { %><b class="pengingat-hari">H-<%= a.sisaHari %></b><% } %>
           </div>
-        <% } %>
-        <p>
-          <% if (a.izin_id) { %>
-            Izin Anda sedang menunggu pengesahan Admin Respati.
-          <% } else { %>
-            Siapkan kehadiran Anda, atau ajukan izin di bagian <a href="#izin-tidak-hadir"><strong>Izin tidak hadir</strong></a> di bawah.
-          <% } %>
-        </p>
+          <p>Siapkan kehadiran Anda, atau ajukan izin di bagian <a href="#izin-tidak-hadir"><strong>Izin tidak hadir</strong></a>.</p>
+        </div>
+      <% }) %>
+    </section>
+  <% } %>
+
+  <% if (passwordBawaan) { %>
+    <section class="notice-password">
+      <span class="notice-icon"><i class="bi bi-shield-exclamation"></i></span>
+      <div class="notice-password-teks"><strong>Amankan akun Anda</strong><span>Password masih memakai password awal.</span></div>
+      <a class="btn-amber" href="/akun/password"><i class="bi bi-key"></i><span>Ganti password</span></a>
+    </section>
+  <% } %>
+
+  <div class="presensi-grid">
+    <section class="kartu-panel qr-presensi">
+      <div class="panel-heading">
+        <div><p>Identitas presensi</p><h2>QR pribadi</h2></div>
+        <span class="live-dot"><i></i>Aktif</span>
       </div>
-    <% }) %>
-  </section>
-<% } %>
+      <div class="qr-box"><img src="<%= qr %>" alt="QR presensi pribadi <%= baris.nama %>" role="img" width="240" height="240"></div>
+      <div class="qr-identitas"><strong><%= baris.nama %></strong><span><%= baris.id %></span></div>
+      <p class="qr-hint">Tunjukkan QR ini kepada Admin saat acara.</p>
+      <button class="btn-perbesar-qr" type="button" data-bs-toggle="modal" data-bs-target="#modal-qr-presensi"><i class="bi bi-arrows-fullscreen"></i>Perbesar QR</button>
+    </section>
 
-<% if (passwordBawaan) { %>
-  <section class="notice-password">
-    <i class="bi bi-exclamation-triangle"></i>
-    <div class="notice-password-teks">
-      <strong>Password Anda masih password awal</strong>
-      <span>Password awal mudah ditebak. Ganti dengan password sendiri supaya akun Anda aman.</span>
-    </div>
-    <a class="btn-amber" href="/akun/password"><i class="bi bi-key"></i><span>Ganti sekarang</span></a>
-  </section>
-<% } %>
-
-<div class="presensi-grid">
-  <section class="kartu-panel qr-presensi">
-    <h2>QR Presensi Pribadi</h2>
-    <div class="qr-box">
-      <img src="<%= qr %>" alt="QR presensi pribadi <%= baris.nama %>" role="img" width="240" height="240">
-    </div>
-    <div class="qr-identitas">
-      <strong><%= baris.nama %></strong>
-      <span><%= baris.id %></span>
-    </div>
-    <p>Tunjukkan QR ini ke Admin Respati saat acara. Admin akan memindainya.</p>
-    <button class="btn-perbesar-qr" type="button" data-bs-toggle="modal" data-bs-target="#modal-qr-presensi">
-      <i class="bi bi-arrows-fullscreen"></i> Perbesar QR
-    </button>
-  </section>
-
-  <section class="kartu-panel riwayat-presensi">
-    <h2>Riwayat kehadiran</h2>
-    <% if (!riwayat.length) { %>
-      <div class="riwayat-kosong">
-        <span><i class="bi bi-calendar-check"></i></span>
-        <strong>Belum ada presensi</strong>
-        <p>Datang ke acara, lalu pindai QR acara.</p>
-        <a class="btn-outline-generus" href="/presensi/pindai"><i class="bi bi-qr-code-scan"></i> Pindai QR acara</a>
+    <section class="kartu-panel riwayat-presensi">
+      <div class="panel-heading">
+        <div><p>Aktivitas terbaru</p><h2>Riwayat kehadiran</h2></div>
+        <a class="panel-link" href="/presensi/pindai"><i class="bi bi-qr-code-scan"></i>Pindai</a>
       </div>
+      <% if (!riwayat.length) { %>
+        <div class="riwayat-kosong">
+          <span><i class="bi bi-calendar2-check"></i></span>
+          <strong>Belum ada kehadiran</strong>
+          <p>Ikuti acara lalu pindai QR untuk mencatat kehadiran.</p>
+          <a class="btn-outline-generus" href="/presensi/pindai"><i class="bi bi-qr-code-scan"></i>Pindai QR acara</a>
+        </div>
+      <% } else { %>
+        <ul class="riwayat-list">
+          <% riwayat.forEach((r) => { %>
+            <li>
+              <span class="riwayat-icon"><i class="bi bi-check-lg"></i></span>
+              <div><strong><%= r.nama %></strong><span><%= tanggal(r.tanggal) %><% if (r.lokasi) { %> · <%= r.lokasi %><% } %></span></div>
+              <span class="status-hadir"><i class="bi bi-check-circle-fill"></i>Hadir</span>
+            </li>
+          <% }) %>
+        </ul>
+      <% } %>
+    </section>
+  </div>
+
+  <section class="kartu-panel izin-presensi" id="izin-tidak-hadir">
+    <div class="panel-heading"><div><p>Keterangan ketidakhadiran</p><h2>Izin tidak hadir</h2></div></div>
+    <p class="izin-desc">Ajukan izin pada acara yang masih dibuka. Izin hanya dapat diisi satu kali untuk tiap acara.</p>
+    <% if (!acaraTerbuka.length) { %>
+      <div class="izin-empty"><i class="bi bi-calendar-x"></i><span>Belum ada acara yang dibuka.</span></div>
     <% } else { %>
-      <ul class="riwayat-list">
-        <% riwayat.forEach((r) => { %>
+      <ul class="izin-list">
+        <% acaraTerbuka.forEach((a) => { %>
           <li>
-            <div>
-              <strong><%= r.nama %></strong>
-              <span><%= tanggal(r.tanggal) %><% if (r.lokasi) { %> · <%= r.lokasi %><% } %></span>
-            </div>
-            <span class="status-hadir"><i class="bi bi-check-circle-fill"></i> Hadir</span>
+            <div class="izin-acara"><span class="izin-acara-icon"><i class="bi bi-calendar-event"></i></span><div><strong><%= a.nama %></strong><span><%= tanggal(a.tanggal) %><% if (a.jam_mulai) { %> · <%= a.jam_mulai.replace(':', '.') %> WIB<% } %><% if (a.lokasi) { %> · <%= a.lokasi %><% } %></span></div></div>
+            <% if (a.presensi_id) { %>
+              <span class="status-hadir"><i class="bi bi-check-circle-fill"></i>Sudah hadir</span>
+            <% } else if (a.izin_id) { %>
+              <div class="izin-status">
+                <% if (a.izin_status === 'SAH') { %><span class="status-hadir"><i class="bi bi-check-circle-fill"></i>Izin disahkan</span>
+                <% } else if (a.izin_status === 'TOLAK') { %><span class="status-tolak"><i class="bi bi-x-circle-fill"></i>Izin ditolak</span>
+                <% } else { %><span class="status-menunggu"><i class="bi bi-hourglass-split"></i>Menunggu</span><% } %>
+                <span class="izin-alasan"><%= a.alasan %></span>
+              </div>
+            <% } else { %>
+              <form method="post" action="/presensi/acara/<%= a.id %>/izin" class="izin-form">
+                <input name="alasan" maxlength="300" placeholder="Tulis alasan, mis. sakit atau ada keperluan" required>
+                <button type="submit"><i class="bi bi-send"></i>Ajukan izin</button>
+              </form>
+            <% } %>
           </li>
         <% }) %>
       </ul>
@@ -121,53 +135,5 @@
     </div>
   </div>
 </div>
-
-<script>
-  (function () {
-    var kotak = document.querySelectorAll('.hitung-mundur[data-tanggal][data-jam]');
-    if (!kotak.length) return;
-    function pad(n) { return String(n).padStart(2, '0'); }
-    function tick() {
-      var now = Date.now();
-      kotak.forEach(function (el) {
-        var parts = String(el.getAttribute('data-tanggal') || '').split('-');
-        var jam = String(el.getAttribute('data-jam') || '').split(':');
-        if (parts.length !== 3 || jam.length < 2) return;
-        var target = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]), Number(jam[0]), Number(jam[1]), 0).getTime();
-        var sisa = Math.max(0, Math.floor((target - now) / 1000));
-        var h = Math.floor(sisa / 3600);
-        var m = Math.floor((sisa % 3600) / 60);
-        var s = sisa % 60;
-        var teks = (h > 0 ? h + ' jam ' : '') + pad(m) + ':' + pad(s);
-        var label = el.querySelector('.hitung-mundur-teks');
-        if (label) label.textContent = sisa > 0 ? teks : 'Acara dimulai';
-        if (sisa <= 0) el.classList.add('opacity-75');
-      });
-    }
-    tick();
-    setInterval(tick, 1000);
-  })();
-</script>
-</div>
-
-<section class="izin-tidak-hadir" id="izin-tidak-hadir">
-  <h2>Izin Tidak Hadir</h2>
-  <p>Jika Anda tidak dapat hadir, silakan ajukan izin kepada Admin Respati melalui fitur di bawah ini.</p>
-  <form action="/presensi/izin" method="post" class="form-izin-tidak-hadir">
-    <div class="mb-3">
-      <label for="alasan" class="form-label">Alasan tidak hadir</label>
-      <textarea id="alasan" name="alasan" class="form-control" rows="3" required></textarea>
-    </div>
-    <div class="mb-3">
-      <label for="tanggal_izin" class="form-label">Tanggal izin</label>
-      <input type="date" id="tanggal_izin" name="tanggal_izin" class="form-control" required>
-    </div>
-    <div class="mb-3">
-      <label for="jam_izin" class="form-label">Jam izin</label>
-      <input type="time" id="jam_izin" name="jam_izin" class="form-control" required>
-    </div>
-    <button type="submit" class="btn-amar">Ajukan izin</button>
-  </form>
-</section>
 
 <%- include('../partials/foot') %>

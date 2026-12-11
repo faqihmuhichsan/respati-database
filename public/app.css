@@ -1055,43 +1055,109 @@ img { max-width: 100%; }
   .izin-form button { width: 100%; }
 }
 
-/* ---------- Perbaikan final UI akun generus ---------- */
-body[data-peran="GENERUS"] .app-container { max-width: 1040px; }
-body[data-peran="GENERUS"] .app-main { background: var(--bg); }
-body[data-peran="GENERUS"] .sidebar { box-shadow: 8px 0 24px rgb(16 35 26 / .02); }
-body[data-peran="GENERUS"] .sidebar-bawah { padding: 8px 4px 4px; }
-body[data-peran="GENERUS"] .sidebar-user { border-radius: 14px; }
+/* ---------- Presensi Saya - Tampilan Lebar ---------- */
+@media (min-width: 992px) {
+  body[data-peran="GENERUS"] {
+    --green-900: #0b1f16;
+    --green-800: #1c8a57;
+    --green-700: #157a4a;
+    --green-600: #0e6038;
+    --green-50: #eaf4ee;
+    --yellow: #ffe000;
+    --red: #d21f2b;
+    --ink: #14231b;
+    --muted: #66756d;
+    --ink-soft: #66756d;
+    --line: #e3eae5;
+    --bg: #f4f7f5;
+    --card: #ffffff;
+    --amber: #f5c000;
+    --amber-soft: #fff6d6;
+    --amber-ink: #5c4300;
+    --radius: 20px;
+    --r-sm: 8px;
+    --r-md: 12px;
+    --r-lg: 16px;
+    --r-xl: 20px;
+    --shadow: 0 12px 32px rgba(27,59,43,.07);
+    --teal: var(--green-700);
+    --teal-soft: var(--green-50);
+    --sidebar: 248px;
+  }
+  body[data-peran="GENERUS"] .app-main { margin-left: 248px; padding: 24px 32px 32px; }
+  body[data-peran="GENERUS"] .desktop-topbar { margin-left: 248px; }
+  body[data-peran="GENERUS"] .sidebar { width: 248px; padding: 18px 14px; background: rgba(255,255,255,.96); border-right: 1px solid var(--modern-line); }
+  body[data-peran="GENERUS"] .sidebar-brand { padding: 8px 10px 18px; }
+  body[data-peran="GENERUS"] .sidebar-brand img { width: 42px; height: 42px; border-radius: 12px; }
+  body[data-peran="GENERUS"] .nav-label { display: none; }
+  body[data-peran="GENERUS"] .sidebar-nav { gap: 6px; }
+  body[data-peran="GENERUS"] .nav-item { min-height: 48px; border-radius: 12px; color: #647168; }
+  body[data-peran="GENERUS"] .nav-item.aktif { background: var(--modern-green-soft); color: var(--modern-green-dark); }
+  body[data-peran="GENERUS"] .nav-item.aktif i { color: var(--modern-green); }
+  body[data-peran="GENERUS"] .sidebar-user { padding: 10px 8px; border: 1px solid var(--modern-line); border-radius: 14px; background: #fff; }
+  body[data-peran="GENERUS"] .avatar-inisial { background: linear-gradient(145deg,#1C8A57,#11643C); }
 
-body[data-peran="GENERUS"] .presensi-saya-modern { gap: 16px; }
-body[data-peran="GENERUS"] .profil-generus { min-height: 148px; padding: 16px 20px; border-radius: 18px; }
-body[data-peran="GENERUS"] .foto-profil-pas { width: 80px; height: 106px; border-radius: 12px; }
-body[data-peran="GENERUS"] .profil-generus-nama { font-size: 20px; line-height: 26px; }
-body[data-peran="GENERUS"] .profil-generus-stat { min-width: 104px; }
-body[data-peran="GENERUS"] .pengingat-generus { border: 1px solid #edd98a; border-radius: 16px; box-shadow: none; }
-body[data-peran="GENERUS"] .pengingat-head h2 { font-size: 15px; }
-body[data-peran="GENERUS"] .pengingat-acara { font-size: 17px; }
-body[data-peran="GENERUS"] .notice-password { min-height: 68px; border: 1px solid #eddf9a; border-radius: 16px; }
+  body[data-peran="GENERUS"] .presensi-saya-modern { gap: 16px; }
+  body[data-peran="GENERUS"] .profil-generus,
+  body[data-peran="GENERUS"] .pengingat-generus,
+  body[data-peran="GENERUS"] .notice-password,
+  body[data-peran="GENERUS"] .kartu-panel { border: 1px solid var(--modern-line); background: var(--modern-card); box-shadow: var(--modern-shadow); }
+  body[data-peran="GENERUS"] .profil-generus { min-height: 132px; padding: 18px 20px; border-radius: 20px; background: linear-gradient(120deg,rgba(234,244,238,.95),rgba(255,255,255,.98) 58%),#fff; }
+  body[data-peran="GENERUS"] .profil-generus-identitas { gap: 16px; }
+  body[data-peran="GENERUS"] .foto-profil-pas { width: 72px; height: 72px; border-radius: 16px; object-fit: cover; border: 3px solid #fff; box-shadow: 0 8px 22px rgba(20, 35, 27, .12); }
+  body[data-peran="GENERUS"] .profil-eyebrow { margin: 0 0 2px; color: var(--modern-muted); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; }
+  body[data-peran="GENERUS"] .profil-generus-nama { margin: 0 0 8px; font-size: 21px; line-height: 28px; letter-spacing: -.03em; }
+  body[data-peran="GENERUS"] .profil-chip { height: 30px; border: 1px solid var(--modern-line); background: #fff; color: #526159; }
+  body[data-peran="GENERUS"] .profil-chip-role { border-color: #CFE6D7; background: var(--modern-green-soft); color: var(--modern-green-dark); }
+  body[data-peran="GENERUS"] .profil-generus-stat { display: flex; align-items: center; gap: 10px; min-width: 148px; padding: 12px 14px; border: 1px solid #CFE6D7; background: #fff; border-radius: 16px; text-align: left; }
+  body[data-peran="GENERUS"] .profil-generus-stat .stat-icon { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; background: var(--modern-green-soft); color: var(--modern-green); }
+  body[data-peran="GENERUS"] .profil-generus-stat strong { display: block; font-size: 24px; line-height: 26px; }
+  body[data-peran="GENERUS"] .profil-generus-stat div span { display: block; color: var(--modern-muted); font-size: 12px; line-height: 16px; }
 
-body[data-peran="GENERUS"] .presensi-grid { grid-template-columns: minmax(340px, .9fr) minmax(0, 1.25fr); gap: 16px; }
-body[data-peran="GENERUS"] .presensi-grid > .kartu-panel { min-height: 390px; border-radius: 18px; }
-body[data-peran="GENERUS"] .qr-presensi { align-content: start; }
-body[data-peran="GENERUS"] .qr-box { width: 230px; padding: 14px; }
-body[data-peran="GENERUS"] .riwayat-kosong { min-height: 300px; }
-body[data-peran="GENERUS"] .riwayat-presensi h2, body[data-peran="GENERUS"] .qr-presensi h2 { margin-bottom: 16px; }
-body[data-peran="GENERUS"] .izin-presensi { border-radius: 18px; }
+  body[data-peran="GENERUS"] .pengingat-generus { padding: 16px 18px; border-radius: 18px; }
+  body[data-peran="GENERUS"] .pengingat-ikon { width: 40px; height: 40px; background: #FFF3C4; color: #806300; }
+  body[data-peran="GENERUS"] .pengingat-isi { padding-left: 52px; }
+  body[data-peran="GENERUS"] .pengingat-meta span { border: 1px solid var(--modern-line); background: #FAFCFB; }
+  body[data-peran="GENERUS"] .pengingat-hari { background: #FFF1B8; color: #654E00; }
+  body[data-peran="GENERUS"] .notice-password { min-height: 68px; border-radius: 16px; background: #FFF9E4; border-color: #F1E2A8; color: #604C10; }
+  body[data-peran="GENERUS"] .notice-icon { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px; background: #F7D96D; }
+  body[data-peran="GENERUS"] .btn-amber { background: #F3C843; min-height: 42px; border-radius: 11px; }
 
-body[data-peran="GENERUS"] .pindai-generus { display: grid; gap: 16px; }
-body[data-peran="GENERUS"] .pindai-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
-body[data-peran="GENERUS"] .pindai-head h1 { margin: 0; font-size: 28px; line-height: 36px; }
-body[data-peran="GENERUS"] .pindai-head p { max-width: 520px; margin: 4px 0 0; color: var(--muted); }
-body[data-peran="GENERUS"] .pindai-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(280px, .8fr); gap: 16px; align-items: start; }
-body[data-peran="GENERUS"] .pindai-kamera, body[data-peran="GENERUS"] .pindai-hasil { border: 1px solid var(--line); border-radius: 18px; background: #fff; padding: 20px; }
-body[data-peran="GENERUS"] .pemindai { height: 420px; border: 0; border-radius: 14px; background: #10231a; overflow: hidden; }
-body[data-peran="GENERUS"] .pemindai-bingkai { width: min(58%, 260px); aspect-ratio: 1; border: 3px solid #fff; border-radius: 18px; box-shadow: 0 0 0 999px rgb(16 35 26 / .48); }
-body[data-peran="GENERUS"] .pindai-aksi { display: flex; gap: 8px; margin-top: 12px; }
-body[data-peran="GENERUS"] .pindai-aksi .btn { min-height: 44px; }
-body[data-peran="GENERUS"] .pindai-hasil h2 { font-size: 16px; line-height: 24px; }
-body[data-peran="GENERUS"] .pindai-hasil p { color: var(--muted); }
+  body[data-peran="GENERUS"] .presensi-grid { grid-template-columns: minmax(300px, .92fr) minmax(0, 1.28fr); gap: 16px; }
+  body[data-peran="GENERUS"] .kartu-panel { border-radius: 20px; box-shadow: var(--modern-shadow); }
+  body[data-peran="GENERUS"] .presensi-grid > .kartu-panel { min-height: 402px; padding: 20px; }
+  body[data-peran="GENERUS"] .panel-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; width: 100%; margin-bottom: 14px; }
+  body[data-peran="GENERUS"] .panel-heading p { margin: 0 0 2px; color: var(--modern-muted); font-size: 12px; font-weight: 600; }
+  body[data-peran="GENERUS"] .panel-heading h2 { margin: 0; font-size: 17px; line-height: 24px; }
+  body[data-peran="GENERUS"] .live-dot { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 9px; border-radius: 999px; background: var(--modern-green-soft); color: var(--modern-green-dark); font-size: 12px; font-weight: 600; }
+  body[data-peran="GENERUS"] .live-dot i { width: 7px; height: 7px; border-radius: 50%; background: #20A866; box-shadow: 0 0 0 3px rgba(32, 168, 102, .12); }
+  body[data-peran="GENERUS"] .qr-box { width: 220px; border: 1px solid var(--modern-line); border-radius: 18px; padding: 12px; box-shadow: 0 10px 24px rgba(20, 35, 27, .06); }
+  body[data-peran="GENERUS"] .qr-identitas { margin-top: 10px; }
+  body[data-peran="GENERUS"] .qr-hint { max-width: 34ch; margin-top: 6px !important; }
+  body[data-peran="GENERUS"] .panel-link { min-height: 36px; display: inline-flex; align-items: center; gap: 6px; padding: 0 10px; border-radius: 10px; background: var(--modern-green-soft); color: var(--modern-green-dark); text-decoration: none; font-size: 12px; font-weight: 600; }
+  body[data-peran="GENERUS"] .riwayat-kosong { min-height: 298px; }
+  body[data-peran="GENERUS"] .riwayat-kosong > span { width: 52px; height: 52px; background: var(--modern-green-soft); color: var(--modern-green); }
+  body[data-peran="GENERUS"] .riwayat-list li { border-top: 1px solid #EEF2EF; }
+  body[data-peran="GENERUS"] .riwayat-icon { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--modern-green-soft); color: var(--modern-green); }
+  body[data-peran="GENERUS"] .riwayat-list li > div { flex: 1; }
+
+  body[data-peran="GENERUS"] .izin-presensi { margin-top: 0; padding: 20px; border-radius: 20px; }
+  body[data-peran="GENERUS"] .izin-desc { color: var(--modern-muted); margin: -6px 0 12px; }
+  body[data-peran="GENERUS"] .izin-empty { min-height: 92px; display: flex; align-items: center; gap: 10px; color: var(--modern-muted); border: 1px dashed var(--modern-line); border-radius: 14px; padding: 16px; }
+  body[data-peran="GENERUS"] .izin-list li { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 14px 0; }
+  body[data-peran="GENERUS"] .izin-acara { display: flex; align-items: center; gap: 10px; }
+  body[data-peran="GENERUS"] .izin-acara-icon { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; background: var(--modern-green-soft); color: var(--modern-green); }
+  body[data-peran="GENERUS"] .izin-acara div { display: grid; }
+  body[data-peran="GENERUS"] .izin-status { grid-column: 1 / -1; }
+  body[data-peran="GENERUS"] .izin-alasan { color: var(--modern-muted); }
+  body[data-peran="GENERUS"] .izin-form { grid-column: 1 / -1; }
+  body[data-peran="GENERUS"] .izin-form input { border-radius: 12px; background: #FAFCFB; }
+  body[data-peran="GENERUS"] .izin-form button { border-radius: 12px; background: var(--modern-green); }
+
+  body[data-peran="GENERUS"] .pindai-kamera,
+  body[data-peran="GENERUS"] .pindai-hasil { border: 1px solid var(--modern-line); border-radius: 20px; box-shadow: var(--modern-shadow); }
+  body[data-peran="GENERUS"] .pemindai { border-radius: 16px; }
+}
 
 @media (max-width: 1099px) {
   body[data-peran="GENERUS"] .app-main { padding-inline: 24px; }
@@ -1127,4 +1193,131 @@ body[data-peran="GENERUS"] .pindai-hasil p { color: var(--muted); }
   body[data-peran="GENERUS"] .pemindai { height: min(58vh, 380px); min-height: 300px; }
   body[data-peran="GENERUS"] .pemindai-bingkai { width: min(62%, 240px); }
   body[data-peran="GENERUS"] .pindai-aksi { display: grid; grid-template-columns: 1fr 1fr; }
+}
+
+/* Tema modern akun generus */
+body[data-peran="GENERUS"] {
+  --modern-bg: #F4F7F5;
+  --modern-card: #FFFFFF;
+  --modern-line: #E3EAE5;
+  --modern-ink: #14231B;
+  --modern-muted: #66756D;
+  --modern-green: #157A4A;
+  --modern-green-dark: #0E6038;
+  --modern-green-soft: #EAF4EE;
+  --modern-shadow: 0 12px 32px rgba(27,59,43,.07);
+  background: var(--modern-bg);
+  color: var(--modern-ink);
+}
+body[data-peran="GENERUS"] .kursor-titik,
+body[data-peran="GENERUS"] .kursor-cincin { display: none; }
+body[data-peran="GENERUS"] .app-main { min-height: 100dvh; background: radial-gradient(circle at 92% 4%,rgba(21,122,74,.055),transparent 260px),var(--modern-bg); }
+body[data-peran="GENERUS"] .app-container { max-width: 1040px; }
+body[data-peran="GENERUS"] .desktop-topbar { height:72px; background:rgba(244,247,245,.88); border-bottom:1px solid rgba(227,234,229,.78); backdrop-filter:blur(14px); }
+body[data-peran="GENERUS"] .desktop-topbar-inner { height:72px; max-width:1040px; }
+body[data-peran="GENERUS"] .desktop-topbar h1 { font-size:26px; line-height:34px; letter-spacing:-.03em; }
+body[data-peran="GENERUS"] .sidebar { width:248px; padding:18px 14px; background:rgba(255,255,255,.96); border-right:1px solid var(--modern-line); }
+body[data-peran="GENERUS"] .sidebar-brand { padding:8px 10px 18px; }
+body[data-peran="GENERUS"] .sidebar-brand img { width:42px; height:42px; border-radius:12px; }
+body[data-peran="GENERUS"] .nav-label { display:none; }
+body[data-peran="GENERUS"] .sidebar-nav { gap:6px; }
+body[data-peran="GENERUS"] .nav-item { min-height:48px; border-radius:12px; color:#647168; }
+body[data-peran="GENERUS"] .nav-item.aktif { background:var(--modern-green-soft); color:var(--modern-green-dark); }
+body[data-peran="GENERUS"] .nav-item.aktif i { color:var(--modern-green); }
+body[data-peran="GENERUS"] .sidebar-user { padding:10px 8px; border:1px solid var(--modern-line); border-radius:14px; background:#fff; }
+body[data-peran="GENERUS"] .avatar-inisial { background:linear-gradient(145deg,#1C8A57,#11643C); }
+
+body[data-peran="GENERUS"] .presensi-saya-modern { gap:16px; }
+body[data-peran="GENERUS"] .profil-generus,
+body[data-peran="GENERUS"] .pengingat-generus,
+body[data-peran="GENERUS"] .notice-password,
+body[data-peran="GENERUS"] .kartu-panel { border:1px solid var(--modern-line); background:var(--modern-card); box-shadow:var(--modern-shadow); }
+body[data-peran="GENERUS"] .profil-generus { min-height:132px; padding:18px 20px; border-radius:20px; background:linear-gradient(120deg,rgba(234,244,238,.95),rgba(255,255,255,.98) 58%),#fff; }
+body[data-peran="GENERUS"] .profil-generus-identitas { gap:16px; }
+body[data-peran="GENERUS"] .foto-profil-pas { width:72px; height:72px; border-radius:16px; object-fit:cover; border:3px solid #fff; box-shadow:0 8px 22px rgba(20,35,27,.12); }
+body[data-peran="GENERUS"] .profil-eyebrow { margin:0 0 2px; color:var(--modern-muted); font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.08em; }
+body[data-peran="GENERUS"] .profil-generus-nama { margin:0 0 8px; font-size:21px; line-height:28px; letter-spacing:-.03em; }
+body[data-peran="GENERUS"] .profil-chip { height:30px; border:1px solid var(--modern-line); background:#fff; color:#526159; }
+body[data-peran="GENERUS"] .profil-chip-role { border-color:#CFE6D7; background:var(--modern-green-soft); color:var(--modern-green-dark); }
+body[data-peran="GENERUS"] .profil-generus-stat { display:flex; align-items:center; gap:10px; min-width:148px; padding:12px 14px; border:1px solid #CFE6D7; background:#fff; border-radius:16px; text-align:left; }
+body[data-peran="GENERUS"] .profil-generus-stat .stat-icon { width:40px; height:40px; display:grid; place-items:center; border-radius:12px; background:var(--modern-green-soft); color:var(--modern-green); }
+body[data-peran="GENERUS"] .profil-generus-stat strong { display:block; font-size:24px; line-height:26px; }
+body[data-peran="GENERUS"] .profil-generus-stat div span { display:block; color:var(--modern-muted); font-size:12px; line-height:16px; }
+
+body[data-peran="GENERUS"] .pengingat-generus { padding:16px 18px; border-radius:18px; }
+body[data-peran="GENERUS"] .pengingat-ikon { width:40px; height:40px; background:#FFF3C4; color:#806300; }
+body[data-peran="GENERUS"] .pengingat-isi { padding-left:52px; }
+body[data-peran="GENERUS"] .pengingat-meta span { border:1px solid var(--modern-line); background:#FAFCFB; }
+body[data-peran="GENERUS"] .pengingat-hari { background:#FFF1B8; color:#654E00; }
+body[data-peran="GENERUS"] .notice-password { min-height:68px; border-radius:16px; background:#FFF9E4; border-color:#F1E2A8; color:#604C10; }
+body[data-peran="GENERUS"] .notice-icon { width:38px; height:38px; display:grid; place-items:center; border-radius:12px; background:#F7D96D; }
+body[data-peran="GENERUS"] .btn-amber { background:#F3C843; min-height:42px; border-radius:11px; }
+
+body[data-peran="GENERUS"] .presensi-grid { grid-template-columns:minmax(300px,.92fr) minmax(0,1.28fr); gap:16px; }
+body[data-peran="GENERUS"] .kartu-panel { border-radius:20px; box-shadow:var(--modern-shadow); }
+body[data-peran="GENERUS"] .presensi-grid>.kartu-panel { min-height:402px; padding:20px; }
+body[data-peran="GENERUS"] .panel-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; width:100%; margin-bottom:14px; }
+body[data-peran="GENERUS"] .panel-heading p { margin:0 0 2px; color:var(--modern-muted); font-size:12px; font-weight:600; }
+body[data-peran="GENERUS"] .panel-heading h2 { margin:0; font-size:17px; line-height:24px; }
+body[data-peran="GENERUS"] .live-dot { display:inline-flex; align-items:center; gap:6px; height:28px; padding:0 9px; border-radius:999px; background:var(--modern-green-soft); color:var(--modern-green-dark); font-size:12px; font-weight:600; }
+body[data-peran="GENERUS"] .live-dot i { width:7px; height:7px; border-radius:50%; background:#20A866; box-shadow:0 0 0 3px rgba(32,168,102,.12); }
+body[data-peran="GENERUS"] .qr-box { width:220px; border:1px solid var(--modern-line); border-radius:18px; padding:12px; box-shadow:0 10px 24px rgba(20,35,27,.06); }
+body[data-peran="GENERUS"] .qr-identitas { margin-top:10px; }
+body[data-peran="GENERUS"] .qr-hint { max-width:34ch; margin-top:6px!important; }
+body[data-peran="GENERUS"] .panel-link { min-height:36px; display:inline-flex; align-items:center; gap:6px; padding:0 10px; border-radius:10px; background:var(--modern-green-soft); color:var(--modern-green-dark); text-decoration:none; font-size:12px; font-weight:600; }
+body[data-peran="GENERUS"] .riwayat-kosong { min-height:298px; }
+body[data-peran="GENERUS"] .riwayat-kosong>span { width:52px; height:52px; background:var(--modern-green-soft); color:var(--modern-green); }
+body[data-peran="GENERUS"] .riwayat-list li { border-top:1px solid #EEF2EF; }
+body[data-peran="GENERUS"] .riwayat-icon { width:36px; height:36px; flex:none; display:grid; place-items:center; border-radius:50%; background:var(--modern-green-soft); color:var(--modern-green); }
+body[data-peran="GENERUS"] .riwayat-list li>div { flex:1; }
+
+body[data-peran="GENERUS"] .izin-presensi { margin-top:0; padding:20px; border-radius:20px; }
+body[data-peran="GENERUS"] .izin-desc { color:var(--modern-muted); margin:-6px 0 12px; }
+body[data-peran="GENERUS"] .izin-empty { min-height:92px; display:flex; align-items:center; gap:10px; color:var(--modern-muted); border:1px dashed var(--modern-line); border-radius:14px; padding:16px; }
+body[data-peran="GENERUS"] .izin-list li { grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:12px; padding:14px 0; }
+body[data-peran="GENERUS"] .izin-acara { display:flex; align-items:center; gap:10px; }
+body[data-peran="GENERUS"] .izin-acara-icon { width:40px; height:40px; display:grid; place-items:center; border-radius:12px; background:var(--modern-green-soft); color:var(--modern-green); }
+body[data-peran="GENERUS"] .izin-acara div { display:grid; }
+body[data-peran="GENERUS"] .izin-status { grid-column:1/-1; }
+body[data-peran="GENERUS"] .izin-alasan { color:var(--modern-muted); }
+body[data-peran="GENERUS"] .izin-form { grid-column:1/-1; }
+body[data-peran="GENERUS"] .izin-form input { border-radius:12px; background:#FAFCFB; }
+body[data-peran="GENERUS"] .izin-form button { border-radius:12px; background:var(--modern-green); }
+
+body[data-peran="GENERUS"] .pindai-kamera,
+body[data-peran="GENERUS"] .pindai-hasil { border:1px solid var(--modern-line); border-radius:20px; box-shadow:var(--modern-shadow); }
+body[data-peran="GENERUS"] .pemindai { border-radius:16px; }
+@media (min-width:992px) {
+  body[data-peran="GENERUS"] .app-main { margin-left:248px; padding:24px 32px 32px; }
+  body[data-peran="GENERUS"] .desktop-topbar { margin-left:248px; }
+}
+@media (max-width:991.98px) {
+  body[data-peran="GENERUS"] .sidebar { width:72px; }
+  body[data-peran="GENERUS"] .app-main { margin-left:72px; }
+  body[data-peran="GENERUS"] .appbar { background:rgba(255,255,255,.92); border-bottom:1px solid var(--modern-line); }
+}
+@media (max-width:899.98px) {
+  body[data-peran="GENERUS"] .presensi-grid { grid-template-columns:1fr; }
+  body[data-peran="GENERUS"] .presensi-grid>.kartu-panel { min-height:0; }
+}
+@media (max-width:639.98px) {
+  body[data-peran="GENERUS"] .app-main { margin-left:0; padding:12px 12px calc(76px + env(safe-area-inset-bottom)); }
+  body[data-peran="GENERUS"] .appbar { height:60px; padding:env(safe-area-inset-top) 12px 0; }
+  body[data-peran="GENERUS"] .appbar-judul { font-size:18px; }
+  body[data-peran="GENERUS"] .profil-generus { grid-template-columns:1fr; padding:14px; }
+  body[data-peran="GENERUS"] .profil-generus-identitas { display:grid; grid-template-columns:72px minmax(0,1fr); }
+  body[data-peran="GENERUS"] .profil-generus-nama { font-size:18px; line-height:24px; }
+  body[data-peran="GENERUS"] .profil-generus-stat { grid-column:1/-1; width:100%; min-width:0; }
+  body[data-peran="GENERUS"] .pengingat-isi { padding-left:0; }
+  body[data-peran="GENERUS"] .notice-password { align-items:center; padding:10px 12px; }
+  body[data-peran="GENERUS"] .notice-password-teks span { max-width:22ch; }
+  body[data-peran="GENERUS"] .presensi-grid { display:grid; gap:12px; }
+  body[data-peran="GENERUS"] .presensi-grid>.kartu-panel { padding:16px; }
+  body[data-peran="GENERUS"] .qr-box { width:min(72vw,260px); }
+  body[data-peran="GENERUS"] .btn-perbesar-qr { display:inline-flex; width:100%; min-height:48px; justify-content:center; align-items:center; gap:8px; margin-top:10px; border-radius:12px; background:var(--modern-green); color:#fff; }
+  body[data-peran="GENERUS"] .riwayat-kosong { min-height:220px; }
+  body[data-peran="GENERUS"] .izin-list li { grid-template-columns:1fr; }
+  body[data-peran="GENERUS"] .izin-form { flex-direction:column; }
+  body[data-peran="GENERUS"] .izin-form button { width:100%; }
+  body[data-peran="GENERUS"] .bottomnav { min-height:68px; background:rgba(255,255,255,.96); }
 }
