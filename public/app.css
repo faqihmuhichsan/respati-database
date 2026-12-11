@@ -1187,7 +1187,7 @@ img { max-width: 100%; }
 @media (max-width: 899px) {
   body[data-peran="GENERUS"] .presensi-grid, body[data-peran="GENERUS"] .pindai-grid { grid-template-columns: 1fr; }
   body[data-peran="GENERUS"] .presensi-grid > .kartu-panel { min-height: 0; }
-  body[data-peran="GENERUS"] .pemindai { height: 360px; }
+  body[data-peran="GENERUS"] .pemindai { aspect-ratio: 1 / 1; }
 }
 @media (max-width: 639px) {
   body[data-peran="GENERUS"] .app-main { padding: 12px 12px calc(76px + env(safe-area-inset-bottom)); }
@@ -1211,7 +1211,7 @@ img { max-width: 100%; }
   body[data-peran="GENERUS"] .pindai-head { display: block; }
   body[data-peran="GENERUS"] .pindai-head h1 { font-size: 20px; line-height: 28px; }
   body[data-peran="GENERUS"] .pindai-kamera, body[data-peran="GENERUS"] .pindai-hasil { padding: 12px; border-radius: 16px; }
-  body[data-peran="GENERUS"] .pemindai { height: min(58vh, 380px); min-height: 300px; }
+  body[data-peran="GENERUS"] .pemindai { aspect-ratio: 1 / 1; }
   body[data-peran="GENERUS"] .pemindai-bingkai { width: min(62%, 240px); }
   body[data-peran="GENERUS"] .pindai-aksi { display: flex; flex-direction: column; align-items: center; gap: 10px; }
   body[data-peran="GENERUS"] .pindai-aksi .btn { width: 100%; max-width: 420px; }
@@ -1349,7 +1349,7 @@ body[data-peran="GENERUS"] .izin-form button { border-radius:12px; background:va
 
 body[data-peran="GENERUS"] .pindai-kamera,
 body[data-peran="GENERUS"] .pindai-hasil { border:1px solid var(--modern-line); border-radius:20px; box-shadow:var(--modern-shadow); }
-body[data-peran="GENERUS"] .pemindai { border-radius:16px; }
+body[data-peran="GENERUS"] .pemindai { border-radius:16px; aspect-ratio:1 / 1; }
 @media (min-width:992px) {
   body[data-peran="GENERUS"] .app-main { margin-left:248px; padding:24px 32px 32px; }
   body[data-peran="GENERUS"] .desktop-topbar { margin-left:248px; }
@@ -1416,12 +1416,11 @@ body[data-peran="GENERUS"] .pemindai { border-radius:16px; }
 .profil-topbar-nama{display:block;font-weight:600;font-size:14px;max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .profil-topbar-peran{display:block;font-size:12px;color:var(--muted)}
 .sidebar-generus{overflow-y:auto}
-.drawer-profil-generus{display:flex;align-items:center;gap:12px;padding:14px 14px 12px;border-bottom:1px solid var(--line);margin:0 0 8px}
+.drawer-profil-generus{display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 14px 14px;border-bottom:1px solid var(--line);margin:0 0 8px;text-align:center}
 .drawer-foto-generus{width:56px;height:56px;border-radius:14px;object-fit:cover;object-position:50% 15%;flex:0 0 auto;background:var(--green-50);color:var(--green-800);display:grid;place-items:center;font-weight:700;font-size:18px}
-.drawer-profil-teks{min-width:0;display:grid;gap:2px}
-.drawer-profil-teks strong{font-size:16px;line-height:20px}
+.drawer-profil-teks{min-width:0;display:grid;gap:2px;justify-items:center}
+.drawer-profil-teks strong{font-size:17px;line-height:22px}
 .drawer-profil-teks span{font-size:13px;color:var(--muted)}
-.drawer-profil-teks small{font-size:12px;color:var(--green-700);font-weight:600}
 .drawer-kehadiran{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--green-700);font-weight:600}
 @media (max-width:767.98px){
   .topbar-generus-inner{height:56px;padding:0 8px;gap:6px}
