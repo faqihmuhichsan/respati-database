@@ -673,6 +673,20 @@ details.card > summary::-webkit-details-marker { display: none; }
   visibility: visible;
   transform: translate(-50%, 0) scale(1);
 }
+/* Warna popup sesuai jenis pesan: sukses, gagal, peringatan. */
+.toast-sukses.toast-gagal {
+  background: linear-gradient(135deg, #9f1d17, #d63a2f);
+}
+.toast-sukses.toast-gagal .bi {
+  color: #ffe1dd;
+}
+.toast-sukses.toast-peringatan {
+  background: linear-gradient(135deg, #b87a00, #e0a800);
+  color: #1d1500;
+}
+.toast-sukses.toast-peringatan .bi {
+  color: #1d1500;
+}
 .toast-isi { display: flex; align-items: center; gap: 10px; }
 .toast-sukses .bi {
   font-size: 20px;
@@ -954,7 +968,6 @@ img { max-width: 100%; }
 .pengingat-meta span i { color: var(--green-700); }
 .pengingat-hari { min-height: 28px; display: inline-flex; align-items: center; padding: 4px 8px; border-radius: 8px; background: var(--amber); color: var(--ink); font-size: 13px; }
 .pengingat-isi p { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
-.tombol-push { margin-top: 12px; display: inline-flex; align-items: center; gap: 8px; border-radius: 12px; font-weight: 600; }
 .push-status { font-size: 13px; color: var(--muted); }
 .pengingat-isi p a { color: var(--green-700); text-decoration: none; }
 .hitung-mundur { display: flex; justify-content: space-between; margin-top: 8px; padding: 8px 12px; border-radius: 12px; background: #f8faf8; }
@@ -1422,17 +1435,15 @@ body[data-peran="GENERUS"] .pemindai { border-radius:16px; aspect-ratio:1 / 1; }
 .brand-topbar-teks{display:block;min-width:0;line-height:1.15}
 .brand-topbar-teks strong{display:block;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .brand-topbar-teks small{display:block;font-size:12px;color:var(--muted)}
+.profil-topbar{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 8px;border-radius:12px;background:transparent;color:var(--ink);border:1px solid transparent}
+.profil-topbar:hover{background:var(--green-50)}
+.profil-topbar-teks{display:block;text-align:left;line-height:1.2;min-width:0}
+.profil-topbar-nama{display:block;font-weight:600;font-size:14px;max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.profil-topbar-peran{display:block;font-size:12px;color:var(--muted)}
 .sidebar-generus{overflow-y:auto}
-.drawer-profil-generus{padding:14px 14px 12px;border-bottom:1px solid var(--line);margin:0 0 8px}
-.drawer-profil-tombol{display:flex;align-items:center;gap:12px;width:100%;padding:0;border:0;background:transparent;color:var(--ink);text-align:left}
-.drawer-profil-chevron{margin-left:auto;flex:0 0 auto;color:var(--muted);font-size:18px}
-.drawer-profil-generus .dropdown-menu{position:static!important;transform:none!important;width:100%;border:0;padding:4px;box-shadow:none;background:var(--green-50)}
-.drawer-foto-generus{width:56px;height:56px;border-radius:14px;object-fit:cover;object-position:50% 15%;flex:0 0 auto;background:var(--green-50);color:var(--green-800);display:grid;place-items:center;font-weight:700;font-size:18px}
-.drawer-profil-teks{min-width:0;display:grid;gap:2px;text-align:left}
-.drawer-profil-teks strong{font-size:16px;line-height:20px}
-.drawer-profil-teks span{font-size:13px;color:var(--muted)}
-.drawer-kehadiran{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--green-700);font-weight:600}
 @media (max-width:767.98px){
+  .profil-topbar-teks,.profil-topbar-chevron{display:none!important}
+  .profil-topbar{padding:2px}
   .topbar-generus-inner{height:56px;padding:0 8px;gap:6px}
   .brand-topbar{gap:6px}
   .brand-topbar img{width:34px;height:34px}
@@ -1487,10 +1498,6 @@ body[data-peran="GENERUS"] .lonceng-menu[data-lonceng-posisi="bawah"] .lonceng-k
 .generus-header{margin-bottom:18px}
 .generus-header h1{font-size:28px;line-height:34px;font-weight:700;margin:0}
 .generus-header p{color:var(--muted);margin:4px 0 0;font-size:14px}
-/* Aksi cepat di bawah judul halaman generus. */
-.aksi-cepat{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 18px}
-.aksi-cepat .btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;border-radius:12px;font-weight:600}
-@media (max-width:767.98px){.aksi-cepat{gap:8px}.aksi-cepat .btn{flex:1 1 100%;justify-content:center;font-size:14px}}
 .foto-profil-pas{border-radius:20px}
 .qr-box{box-shadow:0 4px 16px rgb(16 35 26/.06)}
 .quick-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:20px}
@@ -1527,7 +1534,12 @@ body[data-peran="GENERUS"] .btn-perbesar-qr{display:inline-flex;align-items:cent
 .skeleton{height:16px;border-radius:8px;background:linear-gradient(90deg,#eaf1ec,#f5f9f5,#eaf1ec);background-size:200% 100%;animation:skeleton-gejolak 1.4s infinite}
 @keyframes skeleton-gejolak{to{background-position:-200% 0}}
 
-body[data-peran="GENERUS"] .bottomnav{display:none!important}
+/* Menu bawah generus: empat ikon tetap di HP. */
+body[data-peran="GENERUS"] .bottomnav{display:flex}
+body[data-peran="GENERUS"] .bottomnav a{min-height:60px}
+body[data-peran="GENERUS"] .bottomnav a i{width:48px;height:30px;font-size:19px}
+body[data-peran="GENERUS"] .bottomnav a span{font-size:11px;line-height:14px}
+@media (max-width:1023.98px){body[data-peran="GENERUS"] .app-main-generus{padding-bottom:calc(84px + env(safe-area-inset-bottom))}}
 /* Perbaikan visual live generus: kalahkan aturan lama 72px */
 @media (max-width:1023.98px){
   body[data-peran="GENERUS"] .sidebar.sidebar-generus{width:264px!important;transform:translateX(-105%);padding:calc(56px + env(safe-area-inset-top)) 16px 22px}
@@ -1538,9 +1550,8 @@ body[data-peran="GENERUS"] .bottomnav{display:none!important}
   body[data-peran="GENERUS"] .sidebar.sidebar-generus{width:264px!important}
   body[data-peran="GENERUS"] .app-main-generus{margin-left:264px!important}
 }
-/* paksa segar: drawer generus selalu 264px, bottomnav generus sembunyi */
+/* paksa segar: drawer generus selalu 264px */
 body[data-peran="GENERUS"] .sidebar#drawer-generus{width:264px}
-body[data-peran="GENERUS"] .bottomnav{display:none!important}
 @media (max-width:1023.98px){body[data-peran="GENERUS"] .sidebar#drawer-generus{transform:translateX(-105%)}body[data-peran="GENERUS"] .sidebar#drawer-generus.terbuka{transform:translateX(0)}}
 @media (min-width:1024px){body[data-peran="GENERUS"] .sidebar#drawer-generus{transform:none}}
 /* Kartu tambahan Presensi Saya: push, pengingat acara, dan banner password awal. */

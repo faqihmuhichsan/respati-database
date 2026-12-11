@@ -9,11 +9,6 @@
     <p><%= baris.nama %> · <%= baris.id %></p>
   </div>
 
-  <div class="aksi-cepat" aria-label="Aksi cepat">
-    <a class="btn btn-teal" href="/presensi/pindai"><i class="bi bi-qr-code-scan"></i> Pindai QR acara</a>
-    <a class="btn btn-outline-secondary" href="/generus/<%= baris.id %>/kartu" target="_blank" rel="noopener"><i class="bi bi-person-vcard"></i> Kartu Tanda Generus</a>
-    <a class="btn btn-outline-secondary" href="/akun/password"><i class="bi bi-key"></i> Ganti password</a>
-  </div>
 
   <div class="presensi-grid">
     <section class="kartu-panel qr-presensi">
@@ -60,8 +55,7 @@
     </div>
     <div class="pengingat-isi">
       <p>Terima pengingat H-3, H-1, 1 jam, dan 15 menit sebelum acara langsung di HP, walau aplikasi tertutup.</p>
-      <button class="btn btn-teal tombol-push" type="button" data-push-aktif><i class="bi bi-bell"></i> Aktifkan notifikasi</button>
-      <p class="push-status" data-push-status>Notifikasi belum aktif di HP ini.</p>
+      <p class="push-status" data-push-status>Notifikasi HP menyala otomatis bila Anda mengizinkannya.</p>
     </div>
   </section>
 

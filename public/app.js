@@ -18,9 +18,16 @@
   }
   window.toastSukses = toastSukses;
   // Toast muncul saat halaman selesai dimuat dan flash sukses ada.
-  var pesanFlash = document.querySelector('[data-flash-sukses]');
-  if (pesanFlash && pesanFlash.getAttribute('data-flash-sukses')) {
-    setTimeout(function () { toastSukses(pesanFlash.getAttribute('data-flash-sukses')); }, 80);
+  // Flash dari server tampil sebagai popup beranimasi: sukses, gagal, atau peringatan.
+  var pesanFlash = document.querySelector('[data-flash-pesan]');
+  var teksFlash = pesanFlash ? pesanFlash.getAttribute('data-flash-pesan') : '';
+  var jenisFlash = pesanFlash ? pesanFlash.getAttribute('data-flash-jenis') : '';
+  if (teksFlash) {
+    setTimeout(function () {
+      if (jenisFlash === 'danger' && window.showAlert) window.showAlert('gagal', teksFlash);
+      else if (jenisFlash === 'warning' && window.showAlert) window.showAlert('peringatan', teksFlash);
+      else toastSukses(teksFlash);
+    }, 80);
   }
 
   // ---------- Tombol mata pada setiap input password ----------
@@ -236,9 +243,10 @@
     if (teks != null && isi) isi.textContent = teks;
     if (ikon && ikonEl) ikonEl.className = 'bi bi-' + ikon;
     if (toastEl.classList) {
-      var daftar = Array.prototype.slice.call(toastEl.classList);
-      daftar.forEach(function (c) { if (c.indexOf('toast-') === 0) toastEl.classList.remove(c); });
-      if (kelas) toastEl.classList.add(kelas);
+      // Kelas dasar .toast-sukses tetap dipakai; hanya warna jenis pesan yang diganti.
+      toastEl.classList.remove('toast-gagal', 'toast-peringatan');
+      if (kelas === 'toast-gagal') toastEl.classList.add('toast-gagal');
+      else if (kelas === 'toast-peringatan') toastEl.classList.add('toast-peringatan');
     }
     if (pakaiAnimasi) {
       void toastEl.offsetWidth;
@@ -247,7 +255,8 @@
       toastEl.classList.add('tampil');
     }
     clearTimeout(jamToast);
-    jamToast = setTimeout(sembunyi, 2000);
+    // Pesan gagal dan peringatan tampil lebih lama supaya sempat dibaca.
+    jamToast = setTimeout(sembunyi, kelas === 'toast-gagal' || kelas === 'toast-peringatan' ? 5000 : 2200);
   }
 
   function alertSukses(teks) {

@@ -34,10 +34,16 @@
     <% } %>
   <% } else { %>
     <a class="<%= halamanKaki === '/presensi/saya' ? 'aktif' : '' %>" href="/presensi/saya">
-      <i class="bi bi-qr-code"></i><span>Presensi saya</span>
+      <i class="bi bi-qr-code"></i><span>Presensi</span>
     </a>
     <a class="<%= halamanKaki === '/presensi/pindai' ? 'aktif' : '' %>" href="/presensi/pindai">
       <i class="bi bi-qr-code-scan"></i><span>Pindai QR</span>
+    </a>
+    <a href="/generus/<%= currentUser.generusId || currentUser.username %>/kartu" target="_blank" rel="noopener">
+      <i class="bi bi-person-vcard"></i><span>Kartu</span>
+    </a>
+    <a class="<%= halamanKaki === '/akun/password' ? 'aktif' : '' %>" href="/akun/password">
+      <i class="bi bi-key"></i><span>Password</span>
     </a>
   <% } %>
 </nav>
@@ -74,7 +80,7 @@
   </div>
 </div>
 
-<div class="toast-sukses" id="toast-sukses" role="alert" aria-live="polite" data-flash-sukses="<%= flash && flash.type === 'success' ? flash.message : '' %>">
+<div class="toast-sukses" id="toast-sukses" role="alert" aria-live="polite" data-flash-pesan="<%= flash ? flash.message : '' %>" data-flash-jenis="<%= flash ? flash.type : '' %>">
   <div class="toast-isi"><i class="bi bi-check-circle-fill"></i><span class="toast-teks"></span></div>
 </div>
 
@@ -88,7 +94,7 @@
   }
 </script>
 <div class="alert-container" id="alert-container" aria-live="polite"></div>
-<script src="/app.js?v=5"></script>
+<script src="/app.js?v=6"></script>
 <script>
   // Foto yang gagal dimuat diganti inisial nama.
   document.querySelectorAll('img.foto-bulat, img.foto-besar, img.foto-profil').forEach(function (img) {
@@ -183,14 +189,6 @@
         else if (izin === 'denied') tulis('Notifikasi diblokir di browser ini.');
       });
     }
-    // Tombol kartu "Push notifikasi HP" memakai fungsi yang sama.
-    window.aktifkanPushGenerus = mintaIzin;
-    document.querySelectorAll('[data-push-aktif]').forEach(function (tombol) {
-      tombol.addEventListener('click', function (e) {
-        e.preventDefault();
-        mintaIzin();
-      });
-    });
     if (Notification.permission === 'granted') daftar();
     else setTimeout(mintaIzin, 800);
     document.addEventListener('click', mintaIzin);
