@@ -1433,7 +1433,7 @@ body[data-peran="GENERUS"] .app-main-generus{padding-bottom:28px}
 body[data-peran="GENERUS"] .lonceng-menu{width:min(360px,calc(100vw - 24px));right:0;left:auto;max-height:min(70vh,520px);flex-direction:column} body[data-peran="GENERUS"] .lonceng-menu.show{display:flex}
 body[data-peran="GENERUS"] .lonceng-list{overflow-y:auto;flex:1 1 auto}
 @media (max-width:767.98px){
-  body[data-peran="GENERUS"] .lonceng-menu{position:fixed!important;left:12px!important;right:12px!important;top:auto!important;bottom:12px;width:auto;max-height:62vh;border-radius:20px}
+  body[data-peran="GENERUS"] .lonceng-menu.show{position:fixed!important;left:12px!important;right:12px!important;top:auto!important;bottom:12px;width:auto;max-height:62vh;border-radius:20px}
 }
 /* Presensi Saya + Pindai */
 .generus-header{margin-bottom:18px}
