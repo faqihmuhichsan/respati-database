@@ -941,7 +941,6 @@ img { max-width: 100%; }
   display: grid;
   gap: 20px;
 }
-.profil-generus,
 .pengingat-generus,
 .notice-password,
 .kartu-panel {
@@ -949,32 +948,6 @@ img { max-width: 100%; }
   border: 1px solid var(--line);
   border-radius: 20px;
 }
-.profil-generus {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
-  gap: 20px;
-  min-height: 176px;
-  padding: 20px 24px;
-}
-.profil-generus-identitas { display: flex; align-items: center; gap: 20px; min-width: 0; }
-.foto-profil-pas {
-  width: 96px;
-  height: 128px;
-  border-radius: 12px;
-  object-fit: cover;
-  object-position: 50% 15%;
-  box-shadow: 0 0 0 1px rgb(0 0 0 / .08);
-}
-.foto-profil-pas.inisial { display: grid; place-items: center; background: var(--green-50); color: var(--green-800); font-size: 24px; }
-.profil-generus-teks { min-width: 0; }
-.profil-generus-nama { margin: 0 0 8px; font-size: 22px; line-height: 28px; }
-.profil-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.profil-chip { display: inline-flex; align-items: center; height: 28px; padding: 0 10px; border-radius: 999px; background: #eef3ef; font-size: 13px; font-weight: 500; }
-.profil-chip-role { background: var(--green-50); color: var(--green-700); }
-.profil-generus-stat { min-width: 112px; padding: 12px 16px; text-align: center; background: var(--green-50); border-radius: 16px; }
-.profil-generus-stat strong { display: block; font-size: 28px; line-height: 32px; color: var(--green-700); font-variant-numeric: tabular-nums; }
-.profil-generus-stat span { color: var(--muted); font-size: 13px; }
 
 .pengingat-generus { padding: 16px 20px; }
 .pengingat-head { display: flex; align-items: center; gap: 12px; }
@@ -989,7 +962,6 @@ img { max-width: 100%; }
 .pengingat-isi p { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
 .push-status { font-size: 13px; color: var(--muted); }
 .pengingat-isi p a { color: var(--green-700); text-decoration: none; }
-.hitung-mundur { display: flex; justify-content: space-between; margin-top: 8px; padding: 8px 12px; border-radius: 12px; background: #f8faf8; }
 
 .notice-password { display: flex; align-items: center; gap: 16px; min-height: 64px; padding: 10px 16px; background: var(--amber-soft); border-color: transparent; color: var(--amber-ink); }
 .notice-password > i { font-size: 20px; }
@@ -1085,12 +1057,6 @@ img { max-width: 100%; }
 @media (max-width: 639.98px) {
   .app-main { padding: 12px 16px calc(64px + env(safe-area-inset-bottom) + 16px); }
   .presensi-saya-modern { display: flex; flex-direction: column; gap: 12px; }
-  .profil-generus { order: 1; grid-template-columns: auto 1fr; gap: 12px; min-height: 0; padding: 16px; border-radius: 20px; }
-  .profil-generus-identitas { display: grid; grid-template-columns: 72px 1fr; gap: 12px; }
-  .foto-profil-pas { width: 72px; height: 96px; border-radius: 12px; }
-  .profil-generus-nama { font-size: 18px; line-height: 24px; }
-  .profil-generus-stat { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: baseline; min-width: 0; padding: 12px 0 0; background: transparent; border-top: 1px solid var(--line); border-radius: 0; text-align: left; }
-  .profil-generus-stat strong { font-size: 20px; line-height: 24px; }
   .pengingat-generus { order: 2; padding: 16px; }
   .pengingat-isi { padding-left: 0; }
   .presensi-grid { order: 3; display: flex; flex-direction: column; gap: 12px; }
@@ -1153,22 +1119,9 @@ img { max-width: 100%; }
   body[data-peran="GENERUS"] .avatar-inisial { background: linear-gradient(145deg,#1C8A57,#11643C); }
 
   body[data-peran="GENERUS"] .presensi-saya-modern { gap: 16px; }
-  body[data-peran="GENERUS"] .profil-generus,
   body[data-peran="GENERUS"] .pengingat-generus,
   body[data-peran="GENERUS"] .notice-password,
   body[data-peran="GENERUS"] .kartu-panel { border: 1px solid var(--modern-line); background: var(--modern-card); box-shadow: var(--modern-shadow); }
-  body[data-peran="GENERUS"] .profil-generus { min-height: 132px; padding: 18px 20px; border-radius: 20px; background: linear-gradient(120deg,rgba(234,244,238,.95),rgba(255,255,255,.98) 58%),#fff; }
-  body[data-peran="GENERUS"] .profil-generus-identitas { gap: 16px; }
-  body[data-peran="GENERUS"] .foto-profil-pas { width: 72px; height: 72px; border-radius: 16px; object-fit: cover; border: 3px solid #fff; box-shadow: 0 8px 22px rgba(20, 35, 27, .12); }
-  body[data-peran="GENERUS"] .profil-eyebrow { margin: 0 0 2px; color: var(--modern-muted); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; }
-  body[data-peran="GENERUS"] .profil-generus-nama { margin: 0 0 8px; font-size: 21px; line-height: 28px; letter-spacing: -.03em; }
-  body[data-peran="GENERUS"] .profil-chip { height: 30px; border: 1px solid var(--modern-line); background: #fff; color: #526159; }
-  body[data-peran="GENERUS"] .profil-chip-role { border-color: #CFE6D7; background: var(--modern-green-soft); color: var(--modern-green-dark); }
-  body[data-peran="GENERUS"] .profil-generus-stat { display: flex; align-items: center; gap: 10px; min-width: 148px; padding: 12px 14px; border: 1px solid #CFE6D7; background: #fff; border-radius: 16px; text-align: left; }
-  body[data-peran="GENERUS"] .profil-generus-stat .stat-icon { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; background: var(--modern-green-soft); color: var(--modern-green); }
-  body[data-peran="GENERUS"] .profil-generus-stat strong { display: block; font-size: 24px; line-height: 26px; }
-  body[data-peran="GENERUS"] .profil-generus-stat div span { display: block; color: var(--modern-muted); font-size: 12px; line-height: 16px; }
-
   body[data-peran="GENERUS"] .pengingat-generus { padding: 16px 18px; border-radius: 18px; }
   body[data-peran="GENERUS"] .pengingat-ikon { width: 40px; height: 40px; background: #FFF3C4; color: #806300; }
   body[data-peran="GENERUS"] .pengingat-isi { padding-left: 52px; }
@@ -1524,18 +1477,8 @@ body[data-peran="GENERUS"] .lonceng-menu[data-lonceng-posisi="bawah"] .lonceng-k
 .generus-header{margin-bottom:18px}
 .generus-header h1{font-size:28px;line-height:34px;font-weight:700;margin:0}
 .generus-header p{color:var(--muted);margin:4px 0 0;font-size:14px}
-.foto-profil-pas{border-radius:20px}
 .qr-box{box-shadow:0 4px 16px rgb(16 35 26/.06)}
-.quick-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:20px}
-.quick-card{display:flex;align-items:flex-start;gap:14px;padding:18px;background:#fff;border:1px solid var(--line);border-radius:20px;text-decoration:none;color:var(--ink);transition:transform .2s ease,box-shadow .2s ease}
-.quick-card:hover{transform:translateY(-3px);box-shadow:var(--shadow);color:var(--ink)}
-.quick-card:active{transform:scale(.98)}
-.quick-icon{width:48px;height:48px;border-radius:14px;background:var(--green-50);color:var(--green-700);display:inline-flex;align-items:center;justify-content:center;font-size:22px;flex:0 0 auto}
-.quick-card strong{display:block;font-size:15px}
-.quick-card small{display:block;color:var(--muted);font-size:13px;margin-top:2px;line-height:18px}
-.quick-arrow{margin-left:auto;color:var(--green-700);font-size:18px;flex:0 0 auto}
-@media (max-width:900px){.quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:767.98px){.quick-grid{grid-template-columns:1fr}.generus-header h1{font-size:22px;line-height:28px}}
+@media (max-width:767.98px){.generus-header h1{font-size:22px;line-height:28px}}
 body[data-peran="GENERUS"] .pindai-kamera{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px;max-width:520px;margin:0 auto}
 body[data-peran="GENERUS"] .pindai-hasil{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px;max-width:520px;margin:16px auto 0}
 /* Kamera pindai: kotak 1:1, lebarnya dibatasi supaya sebanding di layar besar. */

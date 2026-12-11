@@ -2,31 +2,13 @@
 (function () {
   'use strict';
 
-  // ---------- Toast sukses dengan animasi ----------
-  var jamToast = null;
-  function toastSukses(teks) {
-    var kotak = document.getElementById('toast-sukses');
-    if (!kotak) return;
-    var baris = kotak.querySelector('.toast-teks');
-    if (baris) baris.textContent = teks || 'Data tersimpan.';
-    kotak.classList.remove('tampil');
-    // Paksa animasi mulai lagi bila toast tampil dua kali berturut-turut.
-    void kotak.offsetWidth;
-    kotak.classList.add('tampil');
-    clearTimeout(jamToast);
-    jamToast = setTimeout(function () { kotak.classList.remove('tampil'); }, 5200);
-  }
-  window.toastSukses = toastSukses;
-  // Toast muncul saat halaman selesai dimuat dan flash sukses ada.
   // Flash dari server tampil sebagai popup beranimasi: sukses, gagal, atau peringatan.
   var pesanFlash = document.querySelector('[data-flash-pesan]');
-  var teksFlash = pesanFlash ? pesanFlash.getAttribute('data-flash-pesan') : '';
-  var jenisFlash = pesanFlash ? pesanFlash.getAttribute('data-flash-jenis') : '';
-  if (teksFlash) {
+  if (pesanFlash && pesanFlash.getAttribute('data-flash-pesan')) {
+    var jenisFlash = pesanFlash.getAttribute('data-flash-jenis');
+    var tipeFlash = jenisFlash === 'danger' ? 'gagal' : jenisFlash === 'warning' ? 'peringatan' : 'sukses';
     setTimeout(function () {
-      if (jenisFlash === 'danger' && window.showAlert) window.showAlert('gagal', teksFlash);
-      else if (jenisFlash === 'warning' && window.showAlert) window.showAlert('peringatan', teksFlash);
-      else toastSukses(teksFlash);
+      if (window.showAlert) window.showAlert(tipeFlash, pesanFlash.getAttribute('data-flash-pesan'));
     }, 80);
   }
 
@@ -224,7 +206,6 @@
 // ---------- Alert modal: sukses, gagal, peringatan, konfirmasi ----------
 (function () {
   'use strict';
-  var pakaiAnimasi = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var toast = document.getElementById('toast-sukses');
   var jamToast = null;
   var jenisGambar = { sukses: 'check-circle-fill', gagal: 'x-circle-fill', peringatan: 'exclamation-triangle-fill', konfirmasi: 'question-circle-fill' };
@@ -242,18 +223,12 @@
     var ikonEl = toastEl.querySelector('.bi');
     if (teks != null && isi) isi.textContent = teks;
     if (ikon && ikonEl) ikonEl.className = 'bi bi-' + ikon;
-    if (toastEl.classList) {
-      // Kelas dasar .toast-sukses tetap dipakai; hanya warna jenis pesan yang diganti.
-      toastEl.classList.remove('toast-gagal', 'toast-peringatan');
-      if (kelas === 'toast-gagal') toastEl.classList.add('toast-gagal');
-      else if (kelas === 'toast-peringatan') toastEl.classList.add('toast-peringatan');
-    }
-    if (pakaiAnimasi) {
-      void toastEl.offsetWidth;
-      toastEl.classList.add('tampil');
-    } else {
-      toastEl.classList.add('tampil');
-    }
+    // Kelas dasar .toast-sukses tetap dipakai; hanya warna jenis pesan yang diganti.
+    toastEl.classList.remove('toast-gagal', 'toast-peringatan');
+    if (kelas && kelas !== 'toast-sukses') toastEl.classList.add(kelas);
+    // Paksa animasi mulai lagi bila popup tampil dua kali berturut-turut.
+    void toastEl.offsetWidth;
+    toastEl.classList.add('tampil');
     clearTimeout(jamToast);
     // Pesan gagal dan peringatan tetap tampil sampai ditutup sendiri.
     if (kelas === 'toast-gagal' || kelas === 'toast-peringatan') return;
@@ -303,7 +278,6 @@
     var judulTeks = tipe === 'konfirmasi' ? 'Konfirmasi' : (tipe === 'peringatan' ? 'Peringatan' : 'Info');
     var labelTeks = label || (tipe === 'peringatan' ? 'Tutup' : 'Lanjutkan');
     var bahaya = (bahaya === true);
-    var bentuk = bahaya ? 'btn-danger' : 'btn-teal';
 
     judul.textContent = judulTeks;
     isi.textContent = teks || '';
