@@ -687,7 +687,26 @@ details.card > summary::-webkit-details-marker { display: none; }
 .toast-sukses.toast-peringatan .bi {
   color: #1d1500;
 }
-.toast-isi { display: flex; align-items: center; gap: 10px; }
+.toast-isi { display: flex; align-items: center; gap: 10px; flex: 1 1 auto; }
+/* Tombol silang hanya untuk pesan gagal dan peringatan yang tetap terbuka. */
+.toast-tutup {
+  display: none;
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .22);
+  color: inherit;
+  font-size: 12px;
+  line-height: 1;
+}
+.toast-tutup:hover { background: rgba(255, 255, 255, .34); }
+.toast-sukses.toast-gagal .toast-tutup,
+.toast-sukses.toast-peringatan .toast-tutup { display: inline-flex; }
 .toast-sukses .bi {
   font-size: 20px;
   color: var(--yellow);

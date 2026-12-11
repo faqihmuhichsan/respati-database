@@ -82,6 +82,7 @@
 
 <div class="toast-sukses" id="toast-sukses" role="alert" aria-live="polite" data-flash-pesan="<%= flash ? flash.message : '' %>" data-flash-jenis="<%= flash ? flash.type : '' %>">
   <div class="toast-isi"><i class="bi bi-check-circle-fill"></i><span class="toast-teks"></span></div>
+  <button class="toast-tutup" type="button" aria-label="Tutup pesan"><i class="bi bi-x-lg"></i></button>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
@@ -94,7 +95,7 @@
   }
 </script>
 <div class="alert-container" id="alert-container" aria-live="polite"></div>
-<script src="/app.js?v=6"></script>
+<script src="/app.js?v=7"></script>
 <script>
   // Foto yang gagal dimuat diganti inisial nama.
   document.querySelectorAll('img.foto-bulat, img.foto-besar, img.foto-profil').forEach(function (img) {

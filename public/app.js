@@ -255,8 +255,9 @@
       toastEl.classList.add('tampil');
     }
     clearTimeout(jamToast);
-    // Pesan gagal dan peringatan tampil lebih lama supaya sempat dibaca.
-    jamToast = setTimeout(sembunyi, kelas === 'toast-gagal' || kelas === 'toast-peringatan' ? 5000 : 2200);
+    // Pesan gagal dan peringatan tetap tampil sampai ditutup sendiri.
+    if (kelas === 'toast-gagal' || kelas === 'toast-peringatan') return;
+    jamToast = setTimeout(sembunyi, 2200);
   }
 
   function alertSukses(teks) {
@@ -323,6 +324,10 @@
   };
 
   window.closeAlert = sembunyi;
+
+  // Tombol silang pada pesan gagal dan peringatan.
+  var tombolTutup = toast ? toast.querySelector('.toast-tutup') : null;
+  if (tombolTutup) tombolTutup.addEventListener('click', sembunyi);
 })();
 // Drawer sidebar generus (mobile/tablet)
 (function(){
