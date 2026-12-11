@@ -6,7 +6,13 @@
 <div class="presensi-padat presensi-saya-modern">
   <div class="generus-header">
     <h1>Presensi Saya</h1>
-    <p>QR pribadi dan riwayat kehadiran Anda.</p>
+    <p><%= baris.nama %> · <%= baris.id %></p>
+  </div>
+
+  <div class="aksi-cepat" aria-label="Aksi cepat">
+    <a class="btn btn-teal" href="/presensi/pindai"><i class="bi bi-qr-code-scan"></i> Pindai QR acara</a>
+    <a class="btn btn-outline-secondary" href="/generus/<%= baris.id %>/kartu" target="_blank" rel="noopener"><i class="bi bi-person-vcard"></i> Kartu Tanda Generus</a>
+    <a class="btn btn-outline-secondary" href="/akun/password"><i class="bi bi-key"></i> Ganti password</a>
   </div>
 
   <div class="presensi-grid">
@@ -47,10 +53,13 @@
     </section>
   </div>
 
-  <section class="kartu-panel izin-presensi" id="izin-tidak-hadir">
-    <div class="panel-heading">
-      <div><p>Ketidakhadiran</p><h2>Izin tidak hadir</h2></div>
-    </div>
+  <details class="kartu-panel izin-presensi izin-ringkas" id="izin-tidak-hadir">
+    <summary class="izin-ringkas-kepala">
+      <span class="izin-ringkas-judul"><i class="bi bi-calendar-x"></i><strong>Izin tidak hadir</strong></span>
+      <span class="izin-ringkas-info"><%= (acaraTerbuka || []).length %> acara terbuka</span>
+      <i class="bi bi-chevron-down izin-ringkas-panah"></i>
+    </summary>
+    <div class="izin-ringkas-isi">
     <% if (!acaraTerbuka || !acaraTerbuka.length) { %>
       <div class="izin-empty"><i class="bi bi-calendar-x"></i><span>Belum ada acara yang dibuka.</span></div>
     <% } else { %>
@@ -77,7 +86,8 @@
         <% }) %>
       </ul>
     <% } %>
-  </section>
+    </div>
+  </details>
 </div>
 
 <div class="modal fade" id="modal-qr-presensi" tabindex="-1" aria-label="QR presensi pribadi" aria-hidden="true">

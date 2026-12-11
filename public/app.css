@@ -1338,6 +1338,16 @@ body[data-peran="GENERUS"] .izin-presensi { margin-top:0; padding:20px; border-r
 body[data-peran="GENERUS"] .izin-desc { color:var(--modern-muted); margin:-6px 0 12px; }
 body[data-peran="GENERUS"] .izin-empty { min-height:92px; display:flex; align-items:center; gap:10px; color:var(--modern-muted); border:1px dashed var(--modern-line); border-radius:14px; padding:16px; }
 body[data-peran="GENERUS"] .izin-list li { grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:12px; padding:14px 0; }
+/* Izin tidak hadir: kartu lipat supaya QR dan rekap tetap menonjol. */
+body[data-peran="GENERUS"] .izin-presensi.izin-ringkas { padding:0; }
+.izin-ringkas-kepala { display:flex; align-items:center; gap:10px; padding:16px 20px; cursor:pointer; list-style:none; }
+.izin-ringkas-kepala::-webkit-details-marker { display:none; }
+.izin-ringkas-judul { display:inline-flex; align-items:center; gap:8px; font-size:15px; }
+.izin-ringkas-judul i { color:var(--green-700); }
+.izin-ringkas-info { margin-left:auto; font-size:13px; color:var(--muted); }
+.izin-ringkas-panah { color:var(--muted); transition:transform .2s ease; }
+.izin-ringkas[open] .izin-ringkas-panah { transform:rotate(180deg); }
+.izin-ringkas-isi { padding:4px 20px 16px; border-top:1px solid var(--line); }
 body[data-peran="GENERUS"] .izin-acara { display:flex; align-items:center; gap:10px; }
 body[data-peran="GENERUS"] .izin-acara-icon { width:40px; height:40px; display:grid; place-items:center; border-radius:12px; background:var(--modern-green-soft); color:var(--modern-green); }
 body[data-peran="GENERUS"] .izin-acara div { display:grid; }
@@ -1475,6 +1485,10 @@ body[data-peran="GENERUS"] .lonceng-menu[data-lonceng-posisi="bawah"] .lonceng-k
 .generus-header{margin-bottom:18px}
 .generus-header h1{font-size:28px;line-height:34px;font-weight:700;margin:0}
 .generus-header p{color:var(--muted);margin:4px 0 0;font-size:14px}
+/* Aksi cepat di bawah judul halaman generus. */
+.aksi-cepat{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 18px}
+.aksi-cepat .btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;border-radius:12px;font-weight:600}
+@media (max-width:767.98px){.aksi-cepat{gap:8px}.aksi-cepat .btn{flex:1 1 100%;justify-content:center;font-size:14px}}
 .foto-profil-pas{border-radius:20px}
 .qr-box{box-shadow:0 4px 16px rgb(16 35 26/.06)}
 .quick-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:20px}
