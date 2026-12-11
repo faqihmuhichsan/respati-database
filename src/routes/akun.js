@@ -9,8 +9,9 @@ const router = express.Router();
 router.use(requireAuth);
 
 function halamanAwal(user) {
-  return user && user.peran === CONFIG.ROLES.GENERUS ? '/presensi/saya' : '/dashboard';
+  return '/dashboard';
 }
+
 
 router.get('/password', (req, res) => {
   return res.render('akun/password', { title: 'Ganti Password', error: null });

@@ -106,107 +106,111 @@
 (function () {
   'use strict';
 
-  var loncengWrap = document.getElementById('panel-notifikasi');
-  if (!loncengWrap) return;
-
-  var tombol = loncengWrap.querySelector('[data-panel-notifikasi]');
-  var menu = loncengWrap.querySelector('[data-panel-notifikasi-menu]');
-  var list = loncengWrap.querySelector('#lonceng-list');
-  var badge = loncengWrap.querySelector('#lonceng-titik');
-  var formTandaiSemua = loncengWrap.querySelector('[data-panel-notifikasi-tandai-semua]');
-
-  function lewatiScript(n) {
-    var el = list.querySelector('.lonceng-item[data-notif-id="' + n + '"]');
-    if (!el) return false;
-    if (el.dataset.notifBaca === '1') return true;
-    el.dataset.notifBaca = '1';
-    var tanda = el.querySelector('.lonceng-tanda');
-    if (tanda) tanda.remove();
-    return false;
+  function formatWaktu(iso) {
+    if (!iso) return '';
+    var d = new Date(String(iso).replace(' ', 'T'));
+    if (isNaN(d.getTime())) return iso;
+    var detik = Math.floor((Date.now() - d.getTime()) / 1000);
+    if (detik < 60) return 'Baru saja';
+    if (detik < 3600) return Math.floor(detik / 60) + ' menit lalu';
+    if (detik < 86400) return Math.floor(detik / 3600) + ' jam lalu';
+    if (detik < 604800) return Math.floor(detik / 86400) + ' hari lalu';
+    return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
   }
 
-  function hitungTidakBaca(baris) {
-    var jumlah = 0;
-    baris.forEach(function (el) {
-      if (el.dataset.notifBaca !== '1') jumlah += 1;
-    });
-    return jumlah;
+  function escapeHtml(teks) {
+    return String(teks || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
-  function ubahBadge(jumlah) {
-    if (!badge) return;
-    if (jumlah <= 0) { badge.remove(); return; }
-    badge.textContent = jumlah > 9 ? '9+' : String(jumlah);
-  }
-
-  function renderBaris(notifikasi) {
+  function renderList(list, notifikasi) {
     if (!list) return;
+    if (!notifikasi || !notifikasi.length) {
+      list.innerHTML = '<div class="lonceng-kosong">Belum ada notifikasi.</div>';
+      return;
+    }
     var html = '';
-    notifikasi.forEach(function (n) {
-      var jenisIcon = 'bi-';
-      if (n.jenis === 'pengingat') jenisIcon += 'calendar-event';
-      else if (n.jenis === 'hadir') jenisIcon += 'check-lg';
-      else jenisIcon += 'bell';
-      var tanda = !n.dibaca ? '<span class="lonceng-tanda"><i class="bi bi-circle-fill"></i></span>' : '';
-      html += '<div class="lonceng-item" data-notif-id="' + n.id + '" data-notif-baca="' + (n.dibaca ? '1' : '0') + '" data-notif-judul="' + (n.judul || '') + '">'
-        + '<span class="lonceng-ikon"><i class="' + jenisIcon + '"></i></span>'
-        + '<span class="min-w-0"><span class="d-block fw-semibold text-truncate">' + (n.judul || '') + '</span><span class="d-block small text-secondary">' + (n.waktu || '') + '</span></span>'
-        + tanda
+    notifikasi.slice(0, 10).forEach(function (n) {
+      var icon = n.jenis === 'pengingat' ? 'calendar-event' : 'bell';
+      var belum = !n.dibaca;
+      html += '<div class="lonceng-item ' + (belum ? 'belum' : '') + '" data-notif-id="' + escapeHtml(n.id) + '">'
+        + '<span class="lonceng-ikon"><i class="bi bi-' + icon + '"></i></span>'
+        + '<span class="min-w-0 flex-grow-1">'
+        + '<span class="d-block fw-semibold">' + escapeHtml(n.judul || '') + '</span>'
+        + (n.isi ? '<span class="d-block small text-secondary">' + escapeHtml(n.isi) + '</span>' : '')
+        + '<span class="d-block small text-secondary">' + escapeHtml(formatWaktu(n.waktu)) + '</span>'
+        + '</span>'
+        + (belum ? '<span class="lonceng-tanda"><i class="bi bi-circle-fill"></i></span>' : '')
         + '</div>';
     });
-    if (!html) html = '<div class="lonceng-kosong">Belum ada notifikasi.</div>';
     list.innerHTML = html;
   }
 
-  function muatNotifikasi() {
-    if (!menu) return;
-    fetch('/api/notifikasi', { credentials: 'same-origin', headers: { 'accept': 'application/json' } })
+  function setBadge(wrap, jumlah) {
+    var btn = wrap.querySelector('[data-panel-notifikasi]');
+    if (!btn) return;
+    var badge = btn.querySelector('[data-lonceng-badge]');
+    if (jumlah <= 0) {
+      if (badge) badge.remove();
+      return;
+    }
+    var teks = jumlah > 9 ? '9+' : String(jumlah);
+    if (!badge) {
+      badge = document.createElement('span');
+      badge.className = 'lonceng-titik';
+      badge.setAttribute('data-lonceng-badge', '');
+      btn.appendChild(badge);
+    }
+    badge.textContent = teks;
+  }
+
+  function muat(wrap) {
+    return fetch('/api/notifikasi', { credentials: 'same-origin', headers: { 'accept': 'application/json' } })
       .then(function (r) { return r && r.ok ? r.json() : null; })
       .then(function (d) {
-        if (!d || !d.notifikasi) return;
-        renderBaris(d.notifikasi);
-        var jumlah = d.notifikasi.filter(function (n) { return !n.dibaca; }).length;
-        ubahBadge(jumlah);
+        if (!d || !d.ok) return;
+        var list = wrap.querySelector('[data-lonceng-list]');
+        renderList(list, d.notifikasi || []);
+        var belum = (d.notifikasi || []).filter(function (n) { return !n.dibaca; }).length;
+        setBadge(wrap, belum);
       })
       .catch(function () {});
   }
 
-  function tandaiSemuaDibaca() {
-    if (!formTandaiSemua) return;
-    fetch('/api/notifikasi/semua-baca', {
+  function tandaiSemua(wrap) {
+    return fetch('/api/notifikasi/semua-baca', {
       method: 'POST',
       credentials: 'same-origin',
       headers: { 'content-type': 'application/json', 'accept': 'application/json' },
-      body: JSON.stringify({}),
+      body: JSON.stringify({})
     })
       .then(function (r) { return r && r.ok ? r.json() : null; })
       .then(function (d) {
         if (!d || !d.ok) return;
-        if (list) list.querySelectorAll('.lonceng-item').forEach(function (el) { lewatiScript(el.dataset.notifId); });
-        var baris = list ? Array.prototype.slice.call(list.children) : [];
-        var jumlah = hitungTidakBaca(baris);
-        ubahBadge(jumlah);
-        if (jumlah === 0 && formTandaiSemua) formTandaiSemua.style.display = 'none';
+        muat(wrap);
+        // perbarui panel lain juga
+        document.querySelectorAll('[data-panel-notifikasi-menu]').forEach(function (menu) {
+          var w = menu.closest('.lonceng-wrap');
+          if (w && w !== wrap) muat(w);
+        });
       })
       .catch(function () {});
   }
 
-  if (tombol) {
-    tombol.addEventListener('click', function () {
-      if (menu && !menu.classList.contains('show')) {
-        muatNotifikasi();
-      }
-    });
-  }
-
-  if (formTandaiSemua) {
-    formTandaiSemua.addEventListener('click', function () {
-      tandaiSemuaDibaca();
-    });
-  }
-
+  document.querySelectorAll('.lonceng-wrap').forEach(function (wrap) {
+    var btn = wrap.querySelector('[data-panel-notifikasi]');
+    var btnTandai = wrap.querySelector('[data-tandai-semua]');
+    if (btn) {
+      btn.addEventListener('click', function () { muat(wrap); });
+    }
+    if (btnTandai) {
+      btnTandai.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        tandaiSemua(wrap);
+      });
+    }
+  });
 })();
-
 
 // ---------- Alert modal: sukses, gagal, peringatan, konfirmasi ----------
 (function () {

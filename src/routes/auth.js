@@ -23,8 +23,9 @@ function noteFailure(email) {
 }
 
 function halamanAwal(user) {
-  return user && user.peran === CONFIG.ROLES.GENERUS ? '/presensi/saya' : '/dashboard';
+  return '/dashboard';
 }
+
 
 // Hanya tujuan di dalam aplikasi yang boleh dipakai setelah login.
 function tujuanAman(next) {

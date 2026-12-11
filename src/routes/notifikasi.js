@@ -12,7 +12,7 @@ function pastikanGenerus(req, res) {
   return user;
 }
 
-router.get('/notifikasi', requireAuth, (req, res) => {
+router.get('/', requireAuth, (req, res) => {
   const user = pastikanGenerus(req, res);
   if (!user) return res.status(403).json({ ok: false, message: 'Halaman ini hanya untuk generus.' });
 
@@ -35,7 +35,7 @@ router.get('/notifikasi', requireAuth, (req, res) => {
   });
 });
 
-router.post('/notifikasi/baca', requireAuth, express.json({ limit: '16kb' }), (req, res) => {
+router.post('/baca', requireAuth, express.json({ limit: '16kb' }), (req, res) => {
   const user = pastikanGenerus(req, res);
   if (!user) return res.status(403).json({ ok: false, message: 'Halaman ini hanya untuk generus.' });
 
@@ -52,7 +52,7 @@ router.post('/notifikasi/baca', requireAuth, express.json({ limit: '16kb' }), (r
   return res.json({ ok: true });
 });
 
-router.post('/notifikasi/semua-baca', requireAuth, express.json({ limit: '16kb' }), (req, res) => {
+router.post('/semua-baca', requireAuth, express.json({ limit: '16kb' }), (req, res) => {
   const user = pastikanGenerus(req, res);
   if (!user) return res.status(403).json({ ok: false, message: 'Halaman ini hanya untuk generus.' });
 
