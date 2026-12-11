@@ -649,7 +649,7 @@ details.card > summary::-webkit-details-marker { display: none; }
 .toast-sukses {
   position: fixed;
   left: 50%;
-  bottom: 24px;
+  top: 76px;
   z-index: 1090;
   display: flex;
   align-items: center;
@@ -665,7 +665,7 @@ details.card > summary::-webkit-details-marker { display: none; }
   box-shadow: 0 18px 40px -14px rgba(4, 55, 31, .55);
   opacity: 0;
   visibility: hidden;
-  transform: translate(-50%, 18px) scale(.96);
+  transform: translate(-50%, -18px) scale(.96);
   transition: opacity .25s ease, transform .3s cubic-bezier(.22, .9, .3, 1.2), visibility .25s;
 }
 .toast-sukses.tampil {
@@ -718,7 +718,7 @@ details.card > summary::-webkit-details-marker { display: none; }
   100% { transform: scale(1) rotate(0); }
 }
 @media (max-width: 991.98px) {
-  .toast-sukses { bottom: calc(78px + env(safe-area-inset-bottom)); width: calc(100vw - 28px); }
+  .toast-sukses { top: calc(56px + 10px + env(safe-area-inset-top)); width: calc(100vw - 28px); }
 }
 
 /* ---------- Dialog konfirmasi ---------- */
@@ -1462,8 +1462,8 @@ body[data-peran="GENERUS"] .lonceng-menu[data-lonceng-posisi="bawah"] .lonceng-k
     position: fixed !important;
     left: 12px !important;
     right: 12px !important;
-    top: auto !important;
-    bottom: 12px !important;
+    top: calc(56px + 10px + env(safe-area-inset-top)) !important;
+    bottom: auto !important;
     width: auto;
     max-height: 62vh;
     border-radius: 20px;
@@ -1497,7 +1497,6 @@ body[data-peran="GENERUS"] .btn-perbesar-qr{display:inline-flex;align-items:cent
 .panel-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;width:100%;margin-bottom:14px}
 .panel-heading p{margin:0;font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
 .panel-heading h2{margin:2px 0 0}
-.panel-link{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border-radius:12px;background:var(--green-50);color:var(--green-700);text-decoration:none;font-weight:600;white-space:nowrap}
 .live-dot{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:4px 10px;border-radius:999px;background:var(--green-50);color:var(--green-800);font-size:13px;font-weight:600}
 .live-dot i{width:8px;height:8px;border-radius:50%;background:var(--green-600);display:block}
 .skeleton{height:16px;border-radius:8px;background:linear-gradient(90deg,#eaf1ec,#f5f9f5,#eaf1ec);background-size:200% 100%;animation:skeleton-gejolak 1.4s infinite}

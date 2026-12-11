@@ -1,0 +1,14 @@
+<%# Popup beranimasi untuk galat atau peringatan form. Tidak memakai kotak statis. %>
+<% if (typeof error !== 'undefined' && error) { %>
+  <script>
+    window.addEventListener('load', function () {
+      if (window.showAlert) window.showAlert('gagal', <%- JSON.stringify(String(error)) %>);
+    });
+  </script>
+<% } else if (typeof peringatan !== 'undefined' && peringatan && peringatan.length) { %>
+  <script>
+    window.addEventListener('load', function () {
+      if (window.showAlert) window.showAlert('peringatan', <%- JSON.stringify(peringatan.join(' ')) %>);
+    });
+  </script>
+<% } %>

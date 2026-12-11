@@ -5,18 +5,7 @@
   <a class="btn btn-outline-secondary btn-sm" href="<%= mode === 'ubah' && data.id ? '/generus/' + encodeURIComponent(data.id) : '/generus' %>">Batal</a>
 </div>
 
-<% if (error || (peringatan && peringatan.length)) { %>
-  <%# Pesan tampil sebagai popup beranimasi, bukan kotak statis di atas form. %>
-  <script>
-    window.addEventListener('load', function () {
-      if (!window.showAlert) return;
-      window.showAlert(
-        <%- JSON.stringify(error ? 'gagal' : 'peringatan') %>,
-        <%- JSON.stringify(error || peringatan.join(' ')) %>
-      );
-    });
-  </script>
-<% } %>
+<%- include('../partials/pesan') %>
 
 <div class="card kartu-panel">
   <div class="card-body">
