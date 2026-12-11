@@ -53,6 +53,48 @@
     </section>
   </div>
 
+  <section class="pengingat-generus kartu-push" id="push-hp">
+    <div class="pengingat-head">
+      <span class="pengingat-ikon"><i class="bi bi-bell"></i></span>
+      <h2>Push notifikasi HP</h2>
+    </div>
+    <div class="pengingat-isi">
+      <p>Terima pengingat H-3, H-1, 1 jam, dan 15 menit sebelum acara langsung di HP, walau aplikasi tertutup.</p>
+      <button class="btn btn-teal tombol-push" type="button" data-push-aktif><i class="bi bi-bell"></i> Aktifkan notifikasi</button>
+      <p class="push-status" data-push-status>Notifikasi belum aktif di HP ini.</p>
+    </div>
+  </section>
+
+  <% (pengingat || []).forEach((a) => { %>
+    <section class="pengingat-generus" id="pengingat">
+      <div class="pengingat-head">
+        <span class="pengingat-ikon"><i class="bi bi-bell-fill"></i></span>
+        <h2>Pengingat acara</h2>
+      </div>
+      <div class="pengingat-isi">
+        <div class="pengingat-acara"><%= a.nama %></div>
+        <div class="pengingat-meta">
+          <span><i class="bi bi-calendar3"></i><%= tanggal(a.tanggal) %></span>
+          <% if (a.jam_mulai) { %><span><i class="bi bi-clock"></i><%= a.jam_mulai.replace(':', '.') %> WIB</span><% } %>
+          <% if (a.lokasi) { %><span><i class="bi bi-geo-alt"></i><%= a.lokasi %></span><% } %>
+          <b class="pengingat-hari"><%= a.sisaHari === 0 ? 'Hari ini (H-0)' : a.sisaHari === 1 ? 'Besok (H-1)' : 'H-' + a.sisaHari %></b>
+        </div>
+        <p>Siapkan kehadiran Anda, atau ajukan izin di bagian <a href="#izin-tidak-hadir"><strong>Izin tidak hadir</strong></a>.</p>
+      </div>
+    </section>
+  <% }) %>
+
+  <% if (passwordBawaan) { %>
+    <section class="notice-password">
+      <i class="bi bi-exclamation-triangle-fill"></i>
+      <div class="notice-password-teks">
+        <strong>Password Anda masih password awal.</strong>
+        <span>Password awal orang lain mudah ditebak. Ganti dengan password sendiri supaya akun Anda aman.</span>
+      </div>
+      <a class="btn-amber" href="/akun/password"><i class="bi bi-key"></i><span>Ganti sekarang</span></a>
+    </section>
+  <% } %>
+
   <details class="kartu-panel izin-presensi izin-ringkas" id="izin-tidak-hadir">
     <summary class="izin-ringkas-kepala">
       <span class="izin-ringkas-judul"><i class="bi bi-calendar-x"></i><strong>Izin tidak hadir</strong></span>

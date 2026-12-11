@@ -124,7 +124,7 @@
   // Akun generus: daftarkan push otomatis, tanpa tombol matikan.
   (function () {
     if (document.body.getAttribute('data-peran') !== 'GENERUS') return;
-    var statusEl = document.querySelectorAll('.lonceng-status');
+    var statusEl = document.querySelectorAll('.lonceng-status, [data-push-status]');
     function tulis(teks) {
       statusEl.forEach(function (el) { el.textContent = teks; });
     }
@@ -172,7 +172,7 @@
         })
         .catch(function () {
           sudah = false;
-          tulis('Pengingat belum aktif. Ketuk lonceng untuk coba lagi.');
+          tulis('Pengingat belum aktif. Coba lagi dengan tombol Aktifkan notifikasi.');
         });
     }
     function mintaIzin() {
@@ -183,6 +183,14 @@
         else if (izin === 'denied') tulis('Notifikasi diblokir di browser ini.');
       });
     }
+    // Tombol kartu "Push notifikasi HP" memakai fungsi yang sama.
+    window.aktifkanPushGenerus = mintaIzin;
+    document.querySelectorAll('[data-push-aktif]').forEach(function (tombol) {
+      tombol.addEventListener('click', function (e) {
+        e.preventDefault();
+        mintaIzin();
+      });
+    });
     if (Notification.permission === 'granted') daftar();
     else setTimeout(mintaIzin, 800);
     document.addEventListener('click', mintaIzin);

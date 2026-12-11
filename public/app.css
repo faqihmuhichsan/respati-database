@@ -954,6 +954,8 @@ img { max-width: 100%; }
 .pengingat-meta span i { color: var(--green-700); }
 .pengingat-hari { min-height: 28px; display: inline-flex; align-items: center; padding: 4px 8px; border-radius: 8px; background: var(--amber); color: var(--ink); font-size: 13px; }
 .pengingat-isi p { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
+.tombol-push { margin-top: 12px; display: inline-flex; align-items: center; gap: 8px; border-radius: 12px; font-weight: 600; }
+.push-status { font-size: 13px; color: var(--muted); }
 .pengingat-isi p a { color: var(--green-700); text-decoration: none; }
 .hitung-mundur { display: flex; justify-content: space-between; margin-top: 8px; padding: 8px 12px; border-radius: 12px; background: #f8faf8; }
 
@@ -1541,3 +1543,12 @@ body[data-peran="GENERUS"] .sidebar#drawer-generus{width:264px}
 body[data-peran="GENERUS"] .bottomnav{display:none!important}
 @media (max-width:1023.98px){body[data-peran="GENERUS"] .sidebar#drawer-generus{transform:translateX(-105%)}body[data-peran="GENERUS"] .sidebar#drawer-generus.terbuka{transform:translateX(0)}}
 @media (min-width:1024px){body[data-peran="GENERUS"] .sidebar#drawer-generus{transform:none}}
+/* Kartu tambahan Presensi Saya: push, pengingat acara, dan banner password awal. */
+@media (max-width:639.98px){
+  body[data-peran="GENERUS"] .kartu-push{order:4}
+  body[data-peran="GENERUS"] .notice-password{order:5;flex-wrap:wrap;align-items:center}
+  body[data-peran="GENERUS"] .izin-presensi{order:6}
+  body[data-peran="GENERUS"] .notice-password-teks span{max-width:none;white-space:normal;overflow:visible;text-overflow:clip}
+  body[data-peran="GENERUS"] .notice-password .btn-amber{width:100%;min-height:44px;justify-content:center}
+  body[data-peran="GENERUS"] .notice-password .btn-amber span{display:inline}
+}

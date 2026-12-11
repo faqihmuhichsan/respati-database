@@ -27,7 +27,9 @@ const {
   bisaKelolaAcara,
   rekapTahunan,
   tindakLanjut,
+  pengingatAcara,
 } = require('../services/presensiService');
+const { masihPasswordBawaan } = require('../services/authService');
 
 const router = express.Router();
 
@@ -64,12 +66,19 @@ router.get('/saya', requireAuth, requireRole(CONFIG.ROLES.GENERUS), async (req, 
   try {
     const row = dataSaya(res.locals.currentUser);
     const qr = await qrDataUrl(kodeGenerus(row), 460);
+    const akun = require('../db')
+      .getDb()
+      .prepare('SELECT id, generus_id, password_hash, password_bawaan FROM pengguna WHERE id = ?')
+      .get(res.locals.currentUser.id);
+    const passwordBawaan = akun ? await masihPasswordBawaan(akun) : false;
     return res.render('presensi/saya', {
       title: 'Presensi Saya',
       baris: row,
       qr,
       riwayat: riwayatGenerus(row.id),
       acaraTerbuka: acaraTerbukaUntuk(row.id),
+      pengingat: pengingatAcara(row.id),
+      passwordBawaan,
     });
   } catch (err) {
     return next(err);
