@@ -964,7 +964,7 @@ img { max-width: 100%; }
 .notice-password-teks span { display: block; font-size: 13px; line-height: 18px; }
 .btn-amber { flex: none; min-height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 0 18px; border-radius: 12px; background: var(--amber); color: var(--ink); font-weight: 600; text-decoration: none; }
 
-.presensi-grid { display: grid; grid-template-columns: minmax(0,5fr) minmax(0,7fr); align-items: start; gap: 20px; }
+.presensi-grid { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 20px; }
 .kartu-panel { padding: 24px; }
 .qr-presensi { display: grid; justify-items: center; text-align: center; }
 .qr-presensi h2, .riwayat-presensi h2, .izin-presensi h2 { width: 100%; margin: 0 0 12px; font-size: 16px; line-height: 24px; }
@@ -1144,7 +1144,7 @@ img { max-width: 100%; }
   body[data-peran="GENERUS"] .notice-icon { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px; background: #F7D96D; }
   body[data-peran="GENERUS"] .btn-amber { background: #F3C843; min-height: 42px; border-radius: 11px; }
 
-  body[data-peran="GENERUS"] .presensi-grid { grid-template-columns: minmax(300px, .92fr) minmax(0, 1.28fr); gap: 16px; }
+  body[data-peran="GENERUS"] .presensi-grid { grid-template-columns: 1fr 1fr; gap: 16px; }
   body[data-peran="GENERUS"] .kartu-panel { border-radius: 20px; box-shadow: var(--modern-shadow); }
   body[data-peran="GENERUS"] .presensi-grid > .kartu-panel { min-height: 402px; padding: 20px; }
   body[data-peran="GENERUS"] .panel-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; width: 100%; margin-bottom: 14px; }
@@ -1182,7 +1182,7 @@ img { max-width: 100%; }
 
 @media (max-width: 1099px) {
   body[data-peran="GENERUS"] .app-main { padding-inline: 24px; }
-  body[data-peran="GENERUS"] .presensi-grid { grid-template-columns: minmax(300px, .9fr) minmax(0, 1.1fr); }
+  body[data-peran="GENERUS"] .presensi-grid { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 899px) {
   body[data-peran="GENERUS"] .presensi-grid, body[data-peran="GENERUS"] .pindai-grid { grid-template-columns: 1fr; }
@@ -1213,7 +1213,8 @@ img { max-width: 100%; }
   body[data-peran="GENERUS"] .pindai-kamera, body[data-peran="GENERUS"] .pindai-hasil { padding: 12px; border-radius: 16px; }
   body[data-peran="GENERUS"] .pemindai { height: min(58vh, 380px); min-height: 300px; }
   body[data-peran="GENERUS"] .pemindai-bingkai { width: min(62%, 240px); }
-  body[data-peran="GENERUS"] .pindai-aksi { display: grid; grid-template-columns: 1fr 1fr; }
+  body[data-peran="GENERUS"] .pindai-aksi { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  body[data-peran="GENERUS"] .pindai-aksi .btn { width: 100%; max-width: 420px; }
 }
 
 /* Tema modern akun generus */
@@ -1315,7 +1316,7 @@ body[data-peran="GENERUS"] .notice-password { min-height:68px; border-radius:16p
 body[data-peran="GENERUS"] .notice-icon { width:38px; height:38px; display:grid; place-items:center; border-radius:12px; background:#F7D96D; }
 body[data-peran="GENERUS"] .btn-amber { background:#F3C843; min-height:42px; border-radius:11px; }
 
-body[data-peran="GENERUS"] .presensi-grid { grid-template-columns:minmax(300px,.92fr) minmax(0,1.28fr); gap:16px; }
+body[data-peran="GENERUS"] .presensi-grid { grid-template-columns:1fr 1fr; gap:16px; }
 body[data-peran="GENERUS"] .kartu-panel { border-radius:20px; box-shadow:var(--modern-shadow); }
 body[data-peran="GENERUS"] .presensi-grid>.kartu-panel { min-height:402px; padding:20px; }
 body[data-peran="GENERUS"] .panel-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; width:100%; margin-bottom:14px; }
@@ -1415,6 +1416,13 @@ body[data-peran="GENERUS"] .pemindai { border-radius:16px; }
 .profil-topbar-nama{display:block;font-weight:600;font-size:14px;max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .profil-topbar-peran{display:block;font-size:12px;color:var(--muted)}
 .sidebar-generus{overflow-y:auto}
+.drawer-profil-generus{display:flex;align-items:center;gap:12px;padding:14px 14px 12px;border-bottom:1px solid var(--line);margin:0 0 8px}
+.drawer-foto-generus{width:56px;height:56px;border-radius:14px;object-fit:cover;object-position:50% 15%;flex:0 0 auto;background:var(--green-50);color:var(--green-800);display:grid;place-items:center;font-weight:700;font-size:18px}
+.drawer-profil-teks{min-width:0;display:grid;gap:2px}
+.drawer-profil-teks strong{font-size:16px;line-height:20px}
+.drawer-profil-teks span{font-size:13px;color:var(--muted)}
+.drawer-profil-teks small{font-size:12px;color:var(--green-700);font-weight:600}
+.drawer-kehadiran{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--green-700);font-weight:600}
 @media (max-width:767.98px){
   .topbar-generus-inner{height:56px;padding:0 8px;gap:6px}
   .brand-topbar{gap:6px}

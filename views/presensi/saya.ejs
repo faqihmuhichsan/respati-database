@@ -1,70 +1,13 @@
 <%- include('../partials/head', { title }) %>
 <%
   const tanggal = (iso) => iso ? new Date(iso + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : '—';
-  const inisialNama = String(baris.nama || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((k) => k[0]).join('').toUpperCase() || '?';
 %>
 
 <div class="presensi-padat presensi-saya-modern">
   <div class="generus-header">
     <h1>Presensi Saya</h1>
-    <p>QR pribadi, riwayat kehadiran, dan izin tidak hadir Anda.</p>
+    <p>QR pribadi dan riwayat kehadiran Anda.</p>
   </div>
-  <section class="profil-generus" id="presensi-saya">
-    <div class="profil-generus-identitas">
-      <% if (foto) { %>
-        <button class="foto-profil-link" type="button" data-foto-popup="<%= foto %>" data-foto-nama="<%= baris.nama %>" title="Lihat foto profil">
-          <img class="foto-profil-pas" src="<%= foto %>" data-inisial="<%= inisialNama %>" width="72" height="72" alt="Foto <%= baris.nama %>">
-        </button>
-      <% } else { %>
-        <div class="foto-profil-pas inisial"><%= inisialNama %></div>
-      <% } %>
-      <div class="profil-generus-teks">
-        <p class="profil-eyebrow">Profil generus</p>
-        <h2 class="profil-generus-nama"><%= baris.nama %></h2>
-        <div class="profil-chips">
-          <span class="profil-chip"><i class="bi bi-person-badge"></i><%= baris.id %></span>
-          <span class="profil-chip profil-chip-role"><i class="bi bi-patch-check-fill"></i>Generus</span>
-        </div>
-      </div>
-    </div>
-    <div class="profil-generus-stat">
-      <span class="stat-icon"><i class="bi bi-calendar2-check"></i></span>
-      <div><strong><%= riwayat.length %></strong><span>Kehadiran</span></div>
-    </div>
-  </section>
-  <div class="row g-3 kartu-stat-generus">
-    <div class="col-6 col-lg-4"><div class="card kartu-panel stat-card h-100"><div class="card-body"><div class="stat-top"><span class="stat-label">Total kehadiran</span><span class="stat-icon"><i class="bi bi-calendar2-check"></i></span></div><div class="angka"><%= riwayat.length %></div><span class="stat-aksi">Lihat riwayat di bawah</span></div></div></div>
-    <div class="col-6 col-lg-4"><div class="card kartu-panel stat-card h-100"><div class="card-body"><div class="stat-top"><span class="stat-label">Acara terbuka untuk izin</span><span class="stat-icon"><i class="bi bi-calendar-event"></i></span></div><div class="angka"><%= acaraTerbuka.length %></div><span class="stat-aksi">Section izin di bawah</span></div></div></div>
-    <div class="col-12 col-lg-4"><div class="card kartu-panel stat-card h-100"><div class="card-body"><div class="stat-top"><span class="stat-label">Status password</span><span class="stat-icon"><i class="bi bi-shield-check"></i></span></div><div class="angka" style="font-size:18px"><%= passwordBawaan ? 'Masih awal' : 'Aman' %></div><a class="stat-aksi" href="/akun/password">Ganti password <i class="bi bi-arrow-right"></i></a></div></div></div>
-  </div>
-
-  <% if (pengingat && pengingat.length) { %>
-    <section class="pengingat-generus" id="pengingat">
-      <% pengingat.forEach((a) => { %>
-        <div class="pengingat-head">
-          <span class="pengingat-ikon"><i class="bi bi-bell-fill"></i></span>
-          <h2>Pengingat acara</h2>
-        </div>
-        <div class="pengingat-isi">
-          <div class="pengingat-acara"><%= a.nama %></div>
-          <div class="pengingat-meta">
-            <span><i class="bi bi-calendar3"></i><%= tanggal(a.tanggal) %></span>
-            <% if (a.jam_mulai) { %><span><i class="bi bi-clock"></i><%= a.jam_mulai.replace(':', '.') %> WIB</span><% } %>
-            <% if (a.sisaHari === 0) { %><b class="pengingat-hari">Hari ini</b><% } else if (a.sisaHari === 1) { %><b class="pengingat-hari">Besok</b><% } else { %><b class="pengingat-hari">H-<%= a.sisaHari %></b><% } %>
-          </div>
-          <p>Siapkan kehadiran Anda, atau ajukan izin di bagian <a href="#izin-tidak-hadir"><strong>Izin tidak hadir</strong></a>.</p>
-        </div>
-      <% }) %>
-    </section>
-  <% } %>
-
-  <% if (passwordBawaan) { %>
-    <section class="notice-password">
-      <span class="notice-icon"><i class="bi bi-shield-exclamation"></i></span>
-      <div class="notice-password-teks"><strong>Amankan akun Anda</strong><span>Password masih memakai password awal.</span></div>
-      <a class="btn-amber" href="/akun/password"><i class="bi bi-key"></i><span>Ganti password</span></a>
-    </section>
-  <% } %>
 
   <div class="presensi-grid">
     <section class="kartu-panel qr-presensi">
@@ -105,9 +48,10 @@
   </div>
 
   <section class="kartu-panel izin-presensi" id="izin-tidak-hadir">
-    <div class="panel-heading"><div><p>Keterangan ketidakhadiran</p><h2>Izin tidak hadir</h2></div></div>
-    <p class="izin-desc">Ajukan izin pada acara yang masih dibuka. Izin hanya dapat diisi satu kali untuk tiap acara.</p>
-    <% if (!acaraTerbuka.length) { %>
+    <div class="panel-heading">
+      <div><p>Ketidakhadiran</p><h2>Izin tidak hadir</h2></div>
+    </div>
+    <% if (!acaraTerbuka || !acaraTerbuka.length) { %>
       <div class="izin-empty"><i class="bi bi-calendar-x"></i><span>Belum ada acara yang dibuka.</span></div>
     <% } else { %>
       <ul class="izin-list">
@@ -135,12 +79,6 @@
     <% } %>
   </section>
 </div>
-
-<section class="quick-grid" aria-label="Aksi cepat">
-    <a class="quick-card" href="/generus/<%= baris.id %>/kartu" target="_blank" rel="noopener"><span class="quick-icon"><i class="bi bi-person-vcard"></i></span><span><strong>Kartu Tanda Generus</strong><small>Kartu ukuran ATM untuk dicetak.</small></span><i class="bi bi-arrow-right quick-arrow"></i></a>
-    <a class="quick-card" href="/presensi/pindai"><span class="quick-icon"><i class="bi bi-qr-code-scan"></i></span><span><strong>Pindai QR Acara</strong><small>Pindai QR acara untuk mencatat kehadiran.</small></span><i class="bi bi-arrow-right quick-arrow"></i></a>
-    <a class="quick-card" href="/akun/password"><span class="quick-icon"><i class="bi bi-key"></i></span><span><strong>Ganti Password</strong><small>Ubah password akun Anda.</small></span><i class="bi bi-arrow-right quick-arrow"></i></a>
-  </section>
 
 <div class="modal fade" id="modal-qr-presensi" tabindex="-1" aria-label="QR presensi pribadi" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">

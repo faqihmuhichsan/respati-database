@@ -74,22 +74,31 @@ function injectUser(req, res, next) {
   res.locals.accounts = accounts.map(publicAccount);
   res.locals.activeAccountId = activeId;
 
-  // Pengingat untuk lonceng notifikasi akun generus.
-  res.locals.pengingat = [];
-  res.locals.acaraNotif = [];
+  // Foto profil, jumlah kehadiran, dan notifikasi untuk menu akun generus.
   if (res.locals.currentUser && res.locals.currentUser.peran === CONFIG.ROLES.GENERUS) {
     try {
-      const { pengingatAcara, acaraTerbukaUntuk } = require('../services/presensiService');
-      res.locals.pengingat = pengingatAcara(res.locals.currentUser.generusId) || [];
-      res.locals.acaraNotif = acaraTerbukaUntuk(res.locals.currentUser.generusId) || [];
-      try {
-        const db = getDb();
-        res.locals.notifikasi = db.prepare('SELECT id, jenis, judul, isi, tautan, waktu, dibaca FROM notifikasi WHERE generus_id = ? ORDER BY waktu DESC LIMIT 10').all(res.locals.currentUser.generusId);
-      } catch (err) {
-        res.locals.notifikasi = [];
+      const { findRow } = require('../services/generusService');
+      const barisGenerus = findRow(res.locals.currentUser.generusId);
+      if (barisGenerus) {
+        res.locals.generusFotoPath = barisGenerus.foto_path || '';
+        res.locals.generusFotoId = barisGenerus.foto_id || '';
+        try {
+          const db = getDb();
+          const hitung = db.prepare('SELECT COUNT(*) AS c FROM presensi WHERE generus_id = ?').get(res.locals.currentUser.generusId);
+          res.locals.generusKehadiran = (hitung && hitung.c) || 0;
+        } catch (e) {
+          res.locals.generusKehadiran = 0;
+        }
       }
+    } catch (e) {
+      res.locals.generusFotoPath = '';
+      res.locals.generusFotoId = '';
+    }
+    try {
+      const db = getDb();
+      res.locals.notifikasi = db.prepare('SELECT id, jenis, judul, isi, tautan, waktu, dibaca FROM notifikasi WHERE generus_id = ? ORDER BY waktu DESC LIMIT 10').all(res.locals.currentUser.generusId);
     } catch (err) {
-      // Lonceng tetap tampil walau pengingat gagal dibaca.
+      res.locals.notifikasi = [];
     }
   }
 
