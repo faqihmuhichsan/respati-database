@@ -271,6 +271,27 @@ a.rincian-nama:hover { color: var(--green-700); }
 .daftar-ultah a:hover { color: var(--green-700); }
 .tombol-kembali { padding: .32rem .7rem; font-size: 12px; }
 
+/* Kartu cepat di dashboard generus */
+.tombol-kartu-icon {
+  display: inline-flex;
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background: var(--green-50);
+  color: var(--green-700);
+  font-size: 24px;
+  align-items: center;
+  justify-content: center;
+  transition: transform .18s ease, background .18s ease, color .18s ease;
+}
+.card-body.d-flex.flex-column.align-items-center.text-center .tombol-kartu-icon:hover {
+  transform: translateY(-2px);
+  background: var(--green-700);
+  color: #fff;
+}
+.nama-kartu { font-weight: 600; color: var(--ink); }
+.aksi-kartu { display: inline-flex; align-items: center; gap: 4px; }
+
 /* ---------- Tombol ---------- */
 .btn { border-radius: 12px; font-weight: 600; padding: .5rem .95rem; }
 .btn-sm { border-radius: 10px; }
@@ -1196,6 +1217,46 @@ img { max-width: 100%; }
 }
 
 /* Tema modern akun generus */
+body[data-peran="GENERUS"] {
+  --modern-bg: #F4F7F5;
+  --modern-card: #FFFFFF;
+
+/* Panel notifikasi (lonceng) mobile bottom sheet */
+.panel-notifikasi .lonceng-menu {
+  width: auto;
+  max-width: none;
+  max-height: 60vh;
+  overflow-y: auto;
+  border-radius: 18px;
+}
+@media (min-width: 992px) {
+  .panel-notifikasi .lonceng-menu { width: 320px; max-width: none; max-height: none; overflow-y: visible; border-radius: 16px; }
+}
+.panel-notifikasi .lonceng-list { max-height: 42vh; overflow-y: auto; padding: 4px 0; }
+.panel-notifikasi .lonceng-tandai-semua { margin-top: 8px; border-radius: 12px; }
+.panel-notifikasi .lonceng-item { border-radius: 12px; padding: 10px 10px; }
+.panel-notifikasi .lonceng-tanda { color: var(--amber); margin-left: auto; display: inline-flex; align-items: center; }
+.panel-notifikasi .lonceng-kepala { border-bottom: 1px solid var(--line); margin-bottom: 4px; padding: 10px 12px; }
+.panel-notifikasi .lonceng-kosong { padding: 16px 12px; }
+
+.panel-notifikasi .lonceng-kaki {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+/* ---------- Toast tipe lain (gagal, peringatan) ---------- */
+.toast-gagal {
+  background: linear-gradient(135deg, var(--red), #8f1720);
+}
+.toast-peringatan {
+  background: linear-gradient(135deg, var(--amber-ink), #7a5a00);
+}
+.toast-gagal .bi { color: #fff; }
+.toast-peringatan .bi { color: var(--amber); }
+
+/* Tema modern akun generus */
+
 body[data-peran="GENERUS"] {
   --modern-bg: #F4F7F5;
   --modern-card: #FFFFFF;

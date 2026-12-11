@@ -157,6 +157,23 @@ function migrate(database) {
     );
 
     CREATE INDEX IF NOT EXISTS idx_push_terkirim_acara ON push_terkirim(acara_id);
+
+    -- Catatan notifikasi dalam aplikasi untuk akun generus.
+    -- Isinya datang dari pengingat acara dan dari status kehadiran, bukan dari pesan langsung pengurus.
+    CREATE TABLE IF NOT EXISTS notifikasi (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      generus_id TEXT NOT NULL,
+      jenis TEXT NOT NULL,
+      judul TEXT NOT NULL,
+      isi TEXT NOT NULL,
+      tautan TEXT,
+      waktu TEXT NOT NULL,
+      dibaca INTEGER NOT NULL DEFAULT 0,
+      FOREIGN KEY (generus_id) REFERENCES generus(id) ON DELETE CASCADE
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_notifikasi_generus_waktu ON notifikasi(generus_id, waktu DESC);
+    CREATE INDEX IF NOT EXISTS idx_notifikasi_baca ON notifikasi(generus_id, dibaca) WHERE dibaca = 0;
   `);
 
   // Kolom baru untuk database lama: tambah hanya bila belum ada.

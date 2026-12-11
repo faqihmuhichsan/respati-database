@@ -3,7 +3,7 @@
  * Hanya menyimpan berkas tampilan (CSS, JS, logo, ikon). Data presensi dan
  * halaman login tidak disimpan, supaya isi layar selalu baru dan aman.
  */
-const CACHE = 'respati-tampilan-v8';
+const CACHE = 'respati-tampilan-v9';
 const ASET = ['/app.css', '/app.js', '/logo.webp', '/icons/icon-192.png', '/icons/icon-512.png'];
 
 self.addEventListener('install', (event) => {

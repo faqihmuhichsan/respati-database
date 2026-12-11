@@ -30,6 +30,21 @@
     <a class="btn btn-teal btn-sm" href="/generus"><i class="bi bi-people"></i> Semua data</a>
   </div>
 </div>
+<% if (cepat) { %>
+  <div class="row g-3 mb-3">
+    <% [cepat.profil, cepat.pindai, cepat.password].forEach((c) => { %>
+      <div class="col-12 col-md-4">
+        <a class="card kartu-panel h-100" href="<%= c.url %>">
+          <div class="card-body d-flex flex-column align-items-center text-center">
+            <span class="tombol-kartu-icon"><i class="bi bi-<%= c.icon %>"></i></span>
+            <div class="nama-kartu mt-2"><%= c.label %></div>
+            <span class="aksi-kartu small text-secondary">Buka <i class="bi bi-arrow-right"></i></span>
+          </div>
+        </a>
+      </div>
+    <% }) %>
+  </div>
+<% } %>
 
 <div class="row g-3">
   <% cards.forEach((card) => { %>

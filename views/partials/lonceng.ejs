@@ -1,35 +1,49 @@
 <%
-  // Lonceng pengingat untuk akun generus. Dipakai di sidebar dan appbar.
-  const daftarNotif = Array.isArray(pengingat) ? pengingat : [];
+  // Panel notifikasi untuk akun generus. Isinya dari /api/notifikasi, ditampilkan di dropdown (desktop)
+  // atau bottom sheet (mobile). Tombol "Tandai semua dibaca" dipanggil lewat JavaScript.
+  const notifAwal = Array.isArray(res.locals.notifikasi) ? res.locals.notifikasi : [];
   const arahAtas = arah === 'atas';
-  const tanggalNotif = (iso) => iso ? new Date(iso + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) : '';
+  const idPanel = 'panel-notifikasi';
+  const idFormBaca = 'form-tandai-semua';
 %>
-<div class="<%= arahAtas ? 'dropup' : 'dropdown' %> lonceng-wrap">
-  <button class="lonceng" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" aria-label="Notifikasi pengingat acara">
+<div class="lonceng-wrap" id="<%= idPanel %>">
+  <button class="lonceng" type="button" data-bs-toggle="<%= arahAtas ? 'dropup' : 'dropdown' %>" data-bs-auto-close="outside" aria-expanded="false" aria-label="Notifikasi" data-panel-notifikasi>
     <i class="bi bi-bell"></i>
-    <% if (daftarNotif.length) { %><span class="lonceng-titik"><%= daftarNotif.length > 9 ? '9+' : daftarNotif.length %></span><% } %>
+    <% if (notifAwal.some((n) => !n.dibaca)) { %><span class="lonceng-titik" id="lonceng-titik"><%= notifAwal.filter((n) => !n.dibaca).length > 9 ? '9+' : notifAwal.filter((n) => !n.dibaca).length %></span><% } %>
   </button>
-  <ul class="dropdown-menu dropdown-menu-end lonceng-menu">
-    <li class="lonceng-kepala"><i class="bi bi-bell-fill"></i> Pengingat acara</li>
-    <% if (!daftarNotif.length) { %>
-      <li class="lonceng-kosong">Belum ada pengingat. Pengingat muncul saat H-3, H-1, dan hari acara.</li>
-    <% } else { %>
-      <% daftarNotif.slice(0, 5).forEach((a) => { %>
-        <li>
-          <a class="lonceng-item" href="/presensi/saya#pengingat">
-            <span class="lonceng-ikon"><i class="bi bi-calendar-event"></i></span>
-            <span class="min-w-0">
-              <span class="d-block fw-semibold text-truncate"><%= a.nama %></span>
-              <span class="d-block small text-secondary">
-                <%= tanggalNotif(a.tanggal) %>
-                <% if (a.sisaHari === 1) { %>· besok<% } else if (a.sisaHari === 0) { %>· hari ini<% } else if (a.sisaHari > 1) { %>· <%= a.sisaHari %> hari lagi<% } %>
+  <% if (notifAwal.length || '<%= typeof res !== "undefined" && res.locals && res.locals.currentUser && res.locals.currentUser.peran === "GENERUS" %>') { %>
+    <div class="dropdown-menu dropdown-menu-end lonceng-menu <%= arahAtas ? 'dropup-menu' : '' %>" aria-labelledby="<%= idPanel %>" data-panel-notifikasi-menu>
+      <div class="lonceng-kepala"><i class="bi bi-bell-fill"></i><span>Notifikasi</span></div>
+      <div class="lonceng-list" id="lonceng-list">
+        <% if (!notifAwal.length) { %>
+          <div class="lonceng-kosong">Belum ada notifikasi.</div>
+        <% } else { %>
+          <% notifAwal.slice(0, 10).forEach((n) => { %>
+            <div class="lonceng-item"
+                 data-notif-id="<%= n.id %>"
+                 data-notif-baca="<%= n.dibaca ? '1' : '0' %>"
+                 data-notif-judul="<%= n.judul %>">
+              <span class="lonceng-ikon"><i class="bi bi-<%= n.jenis === 'pengingat' ? 'calendar-event' : 'bell' %>"></i></span>
+              <span class="min-w-0">
+                <span class="d-block fw-semibold text-truncate"><%= n.judul %></span>
+                <span class="d-block small text-secondary"><%= n.waktu %></span>
               </span>
-            </span>
-          </a>
-        </li>
-      <% }) %>
-    <% } %>
-    <li><hr class="dropdown-divider"></li>
-    <li class="lonceng-kaki"><i class="bi bi-broadcast"></i> <span class="lonceng-status">Pengingat otomatis lewat notifikasi HP.</span></li>
-  </ul>
+              <% if (!n.dibaca) { %><span class="lonceng-tanda"><i class="bi bi-circle-fill"></i></span><% } %>
+            </div>
+          <% }) %>
+        <% } %>
+      </div>
+      <% if (notifAwal.some((n) => !n.dibaca)) { %>
+        <button class="lonceng-tandai-semua btn btn-sm btn-outline-secondary w-100"
+                id="<%= idFormBaca %>"
+                data-panel-notifikasi-tandai-semua>
+          <i class="bi bi-bell-fill"></i> Tandai semua dibaca
+        </button>
+      <% } %>
+      <li class="lonceng-kaki">
+        <i class="bi bi-broadcast"></i>
+        <span class="lonceng-status">Pengingat otomatis lewat notifikasi HP.</span>
+      </li>
+    </div>
+  <% } %>
 </div>
