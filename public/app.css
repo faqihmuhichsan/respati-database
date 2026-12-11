@@ -1473,3 +1473,13 @@ body[data-peran="GENERUS"] .btn-perbesar-qr{display:inline-flex;align-items:cent
 @keyframes skeleton-gejolak{to{background-position:-200% 0}}
 
 body[data-peran="GENERUS"] .bottomnav{display:none!important}
+/* Perbaikan visual live generus: kalahkan aturan lama 72px */
+@media (max-width:1023.98px){
+  body[data-peran="GENERUS"] .sidebar.sidebar-generus{width:264px!important;transform:translateX(-105%);padding:calc(56px + env(safe-area-inset-top)) 16px 22px}
+  body[data-peran="GENERUS"] .sidebar.sidebar-generus.terbuka{transform:none}
+  body[data-peran="GENERUS"] .app-main-generus{margin-left:0!important}
+}
+@media (min-width:1024px){
+  body[data-peran="GENERUS"] .sidebar.sidebar-generus{width:264px!important}
+  body[data-peran="GENERUS"] .app-main-generus{margin-left:264px!important}
+}
