@@ -244,15 +244,17 @@ router.post('/:id/aktif', requireAuth, requireStaff, requireManageData, (req, re
 });
 
 router.post('/:id/hapus', requireAuth, requireStaff, requireRole(CONFIG.ROLES.SUPER_ADMIN), (req, res, next) => {
+  // Kembali ke daftar dengan filter yang sama, bukan ke halaman detail data yang dihapus.
+  const referer = String(req.get('referer') || '');
+  const kembali = referer.includes('/generus/' + encodeURIComponent(req.params.id)) ? '/generus' : (referer || '/generus');
   try {
     deletePermanent(res.locals.currentUser, req.params.id);
     setFlash(req, 'success', 'Data generus dihapus permanen.');
-    // Kembali ke daftar dengan filter yang sama.
-    return res.redirect(req.get('referer') || '/generus');
+    return res.redirect(kembali);
   } catch (err) {
     // Data yang sudah dihapus tidak membuat halaman galat.
     setFlash(req, 'warning', err.message);
-    return res.redirect(req.get('referer') || '/generus');
+    return res.redirect(kembali);
   }
 });
 
