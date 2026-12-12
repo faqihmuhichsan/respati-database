@@ -51,6 +51,11 @@ router.get('/lupa-password', (req, res) => {
   return res.render('lupa-password', { title: 'Lupa Password' });
 });
 
+router.get('/bantuan-masuk', (req, res) => {
+  if (res.locals.currentUser) return res.redirect('/dashboard');
+  return res.render('bantuan-masuk', { title: 'Bantuan Masuk' });
+});
+
 router.post('/login', async (req, res, next) => {
   const email = String(req.body.email || '').trim().toLowerCase();
   const password = String(req.body.password || '');
