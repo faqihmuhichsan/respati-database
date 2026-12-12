@@ -17,6 +17,7 @@ const {
 } = require('../utils/helpers');
 const { writeLog, listLogsByTarget } = require('./logService');
 const { canViewSensitive, scopeGenerusWhere } = require('./authService');
+const bidangTambahan = require('./bidangTambahanService');
 
 let referenceCache = null;
 
@@ -197,6 +198,8 @@ function getGenerus(user, id) {
     baris: mapRow(row),
     riwayat: listLogsByTarget(row.id, 20),
     bolehUbah: bolehUbahData(user),
+    bidangList: bidangTambahan.listBidangAktif(user),
+    bidangNilai: bidangTambahan.getNilai(row.id),
   };
 }
 
@@ -356,6 +359,15 @@ function saveGenerus(user, input, fotoPath) {
     );
     writeLog({ email, aksi: CONFIG.ACTIONS.CREATE, targetId: id, detail: `Tambah data ${data.nama}` });
   }
+  // Simpan nilai bidang tambahan yang boleh diisi pengguna ini.
+  const allowedBidang = bidangTambahan.listBidangAktif(user);
+  const nilaiBaru = {};
+  for (const b of allowedBidang) {
+    const key = `bidang_${b.id}`;
+    if (Object.prototype.hasOwnProperty.call(input || {}, key)) nilaiBaru[b.id] = input[key];
+  }
+  bidangTambahan.saveNilai(id, nilaiBaru, allowedBidang.map((b) => b.id));
+
   return { ok: true, id, peringatan: warnings };
 }
 
@@ -382,6 +394,7 @@ function deletePermanent(user, id) {
   if (!user || user.peran !== CONFIG.ROLES.SUPER_ADMIN) throw new Error('Hapus permanen hanya boleh dilakukan SUPER_ADMIN.');
   const row = findRow(id);
   if (!row) throw new Error('Data sudah tidak terdaftar di database generus. Hubungi admin respati.');
+  bidangTambahan.deleteNilaiForGenerus(row.id);
   getDb().prepare('DELETE FROM generus WHERE id = ?').run(row.id);
   writeLog({ email: user.email, aksi: CONFIG.ACTIONS.DELETE, targetId: row.id, detail: `Hapus permanen ${row.nama}` });
   return { ok: true, id: row.id };

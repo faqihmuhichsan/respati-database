@@ -1,0 +1,54 @@
+<%- include('../partials/head', { title }) %>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">Bidang Tambahan Data Generus</h1>
+  <a class="btn btn-teal btn-sm" href="/generus/bidang/baru"><i class="bi bi-plus-lg"></i> Tambah bidang</a>
+</div>
+
+<%- include('../partials/pesan') %>
+
+<div class="card kartu-panel">
+  <div class="card-body">
+    <% if (!daftar.length) { %>
+      <p class="text-secondary mb-0">Belum ada bidang tambahan. Tambahkan untuk menyimpan data tambahan generus.</p>
+    <% } else { %>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle">
+          <thead>
+            <tr>
+              <th>Urutan</th>
+              <th>Nama (key)</th>
+              <th>Label</th>
+              <th>Tipe</th>
+              <th>Aktif</th>
+              <th>Admin lokal</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% daftar.forEach((b) => { %>
+              <tr>
+                <td><%= b.urutan %></td>
+                <td><code><%= b.nama %></code></td>
+                <td><%= b.label %></td>
+                <td><%= b.tipe %></td>
+                <td><%= b.aktif ? 'Ya' : 'Tidak' %></td>
+                <td><%= b.boleh_lokal ? 'Ya' : 'Tidak' %></td>
+                <td class="text-end">
+                  <a class="btn btn-sm btn-outline-secondary" href="/generus/bidang/<%= b.id %>/ubah">Ubah</a>
+                  <form method="post" action="/generus/bidang/<%= b.id %>/hapus" class="d-inline" onsubmit="return confirm('Hapus bidang ini? Nilai yang sudah tersimpan juga dihapus.');">
+                    <button class="btn btn-sm btn-outline-danger" type="submit">Hapus</button>
+                  </form>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </div>
+</div>
+
+<a class="btn btn-outline-secondary btn-sm mt-3" href="/generus"><i class="bi bi-arrow-left"></i> Kembali ke data generus</a>
+
+<%- include('../partials/foot') %>

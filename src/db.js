@@ -225,6 +225,29 @@ function migrate(database) {
   database.exec("UPDATE referensi SET nilai = 'Sumampir 1' WHERE kategori = 'KELOMPOK' AND nilai = 'Sumampir'");
   database.exec("INSERT OR IGNORE INTO referensi (kategori, nilai, parent, urutan, aktif) VALUES ('KELOMPOK', 'Sumampir 2', 'Utara', 999, 1)");
 
+  // Bidang tambahan: field dinamis yang bisa dikelola super admin.
+  database.exec(`
+    CREATE TABLE IF NOT EXISTS bidang_tambahan (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      nama TEXT NOT NULL UNIQUE,
+      label TEXT NOT NULL,
+      tipe TEXT NOT NULL DEFAULT 'teks',
+      urutan INTEGER NOT NULL DEFAULT 0,
+      aktif INTEGER NOT NULL DEFAULT 1,
+      boleh_lokal INTEGER NOT NULL DEFAULT 0,
+      dibuat_pada TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS nilai_tambahan (
+      generus_id TEXT NOT NULL,
+      bidang_id INTEGER NOT NULL,
+      nilai TEXT,
+      PRIMARY KEY (generus_id, bidang_id),
+      FOREIGN KEY (generus_id) REFERENCES generus(id) ON DELETE CASCADE,
+      FOREIGN KEY (bidang_id) REFERENCES bidang_tambahan(id) ON DELETE CASCADE
+    );
+    CREATE INDEX IF NOT EXISTS idx_nilai_tambahan_generus ON nilai_tambahan(generus_id);
+  `);
+
   // Setiap generus butuh token QR tetap untuk presensi.
   const tanpaToken = database.prepare("SELECT id FROM generus WHERE COALESCE(qr_token, '') = ''").all();
   if (tanpaToken.length) {

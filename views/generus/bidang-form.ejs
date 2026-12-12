@@ -1,0 +1,53 @@
+<%- include('../partials/head', { title }) %>
+
+<div class="mb-3">
+  <h1 class="h4 mb-0"><%= mode === 'ubah' ? 'Ubah Bidang Tambahan' : 'Tambah Bidang Tambahan' %></h1>
+</div>
+
+<%- include('../partials/pesan') %>
+
+<% if (error) { %>
+  <div class="alert alert-danger"><%= error %></div>
+<% } %>
+
+<div class="card kartu-panel">
+  <div class="card-body">
+    <form method="post" action="/generus/bidang/simpan">
+      <input type="hidden" name="id" value="<%= data.id || '' %>">
+      <div class="mb-3">
+        <label class="form-label" for="nama">Nama (key, tanpa spasi)</label>
+        <input class="form-control" id="nama" name="nama" maxlength="40" value="<%= data.nama || '' %>" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="label">Label tampilan</label>
+        <input class="form-control" id="label" name="label" maxlength="80" value="<%= data.label || '' %>" placeholder="Contoh: Nomor KTP">
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="tipe">Tipe</label>
+        <select class="form-select" id="tipe" name="tipe">
+          <option value="teks" <%= data.tipe === 'teks' ? 'selected' : '' %>>Teks</option>
+          <option value="angka" <%= data.tipe === 'angka' ? 'selected' : '' %>>Angka</option>
+          <option value="tanggal" <%= data.tipe === 'tanggal' ? 'selected' : '' %>>Tanggal</option>
+        </select>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="urutan">Urutan</label>
+        <input class="form-control" id="urutan" name="urutan" type="number" value="<%= data.urutan || 0 %>">
+      </div>
+      <div class="form-check mb-2">
+        <input class="form-check-input" type="checkbox" id="aktif" name="aktif" <%= data.aktif ? 'checked' : '' %>>
+        <label class="form-check-label" for="aktif">Aktif (tampil di form)</label>
+      </div>
+      <div class="form-check mb-3">
+        <input class="form-check-input" type="checkbox" id="boleh_lokal" name="boleh_lokal" <%= data.boleh_lokal ? 'checked' : '' %>>
+        <label class="form-check-label" for="boleh_lokal">Admin desa/kelompok boleh mengisi</label>
+      </div>
+      <div class="d-flex justify-content-between align-items-center gap-2">
+        <button class="btn btn-teal" type="submit">Simpan</button>
+        <a class="btn btn-outline-secondary" href="/generus/bidang">Batal</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<%- include('../partials/foot') %>

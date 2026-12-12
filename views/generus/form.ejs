@@ -97,6 +97,22 @@
           </div>
         </div>
       </div>
+      <% if (bidangList && bidangList.length) { %>
+        <div class="row g-3 mt-1">
+          <% bidangList.forEach((b) => { %>
+            <div class="col-12 col-md-6">
+              <label class="form-label" for="bidang_<%= b.id %>"><%= b.label || b.nama %></label>
+              <% if (b.tipe === 'tanggal') { %>
+                <input class="form-control" type="date" id="bidang_<%= b.id %>" name="bidang_<%= b.id %>" value="<%= bidangNilai && bidangNilai[b.id] ? bidangNilai[b.id] : '' %>">
+              <% } else if (b.tipe === 'angka') { %>
+                <input class="form-control" type="number" id="bidang_<%= b.id %>" name="bidang_<%= b.id %>" value="<%= bidangNilai && bidangNilai[b.id] ? bidangNilai[b.id] : '' %>">
+              <% } else { %>
+                <input class="form-control" type="text" id="bidang_<%= b.id %>" name="bidang_<%= b.id %>" maxlength="200" value="<%= bidangNilai && bidangNilai[b.id] ? bidangNilai[b.id] : '' %>">
+              <% } %>
+            </div>
+          <% }) %>
+        </div>
+      <% } %>
       <p class="small text-secondary mt-4 mb-2">Simpan data generus tambahan atau ubah data lama. <%= mode === 'ubah' && data.id ? ('Data ' + data.id + ' akan tersimpan.') : 'Data baru akan disimpan.' %></p>
       <div class="d-flex justify-content-between align-items-center gap-2">
         <button class="btn btn-teal" type="submit">Simpan</button>

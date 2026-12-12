@@ -13,6 +13,7 @@ const {
   deletePermanent,
   getReference,
 } = require('../services/generusService');
+const bidangTambahan = require('../services/bidangTambahanService');
 const { qrDataUrl } = require('../services/presensiService');
 const { syncPhotosFromFolder } = require('../services/driveFolderService');
 const { daftarAkunWa } = require('../services/rekapShareService');
@@ -51,6 +52,13 @@ const upload = multer({
 function renderForm(req, res, pesan) {
   const data = req.body || {};
   const mode = data.id ? 'ubah' : 'baru';
+  const user = res.locals.currentUser;
+  const bidangList = bidangTambahan.listBidangAktif(user);
+  const bidangNilai = {};
+  for (const b of bidangList) {
+    const key = `bidang_${b.id}`;
+    if (Object.prototype.hasOwnProperty.call(data, key)) bidangNilai[b.id] = data[key];
+  }
   return res.status(400).render('generus/form', {
     title: (mode === 'ubah' ? 'Ubah ' : 'Tambah ') + (data.nama || 'generus'),
     mode,
@@ -58,6 +66,8 @@ function renderForm(req, res, pesan) {
     error: pesan,
     peringatan: [],
     referensi: getReference(),
+    bidangList,
+    bidangNilai,
   });
 }
 
@@ -158,7 +168,82 @@ router.get('/baru', requireAuth, requireStaff, requireManageData, (req, res) => 
     error: null,
     peringatan: [],
     referensi: getReference(),
+    bidangList: bidangTambahan.listBidangAktif(res.locals.currentUser),
+    bidangNilai: {},
   });
+});
+
+// Pengelolaan bidang tambahan (hanya super admin).
+router.get('/bidang', requireAuth, requireRole(CONFIG.ROLES.SUPER_ADMIN), (req, res) => {
+  return res.render('generus/bidang', {
+    title: 'Bidang Tambahan Data Generus',
+    daftar: bidangTambahan.listBidang(),
+  });
+});
+
+router.get('/bidang/baru', requireAuth, requireRole(CONFIG.ROLES.SUPER_ADMIN), (req, res) => {
+  return res.render('generus/bidang-form', {
+    title: 'Tambah Bidang Tambahan',
+    mode: 'baru',
+    data: { id: '', nama: '', label: '', tipe: 'teks', urutan: 0, aktif: true, boleh_lokal: false },
+    error: null,
+  });
+});
+
+router.get('/bidang/:id/ubah', requireAuth, requireRole(CONFIG.ROLES.SUPER_ADMIN), (req, res, next) => {
+  try {
+    const row = bidangTambahan.getBidang(req.params.id);
+    if (!row) throw new Error('Bidang tidak ditemukan.');
+    return res.render('generus/bidang-form', {
+      title: `Ubah ${row.label || row.nama}`,
+      mode: 'ubah',
+      data: {
+        id: row.id,
+        nama: row.nama,
+        label: row.label,
+        tipe: row.tipe,
+        urutan: row.urutan,
+        aktif: Boolean(row.aktif),
+        boleh_lokal: Boolean(row.boleh_lokal),
+      },
+      error: null,
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.post('/bidang/simpan', requireAuth, requireRole(CONFIG.ROLES.SUPER_ADMIN), (req, res, next) => {
+  try {
+    bidangTambahan.saveBidang(res.locals.currentUser, req.body);
+    setFlash(req, 'success', 'Bidang tambahan disimpan.');
+    return res.redirect('/generus/bidang');
+  } catch (err) {
+    return res.status(400).render('generus/bidang-form', {
+      title: 'Bidang Tambahan',
+      mode: req.body.id ? 'ubah' : 'baru',
+      data: {
+        id: req.body.id || '',
+        nama: req.body.nama || '',
+        label: req.body.label || '',
+        tipe: req.body.tipe || 'teks',
+        urutan: req.body.urutan || 0,
+        aktif: req.body.aktif === 'on' || req.body.aktif === 'true' || req.body.aktif === '1',
+        boleh_lokal: req.body.boleh_lokal === 'on' || req.body.boleh_lokal === 'true' || req.body.boleh_lokal === '1',
+      },
+      error: err.message,
+    });
+  }
+});
+
+router.post('/bidang/:id/hapus', requireAuth, requireRole(CONFIG.ROLES.SUPER_ADMIN), (req, res, next) => {
+  try {
+    bidangTambahan.deleteBidang(res.locals.currentUser, req.params.id);
+    setFlash(req, 'success', 'Bidang tambahan dihapus.');
+  } catch (err) {
+    setFlash(req, 'danger', err.message);
+  }
+  return res.redirect('/generus/bidang');
 });
 
 router.get('/:id', requireAuth, async (req, res, next) => {
@@ -200,6 +285,8 @@ router.get('/:id/ubah', requireAuth, requireStaff, requireManageData, (req, res,
       error: null,
       peringatan: [],
       referensi: getReference(),
+      bidangList: detail.bidangList || bidangTambahan.listBidangAktif(res.locals.currentUser),
+      bidangNilai: detail.bidangNilai || {},
     });
   } catch (err) {
     return next(err);

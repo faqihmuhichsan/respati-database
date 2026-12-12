@@ -86,6 +86,14 @@
       <div class="col-12 col-md-4"><div class="small text-secondary">Hobi / Keterampilan</div><div><%= b.keterampilan || '—' %></div></div>
       <div class="col-6 col-md-4"><div class="small text-secondary">Diubah</div><div><%= waktu(b.diubahPada) %> · <%= b.diubahOleh || '—' %></div></div>
     </div>
+    <% if (detail.bidangList && detail.bidangList.length) { %>
+      <h2 class="h6 mt-4">Data tambahan</h2>
+      <div class="row g-3">
+        <% detail.bidangList.forEach((bf) => { %>
+          <div class="col-6 col-md-4"><div class="small text-secondary"><%= bf.label || bf.nama %></div><div><%= (detail.bidangNilai && detail.bidangNilai[bf.id]) ? detail.bidangNilai[bf.id] : '—' %></div></div>
+        <% }) %>
+      </div>
+    <% } %>
 
     <% if (b.catatan) { %>
       <div class="alert alert-warning mt-3 mb-0 small"><%= b.catatan %></div>
