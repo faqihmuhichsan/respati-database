@@ -50,6 +50,7 @@
     <% if (hasil.bolehUbah) { %>
     <% } %>
     <% if (hasil.bolehUbah) { %>
+      <button class="btn btn-outline-danger btn-sm" type="button" id="btn-reset-notif-semua"><i class="bi bi-bell-slash"></i> Reset notifikasi</button>
       <a class="btn btn-teal btn-sm" href="/generus/baru"><i class="bi bi-plus-lg"></i> Tambah</a>
     <% } %>
   </div>
@@ -233,4 +234,17 @@
   </div>
 </div>
 
+<script>
+  (function () {
+    var btn = document.getElementById('btn-reset-notif-semua');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      if (!confirm('Hapus semua notifikasi generus dalam cakupan Anda?')) return;
+      fetch('/api/notifikasi/reset', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json', 'accept': 'application/json' }, body: JSON.stringify({}) })
+        .then(function (r) { return r.json(); })
+        .then(function (d) { if (d && d.ok) { alert('Notifikasi direset: ' + (d.dihapus || 0) + '.'); } else { alert((d && d.message) || 'Gagal reset notifikasi.'); } })
+        .catch(function () { alert('Gagal reset notifikasi.'); });
+    });
+  })();
+</script>
 <%- include('../partials/foot') %>
