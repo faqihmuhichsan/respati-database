@@ -386,7 +386,7 @@ function putusIzin(user, acaraId, izinId, status, catatan) {
   } else {
     db.prepare('UPDATE izin SET status = ?, diverifikasi_oleh = ?, diverifikasi_pada = ?, catatan = ? WHERE id = ?').run(
       status,
-      user.email,
+      user.nama,
       nowIso(),
       catatanBersih || null,
       row.id
@@ -398,11 +398,11 @@ function putusIzin(user, acaraId, izinId, status, catatan) {
     let isi = '';
     if (status === 'SAH') {
       judul = 'Izin disahkan';
-      isi = `Izin tidak hadir untuk acara ${acara.nama} disahkan oleh ${user.email}.`;
+      isi = `Izin tidak hadir untuk acara ${acara.nama} disahkan oleh ${user.nama}.`;
       if (catatanBersih) isi += ` Catatan: ${catatanBersih}`;
     } else if (status === 'TOLAK') {
       judul = 'Izin ditolak';
-      isi = `Izin tidak hadir untuk acara ${acara.nama} ditolak oleh ${user.email}.`;
+      isi = `Izin tidak hadir untuk acara ${acara.nama} ditolak oleh ${user.nama}.`;
       if (catatanBersih) isi += ` Catatan: ${catatanBersih}`;
     } else {
       judul = 'Pengesahan izin dibatalkan';
@@ -444,14 +444,14 @@ function ringkasanIzin(user) {
     else hasil.menunggu += n;
     if (row.diverifikasi_oleh) {
       if (!peta.has(row.diverifikasi_oleh)) {
-        peta.set(row.diverifikasi_oleh, { email: row.diverifikasi_oleh, sah: 0, tolak: 0 });
+        peta.set(row.diverifikasi_oleh, { nama: row.diverifikasi_oleh, sah: 0, tolak: 0 });
       }
       const item = peta.get(row.diverifikasi_oleh);
       if (row.status === 'SAH') item.sah += n;
       else if (row.status === 'TOLAK') item.tolak += n;
     }
   }
-  hasil.perPengesah = [...peta.values()].sort((a, b) => (b.sah + b.tolak) - (a.sah + a.tolak) || a.email.localeCompare(b.email));
+  hasil.perPengesah = [...peta.values()].sort((a, b) => (b.sah + b.tolak) - (a.sah + a.tolak) || a.nama.localeCompare(b.nama));
   return hasil;
 }
 

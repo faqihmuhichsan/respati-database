@@ -34,7 +34,7 @@
     <a class="btn btn-outline-secondary btn-sm" href="/export/izin.csv"><i class="bi bi-download"></i> Ekspor izin CSV</a>
   </div>
   <% if (rIzin.perPengesah.length) { %>
-    <div class="small text-secondary mt-1">Per pengesah: <% rIzin.perPengesah.forEach((p, i) => { %><%= i ? ', ' : '' %><%= p.email %> (<%= p.sah %> sah, <%= p.tolak %> tolak)<% }) %>.</div>
+    <div class="small text-secondary mt-1">Per pengesah: <% rIzin.perPengesah.forEach((p, i) => { %><%= i ? ', ' : '' %><%= p.nama %> (<%= p.sah %> sah, <%= p.tolak %> tolak)<% }) %>.</div>
   <% } %>
 </div></div>
 

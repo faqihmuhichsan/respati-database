@@ -224,6 +224,13 @@ function migrate(database) {
   if (!izinColumns.includes('catatan')) {
     database.exec('ALTER TABLE izin ADD COLUMN catatan TEXT');
   }
+  // Simpan nama pengesah, bukan email, agar tampilan lebih jelas.
+  database.exec(`
+    UPDATE izin
+    SET diverifikasi_oleh = (SELECT p.nama FROM pengguna p WHERE p.email = izin.diverifikasi_oleh)
+    WHERE diverifikasi_oleh IS NOT NULL
+      AND EXISTS (SELECT 1 FROM pengguna p WHERE p.email = izin.diverifikasi_oleh)
+  `);
 
   // Migrasi kelompok Sumampir -> Sumampir 1 + Sumampir 2.
   database.exec("UPDATE generus SET kelompok = 'Sumampir 1' WHERE kelompok = 'Sumampir'");
