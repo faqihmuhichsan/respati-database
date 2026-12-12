@@ -98,9 +98,9 @@
           </div>
         </div>
       </div>
-      <div class="mt-4 d-flex flex-wrap gap-2 align-items-center">
+      <p class="small text-secondary mt-4 mb-2">Simpan data generus tambahan atau ubah data lama. <%= mode === 'ubah' && data.id ? ('Data ' + data.id + ' akan tersimpan.') : 'Data baru akan disimpan.' %></p>
+      <div class="d-flex justify-content-between align-items-center gap-2">
         <button class="btn btn-teal" type="submit">Simpan</button>
-        <span class="small text-secondary">Simpan data generus tambahan atau ubah data lama. <%= mode === 'ubah' && data.id ? ('Data ' + data.id + ' akan tersimpan.') : 'Data baru akan disimpan.' %></span>
         <a class="btn btn-outline-secondary" href="<%= mode === 'ubah' && data.id ? '/generus/' + encodeURIComponent(data.id) : '/generus' %>">Batal</a>
       </div>
     </form>
