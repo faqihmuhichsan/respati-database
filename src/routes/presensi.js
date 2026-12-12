@@ -30,7 +30,7 @@ const {
   pengingatAcara,
 } = require('../services/presensiService');
 const { masihPasswordBawaan } = require('../services/authService');
-const { rekapKehadiranWa } = require('../services/rekapShareService');
+const { rekapKehadiranWa, teksAcaraWa } = require('../services/rekapShareService');
 
 const router = express.Router();
 
@@ -345,6 +345,7 @@ router.get('/:id', requireAuth, requireStaff, async (req, res, next) => {
       token,
       sisa: sisaDetik(),
       bolehKelola,
+      teksWa: teksAcaraWa(res.locals.currentUser, data),
     });
   } catch (err) {
     return next(err);

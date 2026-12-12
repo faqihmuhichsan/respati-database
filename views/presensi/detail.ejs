@@ -22,6 +22,7 @@
     <% if (bolehUbah) { %>
       <a class="btn btn-teal btn-sm" href="/presensi/<%= a.id %>/scan"><i class="bi bi-qr-code-scan"></i> Pindai QR generus</a>
     <% } %>
+    <button class="btn btn-outline-secondary btn-sm" type="button" id="btn-teks-wa"><i class="bi bi-whatsapp"></i> Teks WhatsApp</button>
     <a class="btn btn-outline-secondary btn-sm" href="/presensi/<%= a.id %>/cetak" target="_blank" rel="noopener"><i class="bi bi-printer"></i> Cetak</a>
     <a class="btn btn-outline-secondary btn-sm" href="/presensi/<%= a.id %>/rekap.csv"><i class="bi bi-filetype-csv"></i> CSV</a>
   </div>
@@ -146,6 +147,10 @@
       </div>
     <% } %>
 
+    <div class="d-none mt-3" id="panel-teks-wa">
+      <%- include('../partials/kotak-bagikan', { teks: teksWa }) %>
+    </div>
+
     <div class="card kartu-panel mt-3">
       <div class="card-body">
         <h2 class="h6 mb-2">Daftar hadir</h2>
@@ -218,6 +223,17 @@
 <% } %>
 
 <script>
+  (function () {
+    var tombolWa = document.getElementById('btn-teks-wa');
+    var panelWa = document.getElementById('panel-teks-wa');
+    if (tombolWa && panelWa) {
+      tombolWa.addEventListener('click', function () {
+        var tampil = panelWa.classList.toggle('d-none') === false;
+        if (tampil) panelWa.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
+  })();
+
   (function () {
     var gambar = document.getElementById('qr-presensi');
     var sisaEl = document.getElementById('sisa-qr');

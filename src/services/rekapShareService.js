@@ -155,4 +155,47 @@ function daftarAkunWa(user, alamat) {
   return { teks: baris.join('\n'), jumlahAkun: rows.length, totalAktif, tanpaAkun, lingkup: labelLingkup(user) };
 }
 
-module.exports = { rekapKehadiranWa, daftarAkunWa, labelLingkup };
+/** Teks daftar hadir satu acara untuk WhatsApp, mengikuti lingkup pengguna. */
+function teksAcaraWa(user, data) {
+  const a = data.acara;
+  const tanggal = a.tanggal
+    ? new Date(`${a.tanggal}T00:00:00`).toLocaleDateString('id-ID', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      })
+    : '-';
+  const baris = [];
+  baris.push('*DAFTAR HADIR PENGAJIAN*');
+  baris.push('Database Respati — Daerah Purwokerto');
+  baris.push(`Acara: ${a.nama}`);
+  baris.push(`Tanggal: ${tanggal}`);
+  if (a.jam_mulai) baris.push(`Pukul: ${a.jam_mulai.replace(':', '.')} WIB`);
+  if (a.lokasi) baris.push(`Lokasi: ${a.lokasi}`);
+  baris.push(`Lingkup: ${labelLingkup(user)}`);
+  baris.push('');
+  baris.push('*RINGKASAN*');
+  baris.push(`Hadir: ${angka(data.hadir.length)} orang`);
+  baris.push(`Izin: ${angka(data.izinSah)} orang`);
+  baris.push(`Belum hadir: ${angka(data.belum.length)} orang`);
+  baris.push(`Kehadiran: ${data.persen}% (${angka(data.hadir.length)} dari ${angka(data.totalAktif)} generus)`);
+  if (data.izinMenunggu) baris.push(`Izin menunggu pengesahan: ${angka(data.izinMenunggu)}`);
+  baris.push('');
+  baris.push(`*YANG HADIR (${angka(data.hadir.length)})*`);
+  if (!data.hadir.length) {
+    baris.push('- Belum ada yang hadir.');
+  } else {
+    data.hadir.forEach((h, i) => {
+      const wilayah = [h.desa ? `Desa ${h.desa}` : '', h.kelompok ? `Kelompok ${h.kelompok}` : '']
+        .filter(Boolean)
+        .join(' · ');
+      baris.push(`${i + 1}. ${h.nama} (${h.id})${wilayah ? ` · ${wilayah}` : ''}`);
+    });
+  }
+  baris.push('');
+  baris.push(`Dibuat ${hariIniTeks()} WIB.`);
+  return baris.join('\n');
+}
+
+module.exports = { rekapKehadiranWa, daftarAkunWa, teksAcaraWa, labelLingkup };
