@@ -26,7 +26,12 @@ router.get('/', requireAuth, requireManageData, (req, res) => {
 });
 
 router.get('/baru', requireAuth, requireManageData, (req, res) => {
-  return res.render('formulir/form', { title: 'Buat Formulir', form: null });
+  const { CONFIG } = require('../config');
+  const { getReference } = require('../services/generusService');
+  const ref = getReference();
+  const desaList = (ref && ref.DESA) ? ref.DESA.map((x) => x.nilai) : CONFIG.DESA_LIST;
+  const kelompokList = (ref && ref.KELOMPOK) ? ref.KELOMPOK.map((x) => x.nilai) : CONFIG.KELOMPOK_LIST.map((x) => x.kelompok);
+  return res.render('formulir/form', { title: 'Buat Formulir', form: null, desaList, kelompokList });
 });
 
 router.post('/', requireAuth, requireManageData, (req, res, next) => {

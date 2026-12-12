@@ -20,11 +20,21 @@
   <div class="row g-2 mb-3">
     <div class="col">
       <label class="form-label">Desa (kosong = semua)</label>
-      <input class="form-control" name="desa">
+      <select class="form-select" name="desa">
+        <option value="">Semua desa</option>
+        <% (desaList || []).forEach((d) => { %>
+          <option value="<%= d %>"><%= d %></option>
+        <% }) %>
+      </select>
     </div>
     <div class="col">
       <label class="form-label">Kelompok (kosong = semua)</label>
-      <input class="form-control" name="kelompok">
+      <select class="form-select" name="kelompok">
+        <option value="">Semua kelompok</option>
+        <% (kelompokList || []).forEach((k) => { %>
+          <option value="<%= k %>"><%= k %></option>
+        <% }) %>
+      </select>
     </div>
   </div>
   <% } %>
