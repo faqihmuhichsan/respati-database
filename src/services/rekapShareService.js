@@ -194,6 +194,32 @@ function teksAcaraWa(user, data) {
     });
   }
   baris.push('');
+  baris.push(`*IZIN (${angka(data.izin.length)})*`);
+  if (!data.izin.length) {
+    baris.push('- Tidak ada izin.');
+  } else {
+    const statusIzin = { SAH: 'izin sah', MENUNGGU: 'menunggu', TOLAK: 'ditolak' };
+    for (const grup of grupWilayah(data.izin)) {
+      baris.push(`*${grup.label}*`);
+      for (const z of grup.rows) {
+        const status = statusIzin[z.status] || String(z.status || '').toLowerCase();
+        baris.push(`- ${z.nama} (${z.generus_id}): ${status}${z.alasan ? ` · ${z.alasan}` : ''}`);
+      }
+    }
+  }
+  baris.push('');
+  baris.push(`*BELUM HADIR (${angka(data.belum.length)})*`);
+  if (!data.belum.length) {
+    baris.push('- Semua sudah hadir.');
+  } else {
+    for (const grup of grupWilayah(data.belum)) {
+      baris.push(`*${grup.label}*`);
+      for (const b of grup.rows) {
+        baris.push(`- ${b.nama} (${b.id})`);
+      }
+    }
+  }
+  baris.push('');
   baris.push(`Dibuat ${hariIniTeks()} WIB.`);
   return baris.join('\n');
 }
