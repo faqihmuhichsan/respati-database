@@ -29,8 +29,8 @@ router.get('/baru', requireAuth, requireManageData, (req, res) => {
   const { CONFIG } = require('../config');
   const { getReference } = require('../services/generusService');
   const ref = getReference();
-  const desaList = (ref && ref.DESA) ? ref.DESA.map((x) => x.nilai) : CONFIG.DESA_LIST;
-  const kelompokList = (ref && ref.KELOMPOK) ? ref.KELOMPOK.map((x) => x.nilai) : CONFIG.KELOMPOK_LIST.map((x) => x.kelompok);
+  const desaList = (ref && Array.isArray(ref.DESA) && ref.DESA.length) ? ref.DESA : CONFIG.DESA_LIST;
+  const kelompokList = (ref && Array.isArray(ref.KELOMPOK) && ref.KELOMPOK.length) ? ref.KELOMPOK : CONFIG.KELOMPOK_LIST.map((x) => x.kelompok);
   return res.render('formulir/form', { title: 'Buat Formulir', form: null, desaList, kelompokList });
 });
 
