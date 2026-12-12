@@ -175,14 +175,13 @@ function teksAcaraWa(user, data) {
   if (a.lokasi) baris.push(`Lokasi: ${a.lokasi}`);
   baris.push(`Lingkup: ${labelLingkup(user)}`);
   baris.push('');
-  // Orang dengan izin sah tidak dihitung lagi sebagai belum hadir.
-  const idIzinSah = new Set(data.izin.filter((z) => z.status === 'SAH').map((z) => z.generus_id));
-  const belum = data.belum.filter((b) => !idIzinSah.has(b.id));
-  const total = data.hadir.length + idIzinSah.size + belum.length;
+  // rekapAcara sudah membuang orang berizin sah dari data.belum.
+  const belum = data.belum;
+  const total = data.hadir.length + data.izinSah + belum.length;
   const persen = total ? Math.round((data.hadir.length / total) * 100) : 0;
   baris.push('*RINGKASAN*');
   baris.push(`Hadir: ${angka(data.hadir.length)} orang`);
-  baris.push(`Izin sah: ${angka(idIzinSah.size)} orang`);
+  baris.push(`Izin sah: ${angka(data.izinSah)} orang`);
   baris.push(`Izin menunggu: ${angka(data.izinMenunggu)} orang`);
   baris.push(`Belum hadir: ${angka(belum.length)} orang`);
   baris.push(`Kehadiran: ${persen}% (${angka(data.hadir.length)} dari ${angka(total)} generus)`);
