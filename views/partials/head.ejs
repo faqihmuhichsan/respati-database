@@ -86,7 +86,6 @@
       <strong class="drawer-profil-nama"><%= currentUser.nama %></strong>
       <span class="drawer-profil-id"><%= currentUser.generusId || currentUser.username %></span>
       <span class="drawer-profil-badge"><i class="bi bi-patch-check-fill"></i>Generus</span>
-      <span class="drawer-kehadiran"><i class="bi bi-calendar2-check"></i><%= (typeof generusKehadiran !== 'undefined' ? generusKehadiran : 0) %> kehadiran</span>
     </div>
     <nav class="sidebar-nav">
       <span class="nav-label">Menu</span>
@@ -98,9 +97,6 @@
       </a>
       <a class="nav-item <%= halaman === '/presensi/pindai' ? 'aktif' : '' %>" href="/presensi/pindai">
         <i class="bi bi-qr-code-scan"></i> Pindai QR Acara
-      </a>
-      <a class="nav-item" href="/generus/<%= currentUser.generusId || currentUser.username %>/kartu" target="_blank" rel="noopener">
-        <i class="bi bi-person-vcard"></i> Kartu Tanda Generus
       </a>
     </nav>
   </aside>
