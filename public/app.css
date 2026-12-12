@@ -540,6 +540,84 @@ a.rincian-nama:hover { color: var(--green-700); }
   letter-spacing: -0.01em;
 }
 
+/* ---------- Animasi islami halaman login ---------- */
+.login-anim {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+.login-anim-logo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 260px;
+  height: 260px;
+  transform: translate(-50%, -50%);
+  filter: grayscale(1) brightness(2.2) opacity(0.07);
+  animation: login-logo-putar 28s linear infinite;
+}
+.login-anim-bulan {
+  position: absolute;
+  top: 12%;
+  right: 10%;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  box-shadow: -18px 0 0 0 rgba(255, 255, 255, .35);
+  animation: login-bulan-gerak 12s ease-in-out infinite alternate;
+}
+.login-anim-bintang {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .7);
+  box-shadow: 0 0 10px rgba(255, 255, 255, .6);
+  animation: login-bintang-kedip 3s ease-in-out infinite;
+}
+.login-anim-bintang.b1 { top: 18%; left: 14%; animation-delay: 0s; }
+.login-anim-bintang.b2 { top: 32%; left: 78%; animation-delay: .6s; }
+.login-anim-bintang.b3 { top: 68%; left: 22%; animation-delay: 1.2s; }
+.login-anim-bintang.b4 { top: 74%; left: 84%; animation-delay: 1.8s; }
+.login-anim-bintang.b5 { top: 46%; left: 50%; animation-delay: 2.4s; }
+.login-anim-geom {
+  position: absolute;
+  border: 1px solid rgba(255, 255, 255, .12);
+  transform: rotate(45deg);
+  animation: login-geom-putar 20s linear infinite;
+}
+.login-anim-geom.g1 {
+  top: 20%;
+  left: 8%;
+  width: 120px;
+  height: 120px;
+}
+.login-anim-geom.g2 {
+  bottom: 18%;
+  right: 10%;
+  width: 90px;
+  height: 90px;
+  animation-direction: reverse;
+}
+@keyframes login-logo-putar {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+@keyframes login-bulan-gerak {
+  from { transform: translateY(0); opacity: .5; }
+  to { transform: translateY(12px); opacity: .9; }
+}
+@keyframes login-bintang-kedip {
+  0%, 100% { opacity: .2; transform: scale(.8); }
+  50% { opacity: 1; transform: scale(1.3); }
+}
+@keyframes login-geom-putar {
+  from { transform: rotate(45deg); }
+  to { transform: rotate(405deg); }
+}
+
 /* ---------- Menu akun ---------- */
 .sidebar-user { padding: 8px; }
 .sidebar-user .akun-toggle { flex: 1 1 auto; }
