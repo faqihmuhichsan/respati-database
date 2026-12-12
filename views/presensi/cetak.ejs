@@ -104,8 +104,8 @@
       <% if (data.izin.length) { %>
         <h2>Izin tidak hadir (<%= data.izin.length %>)</h2>
         <table>
-          <colgroup><col style="width:7%"><col style="width:26%"><col style="width:15%"><col style="width:15%"><col style="width:27%"><col style="width:10%"></colgroup>
-          <thead><tr><th>No</th><th>Nama</th><th>Desa</th><th>Kelompok</th><th>Alasan</th><th>Status</th></tr></thead>
+          <colgroup><col style="width:6%"><col style="width:24%"><col style="width:12%"><col style="width:12%"><col style="width:22%"><col style="width:9%"><col style="width:15%"></colgroup>
+          <thead><tr><th>No</th><th>Nama</th><th>Desa</th><th>Kelompok</th><th>Alasan</th><th>Status</th><th>Pengesah</th></tr></thead>
           <tbody>
             <% data.izin.forEach((z, i) => { %>
               <tr>
@@ -115,6 +115,14 @@
                 <td><%= z.kelompok || '—' %></td>
                 <td><%= z.alasan %></td>
                 <td><%= z.status === 'SAH' ? 'Disahkan' : z.status === 'TOLAK' ? 'Ditolak' : 'Menunggu' %></td>
+                <td>
+                  <% if (z.diverifikasi_oleh) { %>
+                    <%= z.diverifikasi_oleh %>
+                    <% if (z.diverifikasi_pada) { %><div style="color:#647a6f;font-size:8px"><%= new Date(z.diverifikasi_pada).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) %></div><% } %>
+                  <% } else { %>
+                    —
+                  <% } %>
+                </td>
               </tr>
             <% }) %>
           </tbody>

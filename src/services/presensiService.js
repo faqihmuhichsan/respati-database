@@ -526,7 +526,7 @@ function rekapCsv(acaraId, user) {
   }
   // Daftar izin di bawah daftar hadir, supaya alasan ikut terkirim.
   baris.push([]);
-  baris.push(['Izin', 'ID', 'Nama', 'Desa', 'Kelompok', 'Kelas', 'Alasan', 'Status', 'Waktu diajukan']);
+  baris.push(['Izin', 'ID', 'Nama', 'Desa', 'Kelompok', 'Kelas', 'Alasan', 'Status', 'Waktu diajukan', 'Diverifikasi oleh', 'Waktu diverifikasi']);
   for (const row of data.izin) {
     baris.push([
       'IZIN',
@@ -538,6 +538,8 @@ function rekapCsv(acaraId, user) {
       row.alasan,
       row.status === 'SAH' ? 'Disahkan' : row.status === 'TOLAK' ? 'Ditolak' : 'Menunggu',
       new Date(row.waktu).toLocaleString('id-ID'),
+      row.diverifikasi_oleh || '',
+      row.diverifikasi_pada ? new Date(row.diverifikasi_pada).toLocaleString('id-ID') : '',
     ]);
   }
   const teks = baris

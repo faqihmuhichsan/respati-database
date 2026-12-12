@@ -120,7 +120,7 @@
           </div>
           <div class="tabel-gulir">
             <table class="table table-sm align-middle mb-0">
-              <thead><tr><th>Nama</th><th>Alasan</th><th>Waktu</th><th>Status</th><% if (bolehSahkan) { %><th class="text-end">Tindakan</th><% } %></tr></thead>
+              <thead><tr><th>Nama</th><th>Alasan</th><th>Waktu</th><th>Status</th><th>Pengesah</th><% if (bolehSahkan) { %><th class="text-end">Tindakan</th><% } %></tr></thead>
               <tbody>
                 <% data.izin.forEach((z) => { %>
                   <tr>
@@ -131,6 +131,14 @@
                       <% if (z.status === 'SAH') { %><span class="badge text-bg-success">Disahkan</span>
                       <% } else if (z.status === 'TOLAK') { %><span class="badge text-bg-danger">Ditolak</span>
                       <% } else { %><span class="badge text-bg-warning">Menunggu</span><% } %>
+                    </td>
+                    <td class="small">
+                      <% if (z.diverifikasi_oleh) { %>
+                        <div><%= z.diverifikasi_oleh %></div>
+                        <% if (z.diverifikasi_pada) { %><div class="text-secondary" style="font-size:11px"><%= new Date(z.diverifikasi_pada).toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) %></div><% } %>
+                      <% } else { %>
+                        —
+                      <% } %>
                     </td>
                     <% if (bolehSahkan) { %>
                       <td class="text-end">
