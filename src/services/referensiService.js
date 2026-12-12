@@ -83,8 +83,10 @@ function saveReferensi(user, body) {
   const nilai = normalizeSpaces(body.nilai);
   if (!nilai) throw new Error('Nilai opsi wajib diisi.');
   const urutan = Number(body.urutan) || 0;
-  const aktif = body.aktif === 'on' || body.aktif === 'true' || body.aktif === '1' ? 1 : 0;
-  // Untuk opsi baru default aktif.
+  // Checkbox tidak terkirim bila tidak dicentang; hidden value 0 memastikan tetap ada.
+  const rawAktif = Array.isArray(body.aktif) ? body.aktif : [body.aktif];
+  const aktif = rawAktif.some((v) => v === 'on' || v === 'true' || v === '1') ? 1 : 0;
+  // Untuk opsi baru default aktif bila field tidak terkirim.
   const finalAktif = (body.aktif === undefined) ? 1 : aktif;
 
   let parent = null;

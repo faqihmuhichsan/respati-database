@@ -46,7 +46,8 @@
                   <input class="form-control form-control-sm" name="nilai" value="<%= r.nilai %>" required form="form-ref-<%= r.id %>" style="min-width:180px">
                 </td>
                 <td class="text-center">
-                  <input class="form-check-input" type="checkbox" name="aktif" <%= r.aktif ? 'checked' : '' %> form="form-ref-<%= r.id %>">
+                  <input type="hidden" name="aktif" value="0" form="form-ref-<%= r.id %>">
+                  <input class="form-check-input" type="checkbox" name="aktif" value="1" <%= r.aktif ? 'checked' : '' %> form="form-ref-<%= r.id %>">
                 </td>
                 <td class="text-end">
                   <div class="d-flex gap-2 justify-content-end">
@@ -78,7 +79,8 @@
                 <input class="form-control form-control-sm" name="nilai" placeholder="Nilai baru" required form="form-ref-new-<%= kat %>" style="min-width:180px">
               </td>
               <td class="text-center">
-                <input class="form-check-input" type="checkbox" name="aktif" checked form="form-ref-new-<%= kat %>">
+                <input type="hidden" name="aktif" value="0" form="form-ref-new-<%= kat %>">
+                <input class="form-check-input" type="checkbox" name="aktif" value="1" checked form="form-ref-new-<%= kat %>">
               </td>
               <td class="text-end">
                 <form method="post" action="/generus/referensi/simpan" id="form-ref-new-<%= kat %>" class="d-inline">
