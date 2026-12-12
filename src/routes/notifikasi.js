@@ -61,4 +61,13 @@ router.post('/semua-baca', requireAuth, express.json({ limit: '16kb' }), (req, r
   return res.json({ ok: true, diubah: diubah.changes });
 });
 
+router.post('/reset', requireAuth, express.json({ limit: '16kb' }), (req, res) => {
+  const user = pastikanGenerus(req, res);
+  if (!user) return res.status(403).json({ ok: false, message: 'Halaman ini hanya untuk generus.' });
+
+  const db = getDb();
+  const dihapus = db.prepare('DELETE FROM notifikasi WHERE generus_id = ?').run(user.generusId);
+  return res.json({ ok: true, dihapus: dihapus.changes });
+});
+
 module.exports = router;

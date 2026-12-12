@@ -37,7 +37,7 @@
               <td class="text-center"><input class="form-check-input" type="checkbox" name="wajib" <%= f.wajib ? 'checked' : '' %> form="form-<%= f.kunci %>"></td>
               <td class="text-center"><input class="form-check-input" type="checkbox" name="boleh_lokal" <%= f.boleh_lokal ? 'checked' : '' %> form="form-<%= f.kunci %>"></td>
               <td class="text-end">
-                <form method="post" action="/generus/field/simpan" id="form-<%= f.kunci %>" class="d-inline">
+                <form method="post" action="/formulir/field/simpan" id="form-<%= f.kunci %>" class="d-inline">
                   <input type="hidden" name="kunci" value="<%= f.kunci %>">
                   <button class="btn btn-sm btn-teal" type="submit">Simpan</button>
                 </form>
@@ -50,6 +50,6 @@
   </div>
 </div>
 
-<a class="btn btn-outline-secondary btn-sm mt-3" href="/generus"><i class="bi bi-arrow-left"></i> Kembali ke data generus</a>
+<a class="btn btn-outline-secondary btn-sm mt-3" href="/formulir"><i class="bi bi-arrow-left"></i> Kembali ke formulir</a>
 
 <%- include('../partials/foot') %>

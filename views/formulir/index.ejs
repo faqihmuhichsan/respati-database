@@ -1,7 +1,14 @@
 <%- include('../partials/head', { title }) %>
 <div class="d-flex justify-content-between align-items-center mb-3">
   <h1 class="h4 mb-0">Formulir</h1>
-  <a class="btn btn-teal btn-sm" href="/formulir/baru"><i class="bi bi-plus"></i> Buat formulir</a>
+  <div class="d-flex gap-2">
+    <% if (currentUser && currentUser.peran === 'SUPER_ADMIN') { %>
+      <a class="btn btn-outline-secondary btn-sm" href="/formulir/field"><i class="bi bi-ui-checks"></i> Field formulir</a>
+      <a class="btn btn-outline-secondary btn-sm" href="/generus/bidang"><i class="bi bi-sliders"></i> Bidang tambahan</a>
+      <a class="btn btn-outline-secondary btn-sm" href="/generus/referensi"><i class="bi bi-list-check"></i> Opsi pilihan</a>
+    <% } %>
+    <a class="btn btn-teal btn-sm" href="/formulir/baru"><i class="bi bi-plus"></i> Buat formulir</a>
+  </div>
 </div>
 <% if (!daftar || !daftar.length) { %>
   <div class="alert alert-secondary">Belum ada formulir.</div>

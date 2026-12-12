@@ -1,6 +1,7 @@
 const express = require('express');
 const { CONFIG } = require('../config');
-const { requireAuth, requireManageData, setFlash } = require('../middleware/auth');
+const { requireAuth, requireManageData, requireRole, setFlash } = require('../middleware/auth');
+const fieldForm = require('../services/fieldFormService');
 const { getDb } = require('../db');
 const {
   listForms,
@@ -51,6 +52,24 @@ router.get('/saya', requireAuth, (req, res) => {
   if (res.locals.currentUser.peran !== CONFIG.ROLES.GENERUS) return res.redirect('/formulir');
   const daftar = listFormsForGenerus(res.locals.currentUser.generusId);
   return res.render('formulir/saya', { title: 'Formulir Saya', daftar });
+});
+
+// ---------- Field formulir (pindah dari menu Data Generus) ----------
+router.get('/field', requireAuth, requireRole(CONFIG.ROLES.SUPER_ADMIN), (req, res) => {
+  return res.render('generus/field', {
+    title: 'Field Formulir Generus',
+    daftar: fieldForm.listFieldForm(),
+  });
+});
+
+router.post('/field/simpan', requireAuth, requireRole(CONFIG.ROLES.SUPER_ADMIN), (req, res) => {
+  try {
+    fieldForm.saveField(res.locals.currentUser, req.body);
+    setFlash(req, 'success', 'Field formulir disimpan.');
+  } catch (err) {
+    setFlash(req, 'danger', err.message);
+  }
+  return res.redirect('/formulir/field');
 });
 
 router.get('/:id', requireAuth, requireManageData, (req, res, next) => {
