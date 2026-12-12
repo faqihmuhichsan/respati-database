@@ -302,6 +302,16 @@
   // Tombol silang pada pesan gagal dan peringatan.
   var tombolTutup = toast ? toast.querySelector('.toast-tutup') : null;
   if (tombolTutup) tombolTutup.addEventListener('click', sembunyi);
+
+  // Saat panel lonceng terbuka, popup disembunyikan dulu supaya tidak bertumpuk.
+  document.querySelectorAll('.lonceng').forEach(function (tombol) {
+    tombol.addEventListener('shown.bs.dropdown', function () {
+      if (toast) toast.classList.add('toast-paused');
+    });
+    tombol.addEventListener('hidden.bs.dropdown', function () {
+      if (toast) toast.classList.remove('toast-paused');
+    });
+  });
 })();
 // Drawer sidebar generus (mobile/tablet)
 (function(){

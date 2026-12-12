@@ -650,7 +650,9 @@ details.card > summary::-webkit-details-marker { display: none; }
   position: fixed;
   left: 50%;
   top: 76px;
-  z-index: 1090;
+  /* Di bawah header dan panel lonceng, dan tidak menghalangi klik di sekitarnya. */
+  z-index: 990;
+  pointer-events: none;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -704,6 +706,9 @@ details.card > summary::-webkit-details-marker { display: none; }
   font-size: 12px;
   line-height: 1;
 }
+.toast-tutup { pointer-events: auto; }
+/* Popup menyingkir dulu saat panel lonceng terbuka. */
+.toast-paused { display: none !important; }
 .toast-tutup:hover { background: rgba(255, 255, 255, .34); }
 .toast-sukses.toast-gagal .toast-tutup,
 .toast-sukses.toast-peringatan .toast-tutup { display: inline-flex; }
