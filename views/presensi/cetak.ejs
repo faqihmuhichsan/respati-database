@@ -119,6 +119,7 @@
                   <% if (z.diverifikasi_oleh) { %>
                     <%= z.diverifikasi_oleh %>
                     <% if (z.diverifikasi_pada) { %><div style="color:#647a6f;font-size:8px"><%= new Date(z.diverifikasi_pada).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) %></div><% } %>
+                    <% if (z.catatan) { %><div style="color:#647a6f;font-size:8px">Catatan: <%= z.catatan %></div><% } %>
                   <% } else { %>
                     —
                   <% } %>

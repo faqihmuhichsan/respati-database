@@ -118,12 +118,15 @@
             <h2 class="h6 mb-0">Izin tidak hadir (<%= data.izin.length %>)</h2>
             <span class="small text-secondary">Menunggu pengesahan: <%= data.izinMenunggu %></span>
           </div>
+          <div class="mb-2">
+            <input type="search" class="form-control form-control-sm" id="filter-pengesah" placeholder="Filter pengesah (email)" style="max-width:260px">
+          </div>
           <div class="tabel-gulir">
             <table class="table table-sm align-middle mb-0">
-              <thead><tr><th>Nama</th><th>Alasan</th><th>Waktu</th><th>Status</th><th>Pengesah</th><% if (bolehSahkan) { %><th class="text-end">Tindakan</th><% } %></tr></thead>
+              <thead><tr><th>Nama</th><th>Alasan</th><th>Waktu</th><th>Status</th><th>Pengesah</th><th>Catatan</th><% if (bolehSahkan) { %><th class="text-end">Tindakan</th><% } %></tr></thead>
               <tbody>
                 <% data.izin.forEach((z) => { %>
-                  <tr>
+                  <tr data-pengesah="<%= z.diverifikasi_oleh || '' %>">
                     <td><div class="fw-semibold"><%= z.nama %></div><div class="small text-secondary"><%= z.generus_id %></div></td>
                     <td class="small"><%= z.alasan %></td>
                     <td class="small"><%= waktu(z.waktu) %></td>
@@ -140,16 +143,29 @@
                         —
                       <% } %>
                     </td>
+                    <td class="small"><%= z.catatan || '—' %></td>
                     <% if (bolehSahkan) { %>
                       <td class="text-end">
-                        <form method="post" action="/presensi/<%= a.id %>/izin/<%= z.id %>" class="d-inline">
-                          <input type="hidden" name="status" value="SAH">
-                          <button class="btn btn-sm btn-outline-success" type="submit" <%= z.status === 'SAH' ? 'disabled' : '' %>>Sahkan</button>
-                        </form>
-                        <form method="post" action="/presensi/<%= a.id %>/izin/<%= z.id %>" class="d-inline">
-                          <input type="hidden" name="status" value="TOLAK">
-                          <button class="btn btn-sm btn-outline-danger" type="submit" <%= z.status === 'TOLAK' ? 'disabled' : '' %>>Tolak</button>
-                        </form>
+                        <div class="d-flex flex-column gap-1 align-items-end">
+                          <input type="text" name="catatan" form="form-sah-<%= z.id %>" class="form-control form-control-sm" placeholder="Catatan (opsional)" value="<%= z.catatan || '' %>" style="max-width:180px">
+                          <div class="d-flex gap-1">
+                            <form method="post" action="/presensi/<%= a.id %>/izin/<%= z.id %>" class="d-inline" id="form-sah-<%= z.id %>">
+                              <input type="hidden" name="status" value="SAH">
+                              <button class="btn btn-sm btn-outline-success" type="submit" <%= z.status === 'SAH' ? 'disabled' : '' %>>Sahkan</button>
+                            </form>
+                            <form method="post" action="/presensi/<%= a.id %>/izin/<%= z.id %>" class="d-inline">
+                              <input type="hidden" name="status" value="TOLAK">
+                              <input type="text" name="catatan" class="form-control form-control-sm mb-1" placeholder="Catatan (opsional)" value="<%= z.catatan || '' %>" style="max-width:180px">
+                              <button class="btn btn-sm btn-outline-danger" type="submit" <%= z.status === 'TOLAK' ? 'disabled' : '' %>>Tolak</button>
+                            </form>
+                            <% if (z.status !== 'MENUNGGU') { %>
+                              <form method="post" action="/presensi/<%= a.id %>/izin/<%= z.id %>" class="d-inline">
+                                <input type="hidden" name="status" value="MENUNGGU">
+                                <button class="btn btn-sm btn-outline-secondary" type="submit">Batalkan</button>
+                              </form>
+                            <% } %>
+                          </div>
+                        </div>
                       </td>
                     <% } %>
                   </tr>
@@ -237,6 +253,19 @@
 <% } %>
 
 <script>
+  (function () {
+    var input = document.getElementById('filter-pengesah');
+    if (input) {
+      input.addEventListener('input', function () {
+        var q = (input.value || '').toLowerCase();
+        document.querySelectorAll('table tbody tr[data-pengesah]').forEach(function (tr) {
+          var v = (tr.getAttribute('data-pengesah') || '').toLowerCase();
+          tr.style.display = !q || v.indexOf(q) !== -1 ? '' : 'none';
+        });
+      });
+    }
+  })();
+
   (function () {
     var tombolWa = document.getElementById('btn-teks-wa');
     var panelWa = document.getElementById('panel-teks-wa');

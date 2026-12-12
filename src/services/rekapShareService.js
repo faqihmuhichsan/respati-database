@@ -223,7 +223,8 @@ function teksAcaraWa(user, data) {
       baris.push(`*${grup.label}*`);
       for (const z of grup.rows) {
         const status = statusIzin[z.status] || String(z.status || '').toLowerCase();
-        baris.push(`- ${z.nama} (${z.generus_id}): ${status}${z.alasan ? ` · ${z.alasan}` : ''}`);
+        const pengesah = z.diverifikasi_oleh ? ` · pengesah: ${z.diverifikasi_oleh}` : '';
+        baris.push(`- ${z.nama} (${z.generus_id}): ${status}${z.alasan ? ` · ${z.alasan}` : ''}${pengesah}`);
       }
     }
   }

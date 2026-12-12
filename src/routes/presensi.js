@@ -19,6 +19,8 @@ const {
   rekapAcara,
   riwayatGenerus,
   rekapCsv,
+  rekapIzinCsv,
+  ringkasanIzin,
   acaraTerbukaUntuk,
   ajukanIzin,
   putusIzin,
@@ -144,7 +146,7 @@ router.post('/:id/izin/:izinId', requireAuth, requireManageData, (req, res, next
   try {
     const acara = acaraTerlihat(res.locals.currentUser, req.params.id);
     pastikanKelola(res.locals.currentUser, acara);
-    putusIzin(res.locals.currentUser, req.params.id, req.params.izinId, String(req.body.status || ''));
+    putusIzin(res.locals.currentUser, req.params.id, req.params.izinId, String(req.body.status || ''), String(req.body.catatan || ''));
     setFlash(req, 'success', req.body.status === 'SAH' ? 'Izin disahkan.' : 'Izin ditolak.');
     return res.redirect(`/presensi/${req.params.id}`);
   } catch (err) {
@@ -161,7 +163,11 @@ router.get('/pindai', requireAuth, requireRole(CONFIG.ROLES.GENERUS), (req, res)
 // ---------- Halaman staf ----------
 
 router.get('/', requireAuth, requireStaff, (req, res) => {
-  return res.render('presensi/index', { title: 'Presensi Acara', daftar: listAcara(res.locals.currentUser) });
+  return res.render('presensi/index', {
+    title: 'Presensi Acara',
+    daftar: listAcara(res.locals.currentUser),
+    ringkasanIzin: ringkasanIzin(res.locals.currentUser),
+  });
 });
 
 router.post('/acara', requireAuth, requireManageData, (req, res, next) => {

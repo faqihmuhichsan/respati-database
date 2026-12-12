@@ -1,6 +1,7 @@
 const express = require('express');
 const { requireAuth, requireStaff } = require('../middleware/auth');
 const { getExport, toCsv, toXlsx } = require('../services/exportService');
+const { rekapIzinCsv } = require('../services/presensiService');
 
 const router = express.Router();
 
@@ -32,6 +33,13 @@ router.get('/xlsx', requireAuth, requireStaff, (req, res) => {
   res.setHeader('Content-Type', hasil.mimeType);
   res.setHeader('Content-Disposition', `attachment; filename="${hasil.fileName}"`);
   res.send(hasil.body);
+});
+
+router.get('/izin.csv', requireAuth, requireStaff, (req, res) => {
+  const hasil = rekapIzinCsv(res.locals.currentUser, req.query);
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.setHeader('Content-Disposition', `attachment; filename="${hasil.nama}"`);
+  return res.send(hasil.isi);
 });
 
 router.get('/cetak', requireAuth, requireStaff, (req, res) => {

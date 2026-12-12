@@ -292,7 +292,7 @@ function daftarIzin(acaraId, user) {
               g.id AS generus_id, g.nama, g.desa, g.kelompok, g.kelas, g.jenis_kelamin
        FROM izin i JOIN generus g ON g.id = i.generus_id
        WHERE i.acara_id = ? AND g.id IN (SELECT id FROM generus WHERE ${scope.clause})
-       ORDER BY (i.status = 'MENUNGGU') DESC, g.nama ASC`
+       ORDER BY (i.status = 'MENUNGGU') DESC, i.status ASC, COALESCE(i.diverifikasi_oleh, '') ASC, g.nama ASC`
     )
     .all(acaraId, ...scope.params);
 }
@@ -361,10 +361,10 @@ function ajukanIzin(acaraId, generusId, alasan) {
   return { baru: true };
 }
 
-/** Sahkan atau tolak izin. Hanya pembuat acara di tingkatnya yang memakai ini. */
-function putusIzin(user, acaraId, izinId, status) {
+/** Sahkan, tolak, atau batalkan pengesahan izin. Hanya pembuat acara di tingkatnya. */
+function putusIzin(user, acaraId, izinId, status, catatan) {
   const db = getDb();
-  if (!['SAH', 'TOLAK'].includes(status)) throw new Error('Status izin tidak dikenal.');
+  if (!['SAH', 'TOLAK', 'MENUNGGU'].includes(status)) throw new Error('Status izin tidak dikenal.');
   const acara = getAcara(acaraId);
   if (!bisaKelolaAcara(user, acara)) {
     throw new Error('Acara ini bukan acara Anda. Hanya pembuatnya yang bisa mengesahkan izin.');
@@ -376,19 +376,38 @@ function putusIzin(user, acaraId, izinId, status) {
     throw new Error('Izin ini di luar wilayah Anda.');
   }
   const statusLama = row.status;
-  db.prepare('UPDATE izin SET status = ?, diverifikasi_oleh = ?, diverifikasi_pada = ? WHERE id = ?').run(
-    status,
-    user.email,
-    nowIso(),
-    row.id
-  );
+  const catatanBersih = trimStr(catatan || '');
+  if (status === 'MENUNGGU') {
+    db.prepare('UPDATE izin SET status = ?, diverifikasi_oleh = NULL, diverifikasi_pada = NULL, catatan = ? WHERE id = ?').run(
+      'MENUNGGU',
+      catatanBersih || row.catatan || null,
+      row.id
+    );
+  } else {
+    db.prepare('UPDATE izin SET status = ?, diverifikasi_oleh = ?, diverifikasi_pada = ?, catatan = ? WHERE id = ?').run(
+      status,
+      user.email,
+      nowIso(),
+      catatanBersih || null,
+      row.id
+    );
+  }
   // Beri tahu generus bila status berubah, lewat notifikasi dalam aplikasi dan push HP.
   if (statusLama !== status) {
-    const disahkan = status === 'SAH';
-    const judul = disahkan ? 'Izin disahkan' : 'Izin ditolak';
-    const isi = disahkan
-      ? `Izin tidak hadir untuk acara ${acara.nama} disahkan.`
-      : `Izin tidak hadir untuk acara ${acara.nama} ditolak.`;
+    let judul = '';
+    let isi = '';
+    if (status === 'SAH') {
+      judul = 'Izin disahkan';
+      isi = `Izin tidak hadir untuk acara ${acara.nama} disahkan oleh ${user.email}.`;
+      if (catatanBersih) isi += ` Catatan: ${catatanBersih}`;
+    } else if (status === 'TOLAK') {
+      judul = 'Izin ditolak';
+      isi = `Izin tidak hadir untuk acara ${acara.nama} ditolak oleh ${user.email}.`;
+      if (catatanBersih) isi += ` Catatan: ${catatanBersih}`;
+    } else {
+      judul = 'Pengesahan izin dibatalkan';
+      isi = `Pengesahan izin tidak hadir untuk acara ${acara.nama} dibatalkan. Izin kembali menunggu.`;
+    }
     try {
       db.prepare('INSERT INTO notifikasi (generus_id, jenis, judul, isi, tautan, waktu, dibaca) VALUES (?, ?, ?, ?, ?, ?, 0)')
         .run(row.generus_id, 'izin', judul, isi, '/presensi/saya', nowIso());
@@ -399,8 +418,91 @@ function putusIzin(user, acaraId, izinId, status) {
     email: user.email,
     aksi: CONFIG.ACTIONS.UPDATE,
     targetId: String(row.acara_id),
-    detail: `${status === 'SAH' ? 'Sahkan' : 'Tolak'} izin ${row.generus_id}`,
+    detail: `${status === 'SAH' ? 'Sahkan' : status === 'TOLAK' ? 'Tolak' : 'Batalkan'} izin ${row.generus_id}${catatanBersih ? `: ${catatanBersih}` : ''}`,
   });
+}
+
+/** Ringkasan izin dalam lingkup pengguna, termasuk jumlah per pengesah. */
+function ringkasanIzin(user) {
+  const db = getDb();
+  const scope = scopeGenerusWhere(user);
+  const rows = db
+    .prepare(
+      `SELECT i.status, i.diverifikasi_oleh, COUNT(*) AS jumlah
+       FROM izin i JOIN generus g ON g.id = i.generus_id
+       WHERE g.id IN (SELECT id FROM generus WHERE ${scope.clause})
+       GROUP BY i.status, i.diverifikasi_oleh`
+    )
+    .all(...scope.params);
+  const hasil = { total: 0, sah: 0, tolak: 0, menunggu: 0, perPengesah: [] };
+  const peta = new Map();
+  for (const row of rows) {
+    const n = Number(row.jumlah) || 0;
+    hasil.total += n;
+    if (row.status === 'SAH') hasil.sah += n;
+    else if (row.status === 'TOLAK') hasil.tolak += n;
+    else hasil.menunggu += n;
+    if (row.diverifikasi_oleh) {
+      if (!peta.has(row.diverifikasi_oleh)) {
+        peta.set(row.diverifikasi_oleh, { email: row.diverifikasi_oleh, sah: 0, tolak: 0 });
+      }
+      const item = peta.get(row.diverifikasi_oleh);
+      if (row.status === 'SAH') item.sah += n;
+      else if (row.status === 'TOLAK') item.tolak += n;
+    }
+  }
+  hasil.perPengesah = [...peta.values()].sort((a, b) => (b.sah + b.tolak) - (a.sah + a.tolak) || a.email.localeCompare(b.email));
+  return hasil;
+}
+
+/** Ekspor CSV semua keputusan izin dalam lingkup pengguna. */
+function rekapIzinCsv(user, filters) {
+  const db = getDb();
+  const scope = scopeGenerusWhere(user);
+  const statusFilter = String((filters && filters.status) || '').trim().toUpperCase();
+  const pengesahFilter = String((filters && filters.pengesah) || '').trim().toLowerCase();
+  let sql = `
+    SELECT i.id, i.acara_id, i.generus_id, i.alasan, i.status, i.waktu, i.diverifikasi_oleh, i.diverifikasi_pada, i.catatan,
+           a.nama AS acara_nama, a.tanggal AS acara_tanggal, a.desa AS acara_desa, a.kelompok AS acara_kelompok,
+           g.nama AS generus_nama, g.desa AS generus_desa, g.kelompok AS generus_kelompok
+    FROM izin i
+    JOIN acara a ON a.id = i.acara_id
+    JOIN generus g ON g.id = i.generus_id
+    WHERE g.id IN (SELECT id FROM generus WHERE ${scope.clause})
+  `;
+  const params = [...scope.params];
+  if (statusFilter && ['SAH', 'TOLAK', 'MENUNGGU'].includes(statusFilter)) {
+    sql += ' AND i.status = ?';
+    params.push(statusFilter);
+  }
+  if (pengesahFilter) {
+    sql += ' AND LOWER(COALESCE(i.diverifikasi_oleh, \'\')) LIKE ?';
+    params.push(`%${pengesahFilter}%`);
+  }
+  sql += ' ORDER BY a.tanggal DESC, a.id DESC, g.nama ASC';
+  const rows = db.prepare(sql).all(...params);
+  const baris = [];
+  baris.push(['Acara', 'Tanggal acara', 'Lingkup acara', 'ID generus', 'Nama', 'Desa', 'Kelompok', 'Alasan', 'Status', 'Waktu diajukan', 'Diverifikasi oleh', 'Waktu diverifikasi', 'Catatan']);
+  for (const row of rows) {
+    const lingkup = row.acara_desa ? (row.acara_kelompok ? `Kelompok ${row.acara_kelompok}, Desa ${row.acara_desa}` : `Desa ${row.acara_desa}`) : 'Daerah';
+    baris.push([
+      row.acara_nama,
+      row.acara_tanggal,
+      lingkup,
+      row.generus_id,
+      row.generus_nama,
+      row.generus_desa || '',
+      row.generus_kelompok || '',
+      row.alasan,
+      row.status === 'SAH' ? 'Disahkan' : row.status === 'TOLAK' ? 'Ditolak' : 'Menunggu',
+      new Date(row.waktu).toLocaleString('id-ID'),
+      row.diverifikasi_oleh || '',
+      row.diverifikasi_pada ? new Date(row.diverifikasi_pada).toLocaleString('id-ID') : '',
+      row.catatan || '',
+    ]);
+  }
+  const teks = baris.map((line) => line.map((cell) => escapeCsv(cell)).join(',')).join('\r\n');
+  return { nama: `Izin ${new Date().toISOString().slice(0, 10)}.csv`, isi: `\uFEFF${teks}` };
 }
 
 function rekapAcara(acaraId, user) {
@@ -526,7 +628,7 @@ function rekapCsv(acaraId, user) {
   }
   // Daftar izin di bawah daftar hadir, supaya alasan ikut terkirim.
   baris.push([]);
-  baris.push(['Izin', 'ID', 'Nama', 'Desa', 'Kelompok', 'Kelas', 'Alasan', 'Status', 'Waktu diajukan', 'Diverifikasi oleh', 'Waktu diverifikasi']);
+  baris.push(['Izin', 'ID', 'Nama', 'Desa', 'Kelompok', 'Kelas', 'Alasan', 'Status', 'Waktu diajukan', 'Diverifikasi oleh', 'Waktu diverifikasi', 'Catatan']);
   for (const row of data.izin) {
     baris.push([
       'IZIN',
@@ -540,6 +642,7 @@ function rekapCsv(acaraId, user) {
       new Date(row.waktu).toLocaleString('id-ID'),
       row.diverifikasi_oleh || '',
       row.diverifikasi_pada ? new Date(row.diverifikasi_pada).toLocaleString('id-ID') : '',
+      row.catatan || '',
     ]);
   }
   const teks = baris
@@ -725,6 +828,8 @@ module.exports = {
   rekapAcara,
   riwayatGenerus,
   rekapCsv,
+  rekapIzinCsv,
+  ringkasanIzin,
   daftarIzin,
   acaraTerbukaUntuk,
   ajukanIzin,

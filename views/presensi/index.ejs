@@ -27,6 +27,17 @@
   </div>
 </div>
 
+<% const rIzin = typeof ringkasanIzin !== 'undefined' && ringkasanIzin ? ringkasanIzin : { total: 0, sah: 0, tolak: 0, menunggu: 0, perPengesah: [] }; %>
+<div class="card kartu-panel mb-3"><div class="card-body py-2">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div class="small">Ringkasan izin: total <%= rIzin.total %>, disahkan <%= rIzin.sah %>, ditolak <%= rIzin.tolak %>, menunggu <%= rIzin.menunggu %>.</div>
+    <a class="btn btn-outline-secondary btn-sm" href="/export/izin.csv"><i class="bi bi-download"></i> Ekspor izin CSV</a>
+  </div>
+  <% if (rIzin.perPengesah.length) { %>
+    <div class="small text-secondary mt-1">Per pengesah: <% rIzin.perPengesah.forEach((p, i) => { %><%= i ? ', ' : '' %><%= p.email %> (<%= p.sah %> sah, <%= p.tolak %> tolak)<% }) %>.</div>
+  <% } %>
+</div></div>
+
 <% if (bolehUbah) { %>
   <div class="collapse mb-3" id="form-acara">
     <div class="card kartu-panel">

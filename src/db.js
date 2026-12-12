@@ -219,6 +219,12 @@ function migrate(database) {
     database.exec('ALTER TABLE acara ADD COLUMN kelompok TEXT');
   }
 
+  // Catatan pengesah izin (opsional).
+  const izinColumns = database.prepare('PRAGMA table_info(izin)').all().map((col) => col.name);
+  if (!izinColumns.includes('catatan')) {
+    database.exec('ALTER TABLE izin ADD COLUMN catatan TEXT');
+  }
+
   // Migrasi kelompok Sumampir -> Sumampir 1 + Sumampir 2.
   database.exec("UPDATE generus SET kelompok = 'Sumampir 1' WHERE kelompok = 'Sumampir'");
   database.exec("UPDATE pengguna SET kelompok = 'Sumampir 1' WHERE kelompok = 'Sumampir'");
