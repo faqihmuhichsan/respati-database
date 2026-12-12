@@ -1,0 +1,97 @@
+<%- include('../partials/head', { title }) %>
+
+<div class="mb-3">
+  <h1 class="h4 mb-0">Opsi Pilihan Formulir</h1>
+  <p class="small text-secondary mb-0">Kelola nilai dropdown (desa, kelompok, kelas, status, jenis kelamin). Nama yang salah ketik bisa diperbaiki; data yang memakai nilai lama ikut diperbarui.</p>
+</div>
+
+<%- include('../partials/pesan') %>
+
+<% const katList = ['DESA', 'KELOMPOK', 'KELAS', 'STATUS', 'JENIS_KELAMIN']; %>
+
+<% katList.forEach((kat) => { %>
+  <div class="card kartu-panel mb-3">
+    <div class="card-body">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h2 class="h6 mb-0"><%= kategoriLabel[kat] %></h2>
+        <span class="small text-secondary"><%= (grouped[kat] || []).length %> opsi</span>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle">
+          <thead>
+            <tr>
+              <th style="width:80px">Urutan</th>
+              <% if (kat === 'KELOMPOK') { %><th>Desa induk</th><% } %>
+              <th>Nilai</th>
+              <th style="width:80px">Aktif</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% (grouped[kat] || []).forEach((r) => { %>
+              <tr>
+                <td>
+                  <input class="form-control form-control-sm" type="number" name="urutan" value="<%= r.urutan %>" form="form-ref-<%= r.id %>">
+                </td>
+                <% if (kat === 'KELOMPOK') { %>
+                  <td>
+                    <select class="form-select form-select-sm" name="parent" form="form-ref-<%= r.id %>">
+                      <% desaList.forEach((d) => { %>
+                        <option value="<%= d %>" <%= r.parent === d ? 'selected' : '' %>><%= d %></option>
+                      <% }) %>
+                    </select>
+                  </td>
+                <% } %>
+                <td>
+                  <input class="form-control form-control-sm" name="nilai" value="<%= r.nilai %>" required form="form-ref-<%= r.id %>" style="min-width:180px">
+                </td>
+                <td class="text-center">
+                  <input class="form-check-input" type="checkbox" name="aktif" <%= r.aktif ? 'checked' : '' %> form="form-ref-<%= r.id %>">
+                </td>
+                <td class="text-end">
+                  <form method="post" action="/generus/referensi/simpan" id="form-ref-<%= r.id %>" class="d-inline">
+                    <input type="hidden" name="id" value="<%= r.id %>">
+                    <input type="hidden" name="kategori" value="<%= kat %>">
+                    <button class="btn btn-sm btn-teal" type="submit">Simpan</button>
+                  </form>
+                  <form method="post" action="/generus/referensi/<%= r.id %>/hapus" class="d-inline" onsubmit="return confirm('Hapus opsi ini?');">
+                    <button class="btn btn-sm btn-outline-danger" type="submit">Hapus</button>
+                  </form>
+                </td>
+              </tr>
+            <% }) %>
+            <!-- Baris tambah baru -->
+            <tr class="table-light">
+              <td>
+                <input class="form-control form-control-sm" type="number" name="urutan" value="0" form="form-ref-new-<%= kat %>">
+              </td>
+              <% if (kat === 'KELOMPOK') { %>
+                <td>
+                  <select class="form-select form-select-sm" name="parent" form="form-ref-new-<%= kat %>">
+                    <% desaList.forEach((d) => { %><option value="<%= d %>"><%= d %></option><% }) %>
+                  </select>
+                </td>
+              <% } %>
+              <td>
+                <input class="form-control form-control-sm" name="nilai" placeholder="Nilai baru" required form="form-ref-new-<%= kat %>" style="min-width:180px">
+              </td>
+              <td class="text-center">
+                <input class="form-check-input" type="checkbox" name="aktif" checked form="form-ref-new-<%= kat %>">
+              </td>
+              <td class="text-end">
+                <form method="post" action="/generus/referensi/simpan" id="form-ref-new-<%= kat %>" class="d-inline">
+                  <input type="hidden" name="kategori" value="<%= kat %>">
+                  <button class="btn btn-sm btn-teal" type="submit">Tambah</button>
+                </form>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+<% }) %>
+
+<a class="btn btn-outline-secondary btn-sm mt-3" href="/generus/field"><i class="bi bi-arrow-left"></i> Kembali ke field formulir</a>
+
+<%- include('../partials/foot') %>

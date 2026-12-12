@@ -15,6 +15,7 @@ const {
 } = require('../services/generusService');
 const bidangTambahan = require('../services/bidangTambahanService');
 const fieldForm = require('../services/fieldFormService');
+const referensiService = require('../services/referensiService');
 const { qrDataUrl } = require('../services/presensiService');
 const { syncPhotosFromFolder } = require('../services/driveFolderService');
 const { daftarAkunWa } = require('../services/rekapShareService');
@@ -265,6 +266,44 @@ router.post('/field/simpan', requireAuth, requireRole(CONFIG.ROLES.SUPER_ADMIN),
     setFlash(req, 'danger', err.message);
   }
   return res.redirect('/generus/field');
+});
+
+// Pengelolaan opsi pilihan (referensi) dropdown formulir.
+router.get('/referensi', requireAuth, requireRole(CONFIG.ROLES.SUPER_ADMIN), (req, res) => {
+  const rows = referensiService.listAll();
+  const grouped = {};
+  for (const k of referensiService.KATEGORI) grouped[k] = [];
+  for (const r of rows) {
+    if (!grouped[r.kategori]) grouped[r.kategori] = [];
+    grouped[r.kategori].push(r);
+  }
+  const desaList = (grouped.DESA || []).map((r) => r.nilai);
+  return res.render('generus/referensi', {
+    title: 'Opsi Pilihan Formulir',
+    grouped,
+    desaList,
+    kategoriLabel: referensiService.LABEL,
+  });
+});
+
+router.post('/referensi/simpan', requireAuth, requireRole(CONFIG.ROLES.SUPER_ADMIN), (req, res) => {
+  try {
+    referensiService.saveReferensi(res.locals.currentUser, req.body);
+    setFlash(req, 'success', 'Opsi pilihan disimpan.');
+  } catch (err) {
+    setFlash(req, 'danger', err.message);
+  }
+  return res.redirect('/generus/referensi');
+});
+
+router.post('/referensi/:id/hapus', requireAuth, requireRole(CONFIG.ROLES.SUPER_ADMIN), (req, res) => {
+  try {
+    referensiService.deleteReferensi(res.locals.currentUser, req.params.id);
+    setFlash(req, 'success', 'Opsi pilihan dihapus.');
+  } catch (err) {
+    setFlash(req, 'danger', err.message);
+  }
+  return res.redirect('/generus/referensi');
 });
 
 router.get('/:id', requireAuth, async (req, res, next) => {
