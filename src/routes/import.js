@@ -4,6 +4,7 @@ const express = require('express');
 const multer = require('multer');
 const XLSX = require('xlsx');
 const { getDb } = require('../db');
+const bidangTambahan = require('../services/bidangTambahanService');
 const { setFlash } = require('../middleware/auth');
 
 const router = express.Router();
@@ -31,7 +32,15 @@ const NAMA_KOLOM = {
   aktivasi: ['aktivasi', 'aktif'],
 };
 
-function normalisasiData(barisMesra, kolom) {
+function normalisasiData(barisMesra, kolom, bidangKolom) {
+  const ambilBidang = () => {
+    const out = {};
+    for (const bk of (bidangKolom || [])) {
+      const v = barisMesra[bk.idx];
+      out[bk.id] = v === null || v === undefined ? '' : String(v).trim();
+    }
+    return out;
+  };
   const ambil = (nama) => {
     const ind = kolom[nama];
     if (ind === undefined || ind === null) return '';
@@ -76,6 +85,7 @@ function normalisasiData(barisMesra, kolom) {
     blokkab: ambil('blokkab'),
     blokno2: ambil('blokno2'),
     aktivasi: ambil('aktivasi'),
+    bidang: ambilBidang(),
   };
 }
 
@@ -98,12 +108,23 @@ function bacaFile(buffer, namaFile) {
     }
   }
 
+  // Deteksi kolom bidang tambahan berdasarkan label/nama.
+  const bidangKolom = [];
+  for (const b of bidangTambahan.listBidang()) {
+    const namaNorm = String(b.nama || '').trim().toLowerCase();
+    const labelNorm = String(b.label || '').trim().toLowerCase();
+    let idx = -1;
+    if (labelNorm) idx = kepala.indexOf(labelNorm);
+    if (idx === -1 && namaNorm) idx = kepala.indexOf(namaNorm);
+    if (idx !== -1) bidangKolom.push({ id: b.id, idx });
+  }
+
   const baris = [];
   for (let i = 1; i < data.length; i++) {
-    const obj = normalisasiData(data[i] || [], kolom);
+    const obj = normalisasiData(data[i] || [], kolom, bidangKolom);
     if (obj.nokartu && obj.nma) baris.push(obj);
   }
-  return { baris };
+  return { baris, bidangKolom };
 }
 
 function prosesData(baris, cara) {
@@ -118,14 +139,24 @@ function prosesData(baris, cara) {
   const sekarang = new Date().toISOString();
   const sisip = db.prepare(
     `INSERT OR IGNORE INTO generus
-      (nama, email, tempat_lahir, tanggal_lahir, jenis_kelamin, kelas, desa, kelompok, no_hp, aktif, dibuat_pada, diubah_pada)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)`
+      (id, nama, email, tempat_lahir, tanggal_lahir, jenis_kelamin, kelas, desa, kelompok, no_hp, aktif, dibuat_pada, diubah_pada)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)`
   );
+
+  // Nomor id baru dimulai dari nomor terbesar yang ada.
+  let maxNum = 0;
+  for (const row of db.prepare('SELECT id FROM generus').all()) {
+    const m = String(row.id || '').match(/GNR-(\d+)/);
+    if (m) maxNum = Math.max(maxNum, Number(m[1]));
+  }
 
   let gagal = 0;
   for (const r of baris) {
     try {
+      maxNum += 1;
+      const id = `GNR-${String(maxNum).padStart(4, '0')}`;
       sisip.run(
+        id,
         r.nma,
         r.email || null,
         r.nmtlahir || null,
@@ -138,6 +169,10 @@ function prosesData(baris, cara) {
         sekarang,
         sekarang
       );
+      if (r.bidang && Object.keys(r.bidang).length) {
+        const allowed = Object.keys(r.bidang).map(Number);
+        bidangTambahan.saveNilai(id, r.bidang, allowed);
+      }
     } catch (err) {
       gagal += 1;
     }

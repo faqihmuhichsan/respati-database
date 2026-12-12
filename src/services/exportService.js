@@ -7,6 +7,8 @@ const { CONFIG } = require('../config');
 const { trimStr, escapeCsv, toISODate } = require('../utils/helpers');
 const { canViewSensitive } = require('./authService');
 const { buildFilter, mapRow } = require('./generusService');
+const bidangTambahan = require('./bidangTambahanService');
+const fieldForm = require('./fieldFormService');
 
 function fetchRows(user, filters = {}) {
   const db = getDb();
@@ -17,33 +19,39 @@ function fetchRows(user, filters = {}) {
   return db
     .prepare(`SELECT * FROM generus WHERE ${where} ORDER BY ${column} ${dir}, nama ASC`)
     .all(...params)
-    .map(mapRow);
+    .map((row) => {
+      const r = mapRow(row);
+      r.bidangNilai = bidangTambahan.getNilai(row.id);
+      return r;
+    });
 }
+
+const EXPORT_KEYS = new Set([
+  'nama', 'email', 'tempatLahir', 'tanggalLahir', 'jenisKelamin',
+  'status', 'kelas', 'desa', 'kelompok', 'keterampilan', 'noHP',
+  'catatan', 'aktif',
+]);
+const SENSITIVE_KEYS = new Set(['email', 'tanggalLahir', 'noHP']);
 
 function columnsFor(user) {
   const sensitive = canViewSensitive(user);
-  const columns = [
-    { key: 'id', label: 'ID' },
-    { key: 'nama', label: 'Nama' },
-  ];
-  if (sensitive) columns.push({ key: 'email', label: 'Email' });
-  columns.push({ key: 'tempatLahir', label: 'Tempat Lahir' });
-  if (sensitive) columns.push({ key: 'tanggalLahir', label: 'Tanggal Lahir' });
-  columns.push(
-    { key: 'usia', label: 'Usia' },
-    { key: 'jenisKelamin', label: 'Jenis Kelamin' },
-    { key: 'status', label: 'Status' },
-    { key: 'kelas', label: 'Kelas' },
-    { key: 'desa', label: 'Desa' },
-    { key: 'kelompok', label: 'Kelompok' }
-  );
-  if (sensitive) columns.push({ key: 'noHP', label: 'No HP' });
-  columns.push(
-    { key: 'keterampilan', label: 'Hobi / Keterampilan' },
-    { key: 'aktif', label: 'Status Data' },
-    { key: 'catatan', label: 'Catatan' },
-    { key: 'kemungkinanDuplikat', label: 'Kemungkinan Duplikat' }
-  );
+  const columns = [{ key: 'id', label: 'ID' }];
+  const fieldMap = fieldForm.getFieldFormMap();
+  // Field bawaan yang aktif dan boleh diekspor.
+  const builtIn = fieldForm.listFieldForm()
+    .filter((f) => f.aktif && EXPORT_KEYS.has(f.kunci))
+    .sort((a, b) => (a.urutan || 0) - (b.urutan || 0));
+  for (const f of builtIn) {
+    if (SENSITIVE_KEYS.has(f.kunci) && !sensitive) continue;
+    columns.push({ key: f.kunci, label: f.label || f.kunci });
+    if (f.kunci === 'tanggalLahir') columns.push({ key: 'usia', label: 'Usia' });
+  }
+  // Bidang tambahan yang aktif untuk pengguna ini.
+  for (const b of bidangTambahan.listBidangAktif(user)) {
+    columns.push({ key: `bidang_${b.id}`, label: b.label || b.nama });
+  }
+  // Kolom turunan tetap.
+  columns.push({ key: 'kemungkinanDuplikat', label: 'Kemungkinan Duplikat' });
   return columns;
 }
 
@@ -51,6 +59,11 @@ function valueOf(row, key) {
   if (key === 'aktif') return row.aktif ? 'Aktif' : 'Nonaktif';
   if (key === 'kemungkinanDuplikat') return row.kemungkinanDuplikat ? 'Ya' : 'Tidak';
   if (key === 'usia') return row.usia === null || row.usia === undefined ? '' : row.usia;
+  if (String(key).startsWith('bidang_')) {
+    const id = String(key).slice('bidang_'.length);
+    const val = row.bidangNilai ? row.bidangNilai[id] : '';
+    return val === null || val === undefined ? '' : String(val);
+  }
   const value = row[key];
   return value === null || value === undefined ? '' : String(value);
 }
