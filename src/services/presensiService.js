@@ -16,6 +16,7 @@ const { CONFIG } = require('../config');
 const { trimStr, toISODate, nowIso, escapeCsv } = require('../utils/helpers');
 const { writeLog } = require('./logService');
 const { scopeGenerusWhere } = require('./authService');
+const { kirimKeGenerus } = require('./pushService');
 
 const PREFIX_KODE = 'RSP-';
 
@@ -370,16 +371,30 @@ function putusIzin(user, acaraId, izinId, status) {
   }
   const row = db.prepare('SELECT * FROM izin WHERE id = ? AND acara_id = ?').get(Number(izinId), Number(acaraId));
   if (!row) throw new Error('Izin tidak ditemukan.');
-  const generus = db.prepare('SELECT id, desa, kelompok FROM generus WHERE id = ?').get(row.generus_id);
+  const generus = db.prepare('SELECT id, nama, desa, kelompok FROM generus WHERE id = ?').get(row.generus_id);
   if (!generus || !dalamLingkupAcara(acara, generus)) {
     throw new Error('Izin ini di luar wilayah Anda.');
   }
+  const statusLama = row.status;
   db.prepare('UPDATE izin SET status = ?, diverifikasi_oleh = ?, diverifikasi_pada = ? WHERE id = ?').run(
     status,
     user.email,
     nowIso(),
     row.id
   );
+  // Beri tahu generus bila status berubah, lewat notifikasi dalam aplikasi dan push HP.
+  if (statusLama !== status) {
+    const disahkan = status === 'SAH';
+    const judul = disahkan ? 'Izin disahkan' : 'Izin ditolak';
+    const isi = disahkan
+      ? `Izin tidak hadir untuk acara ${acara.nama} disahkan.`
+      : `Izin tidak hadir untuk acara ${acara.nama} ditolak.`;
+    try {
+      db.prepare('INSERT INTO notifikasi (generus_id, jenis, judul, isi, tautan, waktu, dibaca) VALUES (?, ?, ?, ?, ?, ?, 0)')
+        .run(row.generus_id, 'izin', judul, isi, '/presensi/saya', nowIso());
+    } catch (e) {}
+    kirimKeGenerus(row.generus_id, { title: judul, body: isi, url: '/presensi/saya' }).catch(() => {});
+  }
   writeLog({
     email: user.email,
     aksi: CONFIG.ACTIONS.UPDATE,
