@@ -27,4 +27,53 @@
     <a class="btn btn-outline-secondary" href="/dashboard">Batal</a>
   </div></form>
 <% } %>
+<script>
+  function buatCustomSelect(select) {
+    if (!select || select.dataset.csDone) return;
+    select.dataset.csDone = '1';
+    select.style.display = 'none';
+    const wrapper = document.createElement('div');
+    wrapper.className = 'cs';
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.className = 'cs-trigger';
+    const popup = document.createElement('div');
+    popup.className = 'cs-popup';
+    wrapper.appendChild(trigger);
+    wrapper.appendChild(popup);
+    select.parentNode.insertBefore(wrapper, select.nextSibling);
+    function rebuild() {
+      popup.innerHTML = '';
+      Array.from(select.options).forEach((opt) => {
+        const item = document.createElement('div');
+        item.className = 'cs-option' + (opt.selected ? ' selected' : '');
+        item.textContent = opt.textContent;
+        item.dataset.value = opt.value;
+        item.addEventListener('click', (e) => {
+          e.stopPropagation();
+          select.value = opt.value;
+          select.dispatchEvent(new Event('change', { bubbles: true }));
+          popup.querySelectorAll('.cs-option').forEach((o) => o.classList.remove('selected'));
+          item.classList.add('selected');
+          const sel = select.options[select.selectedIndex];
+          trigger.textContent = sel ? sel.textContent : 'Pilih...';
+          popup.classList.remove('open');
+        });
+        popup.appendChild(item);
+      });
+      const sel = select.options[select.selectedIndex];
+      trigger.textContent = sel ? sel.textContent : 'Pilih...';
+    }
+    rebuild();
+    trigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      document.querySelectorAll('.cs-popup.open').forEach((p) => { if (p !== popup) p.classList.remove('open'); });
+      popup.classList.toggle('open');
+    });
+  }
+  document.querySelectorAll('form select.form-select').forEach(buatCustomSelect);
+  document.addEventListener('click', () => {
+    document.querySelectorAll('.cs-popup.open').forEach((p) => p.classList.remove('open'));
+  });
+</script>
 <%- include('../partials/foot') %>
