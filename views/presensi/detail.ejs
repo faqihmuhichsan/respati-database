@@ -64,26 +64,32 @@
         </div>
       </div>
     <% } %>
-    <div class="row g-3">
-      <div class="col-6 col-lg-3">
+    <div class="row row-cols-2 row-cols-md-3 g-3">
+      <div class="col">
         <div class="card kartu-panel h-100"><div class="card-body">
           <div class="small text-secondary">Hadir</div>
           <div class="angka-kecil text-success"><%= data.hadir.length %></div>
         </div></div>
       </div>
-      <div class="col-6 col-lg-3">
+      <div class="col">
         <div class="card kartu-panel h-100"><div class="card-body">
           <div class="small text-secondary">Izin sah</div>
           <div class="angka-kecil"><%= data.izinSah %></div>
         </div></div>
       </div>
-      <div class="col-6 col-lg-3">
+      <div class="col">
+        <div class="card kartu-panel h-100"><div class="card-body">
+          <div class="small text-secondary">Izin menunggu</div>
+          <div class="angka-kecil"><%= data.izinMenunggu %></div>
+        </div></div>
+      </div>
+      <div class="col">
         <div class="card kartu-panel h-100"><div class="card-body">
           <div class="small text-secondary">Belum hadir</div>
           <div class="angka-kecil"><%= data.belum.length %></div>
         </div></div>
       </div>
-      <div class="col-6 col-lg-3">
+      <div class="col">
         <div class="card kartu-panel h-100"><div class="card-body">
           <div class="small text-secondary">Kehadiran</div>
           <div class="angka-kecil"><%= data.persen %>%</div>

@@ -392,6 +392,9 @@ function rekapAcara(acaraId, user) {
        ORDER BY p.waktu ASC, g.nama ASC`
     )
     .all(acara.id, ...scope.params);
+  const izin = daftarIzin(acara.id, user);
+  // Orang dengan izin sah tidak dihitung sebagai belum hadir.
+  const idIzinSah = new Set(izin.filter((row) => row.status === 'SAH').map((row) => row.generus_id));
   const belum = db
     .prepare(
       `SELECT g.id, g.nama, g.desa, g.kelompok, g.kelas, g.jenis_kelamin
@@ -400,8 +403,9 @@ function rekapAcara(acaraId, user) {
          AND g.id IN (SELECT id FROM generus WHERE ${scope.clause})
        ORDER BY g.nama ASC`
     )
-    .all(acara.id, ...scope.params);
-  const totalAktif = hadir.length + belum.length;
+    .all(acara.id, ...scope.params)
+    .filter((row) => !idIzinSah.has(row.id));
+  const totalAktif = hadir.length + belum.length + idIzinSah.size;
   // Kehadiran per jenis kelamin, memakai lingkup yang sama.
   const perJenisKelamin = {};
   for (const jk of ['Laki-Laki', 'Perempuan']) {
@@ -421,7 +425,6 @@ function rekapAcara(acaraId, user) {
       persen: total ? Math.round((hadirJk / total) * 100) : 0,
     };
   }
-  const izin = daftarIzin(acara.id, user);
   return {
     acara,
     hadir,
