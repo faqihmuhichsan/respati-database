@@ -123,14 +123,34 @@
   (function () {
     var btn = document.getElementById('btn-reset-notif-generus');
     if (!btn) return;
+    var id = btn.getAttribute('data-generus-id');
+    if (!id) return;
+    var trigger = document.createElement('button');
+    trigger.style.display = 'none';
+    document.body.appendChild(trigger);
     btn.addEventListener('click', function () {
-      var id = btn.getAttribute('data-generus-id');
-      if (!id) return;
-      if (!confirm('Hapus semua notifikasi generus ini?')) return;
+      if (window.showConfirm) {
+        window.showConfirm('konfirmasi', 'Hapus semua notifikasi generus ini?', trigger, 'Ya, hapus', true);
+      } else if (confirm('Hapus semua notifikasi generus ini?')) {
+        trigger.click();
+      }
+    });
+    trigger.addEventListener('click', function () {
       fetch('/api/notifikasi/reset', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json', 'accept': 'application/json' }, body: JSON.stringify({ generusId: id }) })
         .then(function (r) { return r.json(); })
-        .then(function (d) { if (d && d.ok) { alert('Notifikasi direset: ' + (d.dihapus || 0) + '.'); } else { alert((d && d.message) || 'Gagal reset notifikasi.'); } })
-        .catch(function () { alert('Gagal reset notifikasi.'); });
+        .then(function (d) {
+          if (d && d.ok) {
+            if (window.showAlert) window.showAlert('sukses', 'Notifikasi direset: ' + (d.dihapus || 0) + '.');
+            else alert('Notifikasi direset: ' + (d.dihapus || 0) + '.');
+          } else {
+            if (window.showAlert) window.showAlert('gagal', (d && d.message) || 'Gagal reset notifikasi.');
+            else alert((d && d.message) || 'Gagal reset notifikasi.');
+          }
+        })
+        .catch(function () {
+          if (window.showAlert) window.showAlert('gagal', 'Gagal reset notifikasi.');
+          else alert('Gagal reset notifikasi.');
+        });
     });
   })();
 </script>
