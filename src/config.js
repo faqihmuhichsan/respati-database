@@ -5,10 +5,12 @@
 const path = require('path');
 
 const ROOT_DIR = path.resolve(__dirname, '..');
+const PKG = require(path.join(ROOT_DIR, 'package.json'));
 
 const CONFIG = {
   APP_NAME: 'Database Respati',
   ORG_NAME: 'Muda-Mudi Daerah Purwokerto',
+  APP_VERSION: process.env.APP_VERSION || (PKG && PKG.version) || '1.0.0',
   // Kontak Admin Respati untuk halaman lupa password. Boleh kosong.
   ADMIN_CONTACT: process.env.ADMIN_CONTACT || '',
   PORT: Number(process.env.PORT || 8080),

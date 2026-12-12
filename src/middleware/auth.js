@@ -17,6 +17,7 @@ function injectUser(req, res, next) {
   res.locals.currentUser = null;
   res.locals.appName = CONFIG.APP_NAME;
   res.locals.orgName = CONFIG.ORG_NAME;
+  res.locals.appVersion = CONFIG.APP_VERSION;
   res.locals.adminContact = CONFIG.ADMIN_CONTACT;
   res.locals.roles = CONFIG.ROLES;
   res.locals.roleLabels = CONFIG.ROLE_LABELS;
