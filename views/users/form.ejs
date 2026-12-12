@@ -33,7 +33,7 @@
         <div class="col-12 col-md-6">
           <label class="form-label" for="peran">Peran</label>
           <select class="form-select" id="peran" name="peran">
-            <option value="VIEWER" <%= data.peran === 'VIEWER' ? 'selected' : '' %>><%= labelPeran.VIEWER %> — hanya melihat</option>
+            <option value="VIEWER" <%= (!data.peran || data.peran === 'VIEWER') ? 'selected' : '' %>><%= labelPeran.VIEWER %> — hanya melihat</option>
             <option value="GENERUS" <%= data.peran === 'GENERUS' ? 'selected' : '' %>><%= labelPeran.GENERUS %> — hanya presensi sendiri</option>
             <option value="ADMIN_KELOMPOK" <%= data.peran === 'ADMIN_KELOMPOK' ? 'selected' : '' %>><%= labelPeran.ADMIN_KELOMPOK %> — ubah data kelompoknya</option>
             <option value="ADMIN_DESA" <%= data.peran === 'ADMIN_DESA' ? 'selected' : '' %>><%= labelPeran.ADMIN_DESA %> — ubah data desanya</option>
