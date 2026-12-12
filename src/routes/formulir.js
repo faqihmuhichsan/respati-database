@@ -4,6 +4,8 @@ const { requireAuth, requireManageData, setFlash } = require('../middleware/auth
 const { getDb } = require('../db');
 const {
   listForms,
+  listFormsForGenerus,
+  canManageForm,
   getForm,
   createForm,
   addQuestion,
@@ -45,10 +47,17 @@ router.post('/', requireAuth, requireManageData, (req, res, next) => {
   }
 });
 
+router.get('/saya', requireAuth, (req, res) => {
+  if (res.locals.currentUser.peran !== CONFIG.ROLES.GENERUS) return res.redirect('/formulir');
+  const daftar = listFormsForGenerus(res.locals.currentUser.generusId);
+  return res.render('formulir/saya', { title: 'Formulir Saya', daftar });
+});
+
 router.get('/:id', requireAuth, requireManageData, (req, res, next) => {
   try {
     const form = getForm(req.params.id);
     if (!form) throw new Error('Formulir tidak ditemukan.');
+    if (!canManageForm(res.locals.currentUser, form)) throw new Error('Formulir ini di luar wilayah Anda.');
     return res.render('formulir/detail', { title: form.judul, form });
   } catch (err) {
     setFlash(req, 'danger', err.message);
@@ -58,6 +67,8 @@ router.get('/:id', requireAuth, requireManageData, (req, res, next) => {
 
 router.post('/:id/pertanyaan', requireAuth, requireManageData, (req, res, next) => {
   try {
+    const form = getForm(req.params.id);
+    if (!form || !canManageForm(res.locals.currentUser, form)) throw new Error('Formulir ini di luar wilayah Anda.');
     addQuestion(req.params.id, req.body);
     setFlash(req, 'success', 'Pertanyaan ditambahkan.');
   } catch (err) {
@@ -67,6 +78,8 @@ router.post('/:id/pertanyaan', requireAuth, requireManageData, (req, res, next) 
 });
 
 router.post('/:id/pertanyaan/:qid/hapus', requireAuth, requireManageData, (req, res) => {
+  const form = getForm(req.params.id);
+  if (!form || !canManageForm(res.locals.currentUser, form)) { setFlash(req, 'danger', 'Formulir ini di luar wilayah Anda.'); return res.redirect('/formulir'); }
   deleteQuestion(req.params.qid);
   setFlash(req, 'success', 'Pertanyaan dihapus.');
   return res.redirect(`/formulir/${req.params.id}`);
@@ -74,6 +87,8 @@ router.post('/:id/pertanyaan/:qid/hapus', requireAuth, requireManageData, (req, 
 
 router.post('/:id/kirim', requireAuth, requireManageData, async (req, res, next) => {
   try {
+    const form = getForm(req.params.id);
+    if (!form || !canManageForm(res.locals.currentUser, form)) throw new Error('Formulir ini di luar wilayah Anda.');
     const n = await sendForm(req.params.id, res.locals.currentUser);
     setFlash(req, 'success', `Formulir dikirim ke ${n} akun generus.`);
   } catch (err) {
@@ -83,12 +98,16 @@ router.post('/:id/kirim', requireAuth, requireManageData, async (req, res, next)
 });
 
 router.post('/:id/aktif', requireAuth, requireManageData, (req, res) => {
+  const form = getForm(req.params.id);
+  if (!form || !canManageForm(res.locals.currentUser, form)) { setFlash(req, 'danger', 'Formulir ini di luar wilayah Anda.'); return res.redirect('/formulir'); }
   toggleAktif(req.params.id, req.body.aktif === '1');
   setFlash(req, 'success', 'Status formulir diperbarui.');
   return res.redirect(`/formulir/${req.params.id}`);
 });
 
 router.post('/:id/hapus', requireAuth, requireManageData, (req, res) => {
+  const form = getForm(req.params.id);
+  if (!form || !canManageForm(res.locals.currentUser, form)) { setFlash(req, 'danger', 'Formulir ini di luar wilayah Anda.'); return res.redirect('/formulir'); }
   deleteForm(req.params.id);
   setFlash(req, 'success', 'Formulir dihapus.');
   return res.redirect('/formulir');
@@ -96,6 +115,8 @@ router.post('/:id/hapus', requireAuth, requireManageData, (req, res) => {
 
 router.get('/:id/rekap', requireAuth, requireManageData, (req, res, next) => {
   try {
+    const form = getForm(req.params.id);
+    if (!form || !canManageForm(res.locals.currentUser, form)) throw new Error('Formulir ini di luar wilayah Anda.');
     const r = recap(req.params.id, res.locals.currentUser);
     if (!r) throw new Error('Formulir tidak ditemukan.');
     const teks = waText(req.params.id, res.locals.currentUser);

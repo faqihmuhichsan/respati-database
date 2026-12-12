@@ -98,6 +98,9 @@
       <a class="nav-item <%= halaman === '/presensi/pindai' ? 'aktif' : '' %>" href="/presensi/pindai">
         <i class="bi bi-qr-code-scan"></i> Pindai QR Acara
       </a>
+      <a class="nav-item <%= (halaman.indexOf('/formulir') === 0) ? 'aktif' : '' %>" href="/formulir/saya">
+        <i class="bi bi-ui-checks"></i> Formulir
+      </a>
     </nav>
   </aside>
 <% } else { %>

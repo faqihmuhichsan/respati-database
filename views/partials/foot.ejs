@@ -45,6 +45,9 @@
     <a class="<%= halamanKaki === '/presensi/pindai' ? 'aktif' : '' %>" href="/presensi/pindai">
       <i class="bi bi-qr-code-scan"></i><span>Pindai QR</span>
     </a>
+    <a class="<%= halamanKaki.indexOf('/formulir') === 0 ? 'aktif' : '' %>" href="/formulir/saya">
+      <i class="bi bi-ui-checks"></i><span>Formulir</span>
+    </a>
 
   <% } %>
 </nav>

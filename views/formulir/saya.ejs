@@ -1,0 +1,29 @@
+<%- include('../partials/head', { title }) %>
+<h1 class="h4 mb-3">Formulir Saya</h1>
+<% if (!daftar || !daftar.length) { %>
+  <div class="alert alert-secondary">Belum ada formulir untuk Anda.</div>
+<% } else { %>
+  <div class="card kartu-panel"><div class="card-body p-0">
+    <table class="table table-sm mb-0">
+      <thead><tr><th>Judul</th><th>Jenis</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+      <% daftar.forEach((f) => { %>
+        <tr>
+          <td><%= f.judul %></td>
+          <td><%= f.jenis %></td>
+          <td><span class="badge <%= f.sudah ? 'text-bg-success' : 'text-bg-warning' %>"><%= f.sudah ? 'Sudah diisi' : 'Belum diisi' %></span></td>
+          <td class="text-end">
+            <% if (!f.sudah) { %>
+              <a class="btn btn-sm btn-teal" href="/formulir/<%= f.id %>/isi">Isi</a>
+            <% } else { %>
+              <a class="btn btn-sm btn-outline-secondary" href="/formulir/<%= f.id %>/isi">Lihat</a>
+            <% } %>
+          </td>
+        </tr>
+      <% }) %>
+      </tbody>
+    </table>
+  </div></div>
+<% } %>
+<a class="btn btn-outline-secondary mt-3" href="/dashboard">Kembali</a>
+<%- include('../partials/foot') %>

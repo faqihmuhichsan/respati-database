@@ -85,6 +85,34 @@ async function sendForm(formId, user) {
   return ids.length;
 }
 
+function canManageForm(user, form) {
+  if (!user || !form) return false;
+  if (user.peran === 'SUPER_ADMIN' || user.peran === 'VIEWER') return true;
+  if (user.peran === 'ADMIN_DESA') {
+    if (form.desa && form.desa !== user.desa) return false;
+    return true;
+  }
+  if (user.peran === 'ADMIN_KELOMPOK') {
+    if (form.desa && form.desa !== user.desa) return false;
+    if (form.kelompok && form.kelompok !== user.kelompok) return false;
+    return true;
+  }
+  return false;
+}
+
+function listFormsForGenerus(generusId) {
+  const db = getDb();
+  const g = db.prepare('SELECT desa, kelompok FROM generus WHERE id = ?').get(generusId);
+  if (!g) return [];
+  const forms = db.prepare('SELECT * FROM formulir WHERE aktif = 1 ORDER BY waktu_buat DESC, id DESC').all();
+  return forms
+    .filter((f) => (!f.desa || f.desa === g.desa) && (!f.kelompok || f.kelompok === g.kelompok))
+    .map((f) => {
+      const sudah = db.prepare('SELECT id FROM formulir_jawaban WHERE formulir_id = ? AND generus_id = ?').get(f.id, generusId);
+      return { ...f, sudah: !!sudah };
+    });
+}
+
 function canFill(form, generusId) {
   const db = getDb();
   const g = db.prepare('SELECT desa, kelompok FROM generus WHERE id = ?').get(generusId);
@@ -161,6 +189,8 @@ function waText(formId, user) {
 
 module.exports = {
   listForms,
+  listFormsForGenerus,
+  canManageForm,
   getForm,
   createForm,
   addQuestion,
