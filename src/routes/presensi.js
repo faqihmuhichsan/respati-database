@@ -140,8 +140,10 @@ router.post('/acara/:id/izin', requireAuth, requireRole(CONFIG.ROLES.GENERUS), (
   }
 });
 
-router.post('/:id/izin/:izinId', requireAuth, requireRole(CONFIG.ROLES.SUPER_ADMIN), (req, res, next) => {
+router.post('/:id/izin/:izinId', requireAuth, requireManageData, (req, res, next) => {
   try {
+    const acara = acaraTerlihat(res.locals.currentUser, req.params.id);
+    pastikanKelola(res.locals.currentUser, acara);
     putusIzin(res.locals.currentUser, req.params.id, req.params.izinId, String(req.body.status || ''));
     setFlash(req, 'success', req.body.status === 'SAH' ? 'Izin disahkan.' : 'Izin ditolak.');
     return res.redirect(`/presensi/${req.params.id}`);

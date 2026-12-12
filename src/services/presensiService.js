@@ -360,12 +360,20 @@ function ajukanIzin(acaraId, generusId, alasan) {
   return { baru: true };
 }
 
-/** Sahkan atau tolak izin. Hanya Admin Respati yang memakai ini. */
+/** Sahkan atau tolak izin. Hanya pembuat acara di tingkatnya yang memakai ini. */
 function putusIzin(user, acaraId, izinId, status) {
   const db = getDb();
   if (!['SAH', 'TOLAK'].includes(status)) throw new Error('Status izin tidak dikenal.');
+  const acara = getAcara(acaraId);
+  if (!bisaKelolaAcara(user, acara)) {
+    throw new Error('Acara ini bukan acara Anda. Hanya pembuatnya yang bisa mengesahkan izin.');
+  }
   const row = db.prepare('SELECT * FROM izin WHERE id = ? AND acara_id = ?').get(Number(izinId), Number(acaraId));
   if (!row) throw new Error('Izin tidak ditemukan.');
+  const generus = db.prepare('SELECT id, desa, kelompok FROM generus WHERE id = ?').get(row.generus_id);
+  if (!generus || !dalamLingkupAcara(acara, generus)) {
+    throw new Error('Izin ini di luar wilayah Anda.');
+  }
   db.prepare('UPDATE izin SET status = ?, diverifikasi_oleh = ?, diverifikasi_pada = ? WHERE id = ?').run(
     status,
     user.email,

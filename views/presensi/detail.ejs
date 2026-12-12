@@ -4,7 +4,7 @@
   const waktu = (iso) => iso ? new Date(iso).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : '—';
   // Hanya pembuat acara di tingkatnya yang boleh mengubah. Admin lain melihat saja.
   const bolehUbah = typeof bolehKelola !== 'undefined' ? bolehKelola : false;
-  const bolehSahkan = currentUser.peran === roles.SUPER_ADMIN;
+  const bolehSahkan = bolehUbah;
   const lingkup = currentUser.peran === roles.ADMIN_DESA ? `Desa ${currentUser.desa}`
     : currentUser.peran === roles.ADMIN_KELOMPOK ? `Kelompok ${currentUser.kelompok}, Desa ${currentUser.desa}` : 'Semua data';
   const a = data.acara;
