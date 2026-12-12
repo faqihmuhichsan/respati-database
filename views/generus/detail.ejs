@@ -1,4 +1,5 @@
 <%- include('../partials/head', { title }) %>
+<% const ff = (typeof fieldForm !== 'undefined' && fieldForm) ? fieldForm : {}; const fAktif = (k) => !ff[k] || ff[k].aktif; const fLabel = (k, def) => (ff[k] && ff[k].label) ? ff[k].label : def; %>
 <%
   const b = detail.baris;
   const inisial = (nama) => {
@@ -75,15 +76,15 @@
     </div>
 
     <div class="row g-3">
-      <div class="col-6 col-md-4"><div class="small text-secondary">Desa</div><div><%= b.desa || '—' %></div></div>
-      <div class="col-6 col-md-4"><div class="small text-secondary">Kelompok</div><div><%= b.kelompok || '—' %></div></div>
-      <div class="col-6 col-md-4"><div class="small text-secondary">Jenis kelamin</div><div><%= b.jenisKelamin || '—' %></div></div>
-      <div class="col-6 col-md-4"><div class="small text-secondary">Tempat lahir</div><div><%= b.tempatLahir || '—' %></div></div>
-      <div class="col-6 col-md-4"><div class="small text-secondary">Tanggal lahir</div><div><%= tanggal(b.tanggalLahir) %></div></div>
+      <% if (fAktif('desa')) { %><div class="col-6 col-md-4"><div class="small text-secondary"><%= fLabel('desa','Desa') %></div><div><%= b.desa || '—' %></div></div><% } %>
+      <% if (fAktif('kelompok')) { %><div class="col-6 col-md-4"><div class="small text-secondary"><%= fLabel('kelompok','Kelompok') %></div><div><%= b.kelompok || '—' %></div></div><% } %>
+      <% if (fAktif('jenisKelamin')) { %><div class="col-6 col-md-4"><div class="small text-secondary"><%= fLabel('jenisKelamin','Jenis kelamin') %></div><div><%= b.jenisKelamin || '—' %></div></div><% } %>
+      <% if (fAktif('tempatLahir')) { %><div class="col-6 col-md-4"><div class="small text-secondary"><%= fLabel('tempatLahir','Tempat lahir') %></div><div><%= b.tempatLahir || '—' %></div></div><% } %>
+      <% if (fAktif('tanggalLahir')) { %><div class="col-6 col-md-4"><div class="small text-secondary"><%= fLabel('tanggalLahir','Tanggal lahir') %></div><div><%= tanggal(b.tanggalLahir) %></div></div><% } %>
       <div class="col-6 col-md-4"><div class="small text-secondary">Usia</div><div><%= b.usia === null ? '—' : b.usia + ' tahun' %></div></div>
-      <div class="col-6 col-md-4"><div class="small text-secondary">Email</div><div class="text-break"><%= b.email || '—' %></div></div>
-      <div class="col-6 col-md-4"><div class="small text-secondary">No HP</div><div><%= b.noHP || '—' %></div></div>
-      <div class="col-12 col-md-4"><div class="small text-secondary">Hobi / Keterampilan</div><div><%= b.keterampilan || '—' %></div></div>
+      <% if (fAktif('email')) { %><div class="col-6 col-md-4"><div class="small text-secondary"><%= fLabel('email','Email') %></div><div class="text-break"><%= b.email || '—' %></div></div><% } %>
+      <% if (fAktif('noHP')) { %><div class="col-6 col-md-4"><div class="small text-secondary"><%= fLabel('noHP','No HP') %></div><div><%= b.noHP || '—' %></div></div><% } %>
+      <% if (fAktif('keterampilan')) { %><div class="col-12 col-md-4"><div class="small text-secondary"><%= fLabel('keterampilan','Hobi / Keterampilan') %></div><div><%= b.keterampilan || '—' %></div></div><% } %>
       <div class="col-6 col-md-4"><div class="small text-secondary">Diubah</div><div><%= waktu(b.diubahPada) %> · <%= b.diubahOleh || '—' %></div></div>
     </div>
     <% if (detail.bidangList && detail.bidangList.length) { %>
@@ -95,7 +96,7 @@
       </div>
     <% } %>
 
-    <% if (b.catatan) { %>
+    <% if (b.catatan && fAktif('catatan')) { %>
       <div class="alert alert-warning mt-3 mb-0 small"><%= b.catatan %></div>
     <% } %>
 

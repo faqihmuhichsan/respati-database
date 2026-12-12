@@ -14,6 +14,7 @@ const {
   getReference,
 } = require('../services/generusService');
 const bidangTambahan = require('../services/bidangTambahanService');
+const fieldForm = require('../services/fieldFormService');
 const { qrDataUrl } = require('../services/presensiService');
 const { syncPhotosFromFolder } = require('../services/driveFolderService');
 const { daftarAkunWa } = require('../services/rekapShareService');
@@ -68,6 +69,7 @@ function renderForm(req, res, pesan) {
     referensi: getReference(),
     bidangList,
     bidangNilai,
+    fieldForm: fieldForm.getFieldFormMap(),
   });
 }
 
@@ -170,6 +172,7 @@ router.get('/baru', requireAuth, requireStaff, requireManageData, (req, res) => 
     referensi: getReference(),
     bidangList: bidangTambahan.listBidangAktif(res.locals.currentUser),
     bidangNilai: {},
+    fieldForm: fieldForm.getFieldFormMap(),
   });
 });
 
@@ -246,6 +249,24 @@ router.post('/bidang/:id/hapus', requireAuth, requireRole(CONFIG.ROLES.SUPER_ADM
   return res.redirect('/generus/bidang');
 });
 
+// Pengelolaan field bawaan formulir (hanya super admin).
+router.get('/field', requireAuth, requireRole(CONFIG.ROLES.SUPER_ADMIN), (req, res) => {
+  return res.render('generus/field', {
+    title: 'Field Formulir Generus',
+    daftar: fieldForm.listFieldForm(),
+  });
+});
+
+router.post('/field/simpan', requireAuth, requireRole(CONFIG.ROLES.SUPER_ADMIN), (req, res, next) => {
+  try {
+    fieldForm.saveField(res.locals.currentUser, req.body);
+    setFlash(req, 'success', 'Field formulir disimpan.');
+  } catch (err) {
+    setFlash(req, 'danger', err.message);
+  }
+  return res.redirect('/generus/field');
+});
+
 router.get('/:id', requireAuth, async (req, res, next) => {
   try {
     const detail = getGenerus(res.locals.currentUser, req.params.id);
@@ -254,6 +275,7 @@ router.get('/:id', requireAuth, async (req, res, next) => {
       title: detail.baris.nama,
       detail,
       kembali: tujuanAman(req.query.kembali, kembaliBawaan(res.locals.currentUser)),
+      fieldForm: fieldForm.getFieldFormMap(),
     });
   } catch (err) {
     return next(err);
@@ -287,6 +309,7 @@ router.get('/:id/ubah', requireAuth, requireStaff, requireManageData, (req, res,
       referensi: getReference(),
       bidangList: detail.bidangList || bidangTambahan.listBidangAktif(res.locals.currentUser),
       bidangNilai: detail.bidangNilai || {},
+      fieldForm: fieldForm.getFieldFormMap(),
     });
   } catch (err) {
     return next(err);

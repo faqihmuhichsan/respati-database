@@ -248,6 +248,42 @@ function migrate(database) {
     CREATE INDEX IF NOT EXISTS idx_nilai_tambahan_generus ON nilai_tambahan(generus_id);
   `);
 
+  // Field bawaan formulir generus: bisa diubah label, urutan, aktif, dan izin admin lokal.
+  database.exec(`
+    CREATE TABLE IF NOT EXISTS field_form (
+      kunci TEXT PRIMARY KEY,
+      label TEXT NOT NULL,
+      tipe TEXT NOT NULL DEFAULT 'teks',
+      urutan INTEGER NOT NULL DEFAULT 0,
+      aktif INTEGER NOT NULL DEFAULT 1,
+      wajib INTEGER NOT NULL DEFAULT 0,
+      boleh_lokal INTEGER NOT NULL DEFAULT 1
+    );
+  `);
+  const jumlahField = database.prepare('SELECT COUNT(*) AS c FROM field_form').get().c;
+  if (jumlahField === 0) {
+    const seeds = [
+      ['nama', 'Nama', 'teks', 1, 1, 1, 1],
+      ['email', 'Email', 'teks', 2, 1, 0, 1],
+      ['tempatLahir', 'Tempat lahir', 'teks', 3, 1, 0, 1],
+      ['tanggalLahir', 'Tanggal lahir', 'tanggal', 4, 1, 1, 1],
+      ['jenisKelamin', 'Jenis kelamin', 'pilihan', 5, 1, 0, 1],
+      ['kelas', 'Kelas', 'pilihan', 6, 1, 0, 1],
+      ['status', 'Status', 'pilihan', 7, 1, 0, 1],
+      ['desa', 'Desa', 'pilihan', 8, 1, 0, 1],
+      ['kelompok', 'Kelompok', 'pilihan', 9, 1, 0, 1],
+      ['keterampilan', 'Hobi / Keterampilan', 'teks', 10, 1, 0, 1],
+      ['noHP', 'No HP', 'teks', 11, 1, 0, 1],
+      ['foto', 'Foto', 'file', 12, 1, 0, 1],
+      ['fotoLink', 'Atau link foto Google Drive', 'teks', 13, 1, 0, 1],
+      ['catatan', 'Catatan', 'teks', 14, 1, 0, 1],
+      ['aktif', 'Aktif', 'cek', 15, 1, 0, 1],
+    ];
+    const ins = database.prepare('INSERT OR IGNORE INTO field_form (kunci, label, tipe, urutan, aktif, wajib, boleh_lokal) VALUES (?, ?, ?, ?, ?, ?, ?)');
+    const tx = database.transaction(() => { for (const s of seeds) ins.run(...s); });
+    tx();
+  }
+
   // Setiap generus butuh token QR tetap untuk presensi.
   const tanpaToken = database.prepare("SELECT id FROM generus WHERE COALESCE(qr_token, '') = ''").all();
   if (tanpaToken.length) {

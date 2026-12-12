@@ -1,4 +1,5 @@
 <%- include('../partials/head', { title }) %>
+<% const ff = (typeof fieldForm !== 'undefined' && fieldForm) ? fieldForm : {}; const fAktif = (k) => !ff[k] || ff[k].aktif; const fLabel = (k, def) => (ff[k] && ff[k].label) ? ff[k].label : def; %>
 
 <div class="mb-3">
   <h1 class="h4 mb-0"><%= mode === 'baru' ? 'Tambah Generus' : 'Ubah Generus' %></h1>
@@ -11,89 +12,89 @@
     <form method="post" action="/generus/simpan" enctype="multipart/form-data" novalidate>
       <input type="hidden" name="id" value="<%= data.id || '' %>">
       <div class="row g-3">
-        <div class="col-12 col-md-6">
-          <label class="form-label" for="nama">Nama <span class="text-danger">*</span></label>
+        <div class="col-12 col-md-6 <%= fAktif('nama')?'':'d-none' %>">
+          <label class="form-label" for="nama"><%= fLabel('nama','Nama') %> <span class="text-danger">*</span></label>
           <input class="form-control" id="nama" name="nama" maxlength="120" autocomplete="off" value="<%= data.nama || '' %>" required>
         </div>
-        <div class="col-12 col-md-6">
-          <label class="form-label" for="email">Email</label>
+        <div class="col-12 col-md-6 <%= fAktif('email')?'':'d-none' %>">
+          <label class="form-label" for="email"><%= fLabel('email','Email') %></label>
           <input class="form-control" type="email" id="email" name="email" maxlength="120" autocomplete="off" value="<%= data.email || '' %>">
         </div>
-        <div class="col-12 col-md-6">
-          <label class="form-label" for="tempatLahir">Tempat lahir</label>
+        <div class="col-12 col-md-6 <%= fAktif('tempatLahir')?'':'d-none' %>">
+          <label class="form-label" for="tempatLahir"><%= fLabel('tempatLahir','Tempat lahir') %></label>
           <input class="form-control" id="tempatLahir" name="tempatLahir" maxlength="120" autocomplete="off" value="<%= data.tempatLahir || '' %>">
         </div>
-        <div class="col-12 col-md-6">
-          <label class="form-label" for="tanggalLahir">Tanggal lahir <span class="text-danger">*</span></label>
+        <div class="col-12 col-md-6 <%= fAktif('tanggalLahir')?'':'d-none' %>">
+          <label class="form-label" for="tanggalLahir"><%= fLabel('tanggalLahir','Tanggal lahir') %> <span class="text-danger">*</span></label>
           <input class="form-control" type="date" id="tanggalLahir" name="tanggalLahir" value="<%= data.tanggalLahir || '' %>">
         </div>
-        <div class="col-6 col-md-4">
-          <label class="form-label" for="jenisKelamin">Jenis kelamin</label>
+        <div class="col-6 col-md-4 <%= fAktif('jenisKelamin')?'':'d-none' %>">
+          <label class="form-label" for="jenisKelamin"><%= fLabel('jenisKelamin','Jenis kelamin') %></label>
           <select class="form-select" id="jenisKelamin" name="jenisKelamin">
             <option value="">Pilih...</option>
             <% referensi.JENIS_KELAMIN.forEach((v) => { %><option value="<%= v %>" <%= data.jenisKelamin === v ? 'selected' : '' %>><%= v %></option><% }) %>
           </select>
         </div>
-        <div class="col-6 col-md-4">
-          <label class="form-label" for="kelas">Kelas</label>
+        <div class="col-6 col-md-4 <%= fAktif('kelas')?'':'d-none' %>">
+          <label class="form-label" for="kelas"><%= fLabel('kelas','Kelas') %></label>
           <select class="form-select" id="kelas" name="kelas">
             <option value="">Pilih...</option>
             <% referensi.KELAS.forEach((v) => { %><option value="<%= v %>" <%= data.kelas === v ? 'selected' : '' %>><%= v %></option><% }) %>
           </select>
         </div>
-        <div class="col-12 col-md-4">
-          <label class="form-label" for="status">Status</label>
+        <div class="col-12 col-md-4 <%= fAktif('status')?'':'d-none' %>">
+          <label class="form-label" for="status"><%= fLabel('status','Status') %></label>
           <select class="form-select" id="status" name="status">
             <option value="">Pilih...</option>
             <% referensi.STATUS.forEach((v) => { %><option value="<%= v %>" <%= data.status === v ? 'selected' : '' %>><%= v %></option><% }) %>
           </select>
         </div>
-        <div class="col-6 col-md-6">
-          <label class="form-label" for="desa">Desa</label>
+        <div class="col-6 col-md-6 <%= fAktif('desa')?'':'d-none' %>">
+          <label class="form-label" for="desa"><%= fLabel('desa','Desa') %></label>
           <select class="form-select" id="desa" name="desa">
             <option value="">Pilih...</option>
             <% referensi.DESA.forEach((v) => { %><option value="<%= v %>" <%= data.desa === v ? 'selected' : '' %>><%= v %></option><% }) %>
           </select>
         </div>
-        <div class="col-6 col-md-6">
-          <label class="form-label" for="kelompok">Kelompok</label>
+        <div class="col-6 col-md-6 <%= fAktif('kelompok')?'':'d-none' %>">
+          <label class="form-label" for="kelompok"><%= fLabel('kelompok','Kelompok') %></label>
           <select class="form-select" id="kelompok" name="kelompok">
             <option value="">Pilih...</option>
             <% referensi.KELOMPOK.forEach((v) => { %><option value="<%= v %>" <%= data.kelompok === v ? 'selected' : '' %>><%= v %></option><% }) %>
           </select>
         </div>
-        <div class="col-12 col-md-6">
-          <label class="form-label" for="keterampilan">Hobi / Keterampilan</label>
+        <div class="col-12 col-md-6 <%= fAktif('keterampilan')?'':'d-none' %>">
+          <label class="form-label" for="keterampilan"><%= fLabel('keterampilan','Hobi / Keterampilan') %></label>
           <input class="form-control" id="keterampilan" name="keterampilan" maxlength="80" autocomplete="off" value="<%= data.keterampilan || '' %>" placeholder="Contoh: Futsal, Tilawah, Desain grafis">
           <div class="form-text">Boleh kosong. Maksimal 80 huruf.</div>
         </div>
-        <div class="col-12 col-md-6">
-          <label class="form-label" for="noHP">No HP</label>
+        <div class="col-12 col-md-6 <%= fAktif('noHP')?'':'d-none' %>">
+          <label class="form-label" for="noHP"><%= fLabel('noHP','No HP') %></label>
           <input class="form-control" id="noHP" name="noHP" maxlength="20" inputmode="tel" autocomplete="off" value="<%= data.noHP || '' %>">
         </div>
-        <div class="col-12 col-md-6">
-          <label class="form-label" for="foto">Foto</label>
+        <div class="col-12 col-md-6 <%= fAktif('foto')?'':'d-none' %>">
+          <label class="form-label" for="foto"><%= fLabel('foto','Foto') %></label>
           <input class="form-control" id="foto" name="foto" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
           <div class="form-text">Maksimal 2 MB. JPG, PNG, WEBP, atau GIF.</div>
           <% if (fotoUrl(data)) { %>
             <img class="foto-besar mt-2" src="<%= fotoUrl(data) %>" alt="Foto saat ini">
           <% } %>
         </div>
-        <div class="col-12 col-md-6">
-          <label class="form-label" for="fotoLink">Atau link foto Google Drive</label>
+        <div class="col-12 col-md-6 <%= fAktif('fotoLink')?'':'d-none' %>">
+          <label class="form-label" for="fotoLink"><%= fLabel('fotoLink','Atau link foto Google Drive') %></label>
           <input class="form-control" id="fotoLink" name="fotoLink" maxlength="300" autocomplete="off"
             value="<%= data.fotoId ? 'https://drive.google.com/file/d/' + data.fotoId + '/view' : '' %>"
             placeholder="https://drive.google.com/file/d/...">
           <div class="form-text">Tempel link berbagi foto. Foto yang diunggah dipakai lebih dulu.</div>
         </div>
-        <div class="col-12">
-          <label class="form-label" for="catatan">Catatan</label>
+        <div class="col-12 <%= fAktif('catatan')?'':'d-none' %>">
+          <label class="form-label" for="catatan"><%= fLabel('catatan','Catatan') %></label>
           <textarea class="form-control" id="catatan" name="catatan" rows="2" maxlength="300"><%= data.catatan || '' %></textarea>
         </div>
-        <div class="col-12">
+        <div class="col-12 <%= fAktif('aktif')?'':'d-none' %>">
           <div class="form-check">
             <input class="form-check-input" type="checkbox" id="aktif" name="aktif" <%= data.aktif ? 'checked' : '' %>>
-            <label class="form-check-label" for="aktif">Aktif</label>
+            <label class="form-check-label" for="aktif"><%= fLabel('aktif','Aktif') %></label>
           </div>
         </div>
       </div>
