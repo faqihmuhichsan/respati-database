@@ -2,7 +2,7 @@ const express = require('express');
 const { getDb } = require('../db');
 const { CONFIG } = require('../config');
 const { requireAuth, requireManageData } = require('../middleware/auth');
-const { scopeGenerusWhere } = require('../services/authService');
+const { scopeGenerusWhere, canAccessGenerus } = require('../services/authService');
 
 const router = express.Router();
 
@@ -65,6 +65,20 @@ router.post('/semua-baca', requireAuth, express.json({ limit: '16kb' }), (req, r
 router.post('/reset', requireAuth, requireManageData, express.json({ limit: '16kb' }), (req, res) => {
   const user = res.locals.currentUser;
   const db = getDb();
+  const targetGenerusId = req.body && req.body.generusId != null ? String(req.body.generusId).trim() : '';
+
+  // Reset notifikasi untuk satu akun generus (dipakai dari halaman detail generus).
+  if (targetGenerusId) {
+    const baris = db.prepare('SELECT id, desa, kelompok, aktif FROM generus WHERE id = ?').get(targetGenerusId);
+    if (!baris) return res.status(404).json({ ok: false, message: 'Generus tidak ditemukan.' });
+    if (!canAccessGenerus(user, baris)) {
+      return res.status(403).json({ ok: false, message: 'Anda tidak berhak mereset notifikasi generus ini.' });
+    }
+    const dihapus = db.prepare('DELETE FROM notifikasi WHERE generus_id = ?').run(targetGenerusId);
+    return res.json({ ok: true, dihapus: dihapus.changes });
+  }
+
+  // Reset notifikasi untuk semua generus dalam cakupan admin.
   const scope = scopeGenerusWhere(user);
   const dihapus = db.prepare(`DELETE FROM notifikasi WHERE generus_id IN (SELECT id FROM generus WHERE aktif = 1 AND ${scope.clause})`).run(...scope.params);
   return res.json({ ok: true, dihapus: dihapus.changes });

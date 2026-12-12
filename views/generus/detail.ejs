@@ -27,6 +27,7 @@
     <% if (detail.bolehUbah) { %>
       <a class="btn btn-outline-secondary btn-sm" href="/generus/<%= encodeURIComponent(b.id) %>/kartu" target="_blank" rel="noopener"><i class="bi bi-person-vcard"></i> Kartu Tanda Generus</a>
       <a class="btn btn-teal btn-sm" href="/generus/<%= encodeURIComponent(b.id) %>/ubah"><i class="bi bi-pencil"></i> Ubah</a>
+      <button class="btn btn-outline-danger btn-sm" type="button" id="btn-reset-notif-generus" data-generus-id="<%= b.id %>"><i class="bi bi-bell-slash"></i> Reset notifikasi</button>
       <form method="post" action="/generus/<%= encodeURIComponent(b.id) %>/aktif" class="m-0">
         <input type="hidden" name="aktif" value="<%= b.aktif ? 'false' : 'true' %>">
         <button class="btn btn-sm <%= b.aktif ? 'btn-outline-danger' : 'btn-outline-success' %>" type="submit">
@@ -116,4 +117,19 @@
   </div>
 </div>
 
+<script>
+  (function () {
+    var btn = document.getElementById('btn-reset-notif-generus');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var id = btn.getAttribute('data-generus-id');
+      if (!id) return;
+      if (!confirm('Hapus semua notifikasi generus ini?')) return;
+      fetch('/api/notifikasi/reset', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json', 'accept': 'application/json' }, body: JSON.stringify({ generusId: id }) })
+        .then(function (r) { return r.json(); })
+        .then(function (d) { if (d && d.ok) { alert('Notifikasi direset: ' + (d.dihapus || 0) + '.'); } else { alert((d && d.message) || 'Gagal reset notifikasi.'); } })
+        .catch(function () { alert('Gagal reset notifikasi.'); });
+    });
+  })();
+</script>
 <%- include('../partials/foot') %>
