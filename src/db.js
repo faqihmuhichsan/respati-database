@@ -312,6 +312,7 @@ function migrate(database) {
       formulir_id INTEGER NOT NULL,
       generus_id TEXT NOT NULL,
       waktu TEXT NOT NULL,
+      balasan TEXT,
       FOREIGN KEY (formulir_id) REFERENCES formulir(id) ON DELETE CASCADE,
       FOREIGN KEY (generus_id) REFERENCES generus(id) ON DELETE CASCADE
     );
@@ -325,6 +326,12 @@ function migrate(database) {
     );
     CREATE INDEX IF NOT EXISTS idx_formulir_jawaban_form ON formulir_jawaban(formulir_id);
   `);
+
+  // Kolom balasan pada jawaban formulir (untuk generus membalas).
+  const jawabanColumns = database.prepare('PRAGMA table_info(formulir_jawaban)').all().map((col) => col.name);
+  if (!jawabanColumns.includes('balasan')) {
+    database.exec('ALTER TABLE formulir_jawaban ADD COLUMN balasan TEXT');
+  }
 
   // Setiap generus butuh token QR tetap untuk presensi.
   const tanpaToken = database.prepare("SELECT id FROM generus WHERE COALESCE(qr_token, '') = ''").all();

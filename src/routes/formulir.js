@@ -146,7 +146,7 @@ router.get('/:id/isi', requireAuth, (req, res, next) => {
 router.post('/:id/isi', requireAuth, (req, res, next) => {
   if (res.locals.currentUser.peran !== CONFIG.ROLES.GENERUS) return res.redirect('/formulir');
   try {
-    submitAnswer(req.params.id, res.locals.currentUser.generusId, req.body);
+    submitAnswer(req.params.id, res.locals.currentUser.generusId, req.body, req.body.balasan);
     setFlash(req, 'success', 'Jawaban formulir tersimpan. Terima kasih.');
   } catch (err) {
     setFlash(req, 'danger', err.message);

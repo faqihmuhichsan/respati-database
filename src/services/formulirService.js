@@ -122,7 +122,7 @@ function canFill(form, generusId) {
   return true;
 }
 
-function submitAnswer(formId, generusId, answers) {
+function submitAnswer(formId, generusId, answers, balasan) {
   const db = getDb();
   const form = getForm(formId);
   if (!form || !form.aktif) throw new Error('Formulir tidak tersedia.');
@@ -130,7 +130,7 @@ function submitAnswer(formId, generusId, answers) {
   // one submission per generus
   const ada = db.prepare('SELECT id FROM formulir_jawaban WHERE formulir_id = ? AND generus_id = ?').get(formId, generusId);
   if (ada) throw new Error('Anda sudah mengisi formulir ini.');
-  const info = db.prepare('INSERT INTO formulir_jawaban (formulir_id, generus_id, waktu) VALUES (?, ?, ?)').run(formId, generusId, nowIso());
+  const info = db.prepare('INSERT INTO formulir_jawaban (formulir_id, generus_id, waktu, balasan) VALUES (?, ?, ?, ?)').run(formId, generusId, nowIso(), (balasan || '').trim() || null);
   const jawabanId = info.lastInsertRowid;
   const ins = db.prepare('INSERT INTO formulir_jawaban_detail (jawaban_id, pertanyaan_id, nilai) VALUES (?, ?, ?)');
   for (const q of form.questions) {

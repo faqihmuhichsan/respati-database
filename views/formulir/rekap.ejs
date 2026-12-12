@@ -26,7 +26,7 @@
   <% } else { %>
     <div class="table-responsive">
       <table class="table table-sm">
-        <thead><tr><th>Waktu</th><th>Nama</th><th>Desa</th><th>Kelompok</th><% r.form.questions.forEach((q) => { %><th><%= q.label %></th><% }) %></tr></thead>
+        <thead><tr><th>Waktu</th><th>Nama</th><th>Desa</th><th>Kelompok</th><% r.form.questions.forEach((q) => { %><th><%= q.label %></th><% }) %><th>Balasan</th></tr></thead>
         <tbody>
         <% r.jawaban.forEach((j) => { %>
           <tr>
@@ -37,6 +37,7 @@
             <% r.form.questions.forEach((q) => { %>
               <td class="small"><%= (r.byJawaban[j.id] || {})[q.id] || '' %></td>
             <% }) %>
+            <td class="small"><%= j.balasan || '' %></td>
           </tr>
         <% }) %>
         </tbody>
