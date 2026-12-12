@@ -1,8 +1,14 @@
 <%- include('partials/head', { title }) %>
 
-<div class="mb-3">
-  <h1 class="h4 mb-0">Halo, <%= baris.nama %></h1>
-  <p class="small text-secondary mb-0">Ringkasan akun dan kehadiran Anda.</p>
+<div class="mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+  <div>
+    <h1 class="h4 mb-0">Halo, <%= baris.nama %></h1>
+    <p class="small text-secondary mb-0">Ringkasan akun dan kehadiran Anda.</p>
+  </div>
+  <div class="text-end">
+    <div class="small text-secondary">Waktu Indonesia (Purwokerto)</div>
+    <div class="fw-semibold" id="jam-purwokerto">--:--:--</div>
+  </div>
 </div>
 
 <% if (passwordBawaan) { %>
@@ -147,5 +153,56 @@
     </div>
   </div>
 </div>
+
+<div class="row g-3 mt-1">
+  <div class="col-12">
+    <div class="card kartu-panel">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h2 class="h6 mb-0">Acara terbuka</h2>
+          <a class="btn btn-sm btn-outline-secondary" href="/presensi/saya#izin-tidak-hadir">Kelola izin</a>
+        </div>
+        <% if (!acaraTerbuka || !acaraTerbuka.length) { %>
+          <p class="text-secondary small mb-0">Belum ada acara yang dibuka untuk wilayah Anda.</p>
+        <% } else { %>
+          <ul class="list-unstyled mb-0">
+            <% acaraTerbuka.forEach((a) => { %>
+              <% const lingkup = !a.desa ? 'Daerah' : (!a.kelompok ? ('Desa ' + a.desa) : ('Kelompok ' + a.kelompok)); %>
+              <li class="border-bottom py-2 small d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div>
+                  <div class="fw-semibold"><%= a.nama %></div>
+                  <div class="text-secondary"><%= new Date(a.tanggal + 'T00:00:00').toLocaleDateString('id-ID', { day:'numeric', month:'short', year:'numeric' }) %><% if (a.lokasi) { %> · <%= a.lokasi %><% } %> · <span class="badge text-bg-light"><%= lingkup %></span></div>
+                </div>
+                <div>
+                  <% if (a.presensi_id) { %>
+                    <span class="status-hadir"><i class="bi bi-check-circle-fill"></i> Hadir</span>
+                  <% } else if (a.izin_id) { %>
+                    <% if (a.izin_status === 'SAH') { %><span class="status-hadir"><i class="bi bi-check-circle-fill"></i> Izin disahkan</span>
+                    <% } else if (a.izin_status === 'TOLAK') { %><span class="status-tolak"><i class="bi bi-x-circle-fill"></i> Izin ditolak</span>
+                    <% } else { %><span class="status-menunggu"><i class="bi bi-hourglass-split"></i> Menunggu</span><% } %>
+                  <% } else { %>
+                    <a class="btn btn-sm btn-teal" href="/presensi/saya#izin-tidak-hadir"><i class="bi bi-send"></i> Ajukan izin</a>
+                  <% } %>
+                </div>
+              </li>
+            <% }) %>
+          </ul>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var el = document.getElementById('jam-purwokerto');
+    if (!el) return;
+    function tampil() {
+      el.textContent = new Date().toLocaleTimeString('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+    tampil();
+    setInterval(tampil, 1000);
+  })();
+</script>
 
 <%- include('partials/foot') %>

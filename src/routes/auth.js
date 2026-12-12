@@ -23,7 +23,7 @@ function noteFailure(email) {
 }
 
 function halamanAwal(user) {
-  return user && user.peran === 'GENERUS' ? '/presensi/saya' : '/dashboard';
+  return '/dashboard';
 }
 
 
