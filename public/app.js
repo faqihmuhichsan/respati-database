@@ -200,6 +200,31 @@
         tandaiSemua(wrap);
       });
     }
+    // Klik satu pesan: langsung ditandai sudah dibaca.
+    var list = wrap.querySelector('[data-lonceng-list]');
+    if (list) {
+      list.addEventListener('click', function (e) {
+        var item = e.target.closest ? e.target.closest('.lonceng-item') : null;
+        if (!item || !item.classList.contains('belum')) return;
+        var id = item.getAttribute('data-notif-id');
+        if (!id) return;
+        fetch('/api/notifikasi/baca', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'content-type': 'application/json', 'accept': 'application/json' },
+          body: JSON.stringify({ id: id })
+        })
+          .then(function (r) { return r && r.ok ? r.json() : null; })
+          .then(function (d) {
+            if (!d || !d.ok) return;
+            item.classList.remove('belum');
+            var tanda = item.querySelector('.lonceng-tanda');
+            if (tanda) tanda.remove();
+            muat(wrap);
+          })
+          .catch(function () {});
+      });
+    }
   });
 })();
 

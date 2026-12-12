@@ -39,12 +39,7 @@
     <a class="<%= halamanKaki === '/presensi/pindai' ? 'aktif' : '' %>" href="/presensi/pindai">
       <i class="bi bi-qr-code-scan"></i><span>Pindai QR</span>
     </a>
-    <a href="/generus/<%= currentUser.generusId || currentUser.username %>/kartu" target="_blank" rel="noopener">
-      <i class="bi bi-person-vcard"></i><span>Kartu</span>
-    </a>
-    <a class="<%= halamanKaki === '/akun/password' ? 'aktif' : '' %>" href="/akun/password">
-      <i class="bi bi-key"></i><span>Password</span>
-    </a>
+
   <% } %>
 </nav>
 
@@ -95,7 +90,7 @@
   }
 </script>
 <div class="alert-container" id="alert-container" aria-live="polite"></div>
-<script src="/app.js?v=9"></script>
+<script src="/app.js?v=10"></script>
 <script>
   // Foto yang gagal dimuat diganti inisial nama.
   document.querySelectorAll('img.foto-bulat, img.foto-besar, img.foto-profil').forEach(function (img) {

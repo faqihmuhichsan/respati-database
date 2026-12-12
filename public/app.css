@@ -1534,3 +1534,6 @@ body[data-peran="GENERUS"] .sidebar#drawer-generus{width:264px}
   body[data-peran="GENERUS"] .notice-password .btn-amber{width:100%;min-height:44px;justify-content:center}
   body[data-peran="GENERUS"] .notice-password .btn-amber span{display:inline}
 }
+/* Lonceng: tombol tandai semua dibuat kecil, dan isian izin memakai ukuran huruf normal. */
+body[data-peran="GENERUS"] .lonceng-tandai-semua{width:auto!important;margin:6px 0 0 auto;padding:4px 10px;min-height:32px;font-size:12px;border-radius:10px}
+body[data-peran="GENERUS"] .izin-form input{font-size:15px}
