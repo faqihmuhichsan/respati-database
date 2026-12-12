@@ -33,6 +33,9 @@
       </a>
     <% } %>
   <% } else { %>
+    <a class="<%= aktifDashboard ? 'aktif' : '' %>" href="/dashboard">
+      <i class="bi bi-grid-1x2"></i><span>Dashboard</span>
+    </a>
     <a class="<%= halamanKaki === '/presensi/saya' ? 'aktif' : '' %>" href="/presensi/saya">
       <i class="bi bi-qr-code"></i><span>Presensi</span>
     </a>
