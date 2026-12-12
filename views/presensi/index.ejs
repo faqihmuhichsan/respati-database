@@ -37,25 +37,25 @@
           <% if (currentUser.peran === roles.ADMIN_DESA) { %>Acara ini hanya untuk generus Desa <%= currentUser.desa %>. Admin lain tidak bisa mengubahnya.<% } %>
           <% if (currentUser.peran === roles.ADMIN_KELOMPOK) { %>Acara ini hanya untuk generus Kelompok <%= currentUser.kelompok %>, Desa <%= currentUser.desa %>. Admin lain tidak bisa mengubahnya.<% } %>
         </p>
-        <form method="post" action="/presensi/acara" class="row g-2 align-items-end">
-          <div class="col-12 col-md-4">
+        <form method="post" action="/presensi/acara" class="d-flex flex-column gap-2">
+          <div>
             <label class="form-label small" for="nama">Nama acara</label>
             <input class="form-control" id="nama" name="nama" maxlength="100" placeholder="Contoh: Pengajian Rutin" required>
           </div>
-          <div class="col-6 col-md-2">
+          <div>
             <label class="form-label small" for="tanggal">Tanggal</label>
             <input class="form-control" id="tanggal" name="tanggal" type="date" value="<%= hariIni %>" required>
           </div>
-          <div class="col-6 col-md-2">
+          <div>
             <label class="form-label small" for="jamMulai">Jam mulai</label>
             <input class="form-control" id="jamMulai" name="jamMulai" type="time" step="60">
             <div class="form-text">Opsional, untuk pengingat 1 jam sebelum acara.</div>
           </div>
-          <div class="col-12 col-md-2">
+          <div>
             <label class="form-label small" for="lokasi">Lokasi</label>
             <input class="form-control" id="lokasi" name="lokasi" maxlength="100" placeholder="Opsional">
           </div>
-          <div class="col-12 col-md-2">
+          <div>
             <button class="btn btn-teal w-100" type="submit">Simpan</button>
           </div>
         </form>

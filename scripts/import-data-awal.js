@@ -47,6 +47,8 @@ function syncReference(db) {
     const desa = [...new Set(pairs.map((p) => p.desa))];
     desa.forEach((nama, i) => insertDesa.run(nama, i + 1));
     pairs.forEach((p, i) => insertKel.run(p.kelompok, p.desa, i + 1));
+    // Kelompok tambahan yang belum punya data generus: tetap tampil di pilihan.
+    insertKel.run('Sumampir 2', 'Utara', pairs.length + 1);
   });
   tx();
   console.log(`Referensi disamakan: ${new Set(pairs.map((p) => p.desa)).size} desa, ${pairs.length} kelompok.`);

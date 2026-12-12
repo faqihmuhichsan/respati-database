@@ -219,6 +219,12 @@ function migrate(database) {
     database.exec('ALTER TABLE acara ADD COLUMN kelompok TEXT');
   }
 
+  // Migrasi kelompok Sumampir -> Sumampir 1 + Sumampir 2.
+  database.exec("UPDATE generus SET kelompok = 'Sumampir 1' WHERE kelompok = 'Sumampir'");
+  database.exec("UPDATE pengguna SET kelompok = 'Sumampir 1' WHERE kelompok = 'Sumampir'");
+  database.exec("UPDATE referensi SET nilai = 'Sumampir 1' WHERE kategori = 'KELOMPOK' AND nilai = 'Sumampir'");
+  database.exec("INSERT OR IGNORE INTO referensi (kategori, nilai, parent, urutan, aktif) VALUES ('KELOMPOK', 'Sumampir 2', 'Utara', 999, 1)");
+
   // Setiap generus butuh token QR tetap untuk presensi.
   const tanpaToken = database.prepare("SELECT id FROM generus WHERE COALESCE(qr_token, '') = ''").all();
   if (tanpaToken.length) {
