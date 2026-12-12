@@ -27,9 +27,6 @@
     <a class="<%= aktifPresensi ? 'aktif' : '' %>" href="/presensi">
       <i class="bi bi-qr-code-scan"></i><span>Presensi</span>
     </a>
-    <a class="<%= halamanKaki.indexOf('/formulir') === 0 ? 'aktif' : '' %>" href="/formulir">
-      <i class="bi bi-ui-checks"></i><span>Formulir</span>
-    </a>
     <% if (currentUser && currentUser.peran === roles.SUPER_ADMIN) { %>
       <a class="<%= aktifPengguna ? 'aktif' : '' %>" href="/pengguna">
         <i class="bi bi-person-gear"></i><span>Pengguna</span>
@@ -44,9 +41,6 @@
     </a>
     <a class="<%= halamanKaki === '/presensi/pindai' ? 'aktif' : '' %>" href="/presensi/pindai">
       <i class="bi bi-qr-code-scan"></i><span>Pindai QR</span>
-    </a>
-    <a class="<%= halamanKaki.indexOf('/formulir') === 0 ? 'aktif' : '' %>" href="/formulir/saya">
-      <i class="bi bi-ui-checks"></i><span>Formulir</span>
     </a>
 
   <% } %>
