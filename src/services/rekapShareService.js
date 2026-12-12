@@ -175,12 +175,33 @@ function teksAcaraWa(user, data) {
   if (a.lokasi) baris.push(`Lokasi: ${a.lokasi}`);
   baris.push(`Lingkup: ${labelLingkup(user)}`);
   baris.push('');
+  // Orang dengan izin sah tidak dihitung lagi sebagai belum hadir.
+  const idIzinSah = new Set(data.izin.filter((z) => z.status === 'SAH').map((z) => z.generus_id));
+  const belum = data.belum.filter((b) => !idIzinSah.has(b.id));
+  const total = data.hadir.length + idIzinSah.size + belum.length;
+  const persen = total ? Math.round((data.hadir.length / total) * 100) : 0;
   baris.push('*RINGKASAN*');
   baris.push(`Hadir: ${angka(data.hadir.length)} orang`);
-  baris.push(`Izin: ${angka(data.izinSah)} orang`);
-  baris.push(`Belum hadir: ${angka(data.belum.length)} orang`);
-  baris.push(`Kehadiran: ${data.persen}% (${angka(data.hadir.length)} dari ${angka(data.totalAktif)} generus)`);
-  if (data.izinMenunggu) baris.push(`Izin menunggu pengesahan: ${angka(data.izinMenunggu)}`);
+  baris.push(`Izin sah: ${angka(idIzinSah.size)} orang`);
+  baris.push(`Izin menunggu: ${angka(data.izinMenunggu)} orang`);
+  baris.push(`Belum hadir: ${angka(belum.length)} orang`);
+  baris.push(`Kehadiran: ${persen}% (${angka(data.hadir.length)} dari ${angka(total)} generus)`);
+  baris.push('');
+  baris.push('*REKAP JENIS KELAMIN*');
+  const perJk = ['Laki-Laki', 'Perempuan'].map((jk) => {
+    const hadirJk = data.hadir.filter((h) => h.jenis_kelamin === jk).length;
+    const izinJk = data.izin.filter((z) => z.status === 'SAH' && z.jenis_kelamin === jk).length;
+    const belumJk = belum.filter((b) => b.jenis_kelamin === jk).length;
+    return { label: jk === 'Laki-Laki' ? 'Laki-laki' : jk, hadir: hadirJk, izin: izinJk, belum: belumJk, total: hadirJk + izinJk + belumJk };
+  });
+  const totalJk = perJk.reduce(
+    (t, r) => ({ hadir: t.hadir + r.hadir, izin: t.izin + r.izin, belum: t.belum + r.belum, total: t.total + r.total }),
+    { hadir: 0, izin: 0, belum: 0, total: 0 }
+  );
+  const barisJk = (label, r) =>
+    `- ${label}: hadir ${angka(r.hadir)} · izin sah ${angka(r.izin)} · belum ${angka(r.belum)} · total ${angka(r.total)}`;
+  perJk.forEach((r) => baris.push(barisJk(r.label, r)));
+  baris.push(barisJk('Total', totalJk));
   baris.push('');
   baris.push(`*YANG HADIR (${angka(data.hadir.length)})*`);
   if (!data.hadir.length) {
@@ -208,11 +229,11 @@ function teksAcaraWa(user, data) {
     }
   }
   baris.push('');
-  baris.push(`*BELUM HADIR (${angka(data.belum.length)})*`);
-  if (!data.belum.length) {
-    baris.push('- Semua sudah hadir.');
+  baris.push(`*BELUM HADIR (${angka(belum.length)})*`);
+  if (!belum.length) {
+    baris.push('- Semua sudah hadir atau berizin.');
   } else {
-    for (const grup of grupWilayah(data.belum)) {
+    for (const grup of grupWilayah(belum)) {
       baris.push(`*${grup.label}*`);
       for (const b of grup.rows) {
         baris.push(`- ${b.nama} (${b.id})`);

@@ -288,7 +288,7 @@ function daftarIzin(acaraId, user) {
   return db
     .prepare(
       `SELECT i.id, i.alasan, i.status, i.waktu, i.diverifikasi_oleh, i.diverifikasi_pada,
-              g.id AS generus_id, g.nama, g.desa, g.kelompok, g.kelas
+              g.id AS generus_id, g.nama, g.desa, g.kelompok, g.kelas, g.jenis_kelamin
        FROM izin i JOIN generus g ON g.id = i.generus_id
        WHERE i.acara_id = ? AND g.id IN (SELECT id FROM generus WHERE ${scope.clause})
        ORDER BY (i.status = 'MENUNGGU') DESC, g.nama ASC`
@@ -386,7 +386,7 @@ function rekapAcara(acaraId, user) {
   const scope = gabungSyarat(scopeGenerusWhere(user), syaratGenerusAcara(acara));
   const hadir = db
     .prepare(
-      `SELECT p.waktu, p.metode, p.dicatat_oleh, g.id, g.nama, g.desa, g.kelompok, g.kelas
+      `SELECT p.waktu, p.metode, p.dicatat_oleh, g.id, g.nama, g.desa, g.kelompok, g.kelas, g.jenis_kelamin
        FROM presensi p JOIN generus g ON g.id = p.generus_id
        WHERE p.acara_id = ? AND g.id IN (SELECT id FROM generus WHERE ${scope.clause})
        ORDER BY p.waktu ASC, g.nama ASC`
@@ -394,7 +394,7 @@ function rekapAcara(acaraId, user) {
     .all(acara.id, ...scope.params);
   const belum = db
     .prepare(
-      `SELECT g.id, g.nama, g.desa, g.kelompok, g.kelas
+      `SELECT g.id, g.nama, g.desa, g.kelompok, g.kelas, g.jenis_kelamin
        FROM generus g
        WHERE g.aktif = 1 AND g.id NOT IN (SELECT generus_id FROM presensi WHERE acara_id = ?)
          AND g.id IN (SELECT id FROM generus WHERE ${scope.clause})
