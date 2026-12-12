@@ -1,31 +1,44 @@
 const express = require('express');
 const { CONFIG } = require('../config');
 const { getDashboard } = require('../services/dashboardService');
+const { findRow } = require('../services/generusService');
+const {
+  qrDataUrl,
+  kodeGenerus,
+  riwayatGenerus,
+  acaraTerbukaUntuk,
+  pengingatAcara,
+} = require('../services/presensiService');
+const { masihPasswordBawaan } = require('../services/authService');
 
 const router = express.Router();
 
-router.get('/dashboard', (req, res) => {
+router.get('/dashboard', async (req, res, next) => {
   if (!res.locals.currentUser) return res.redirect('/login');
   if (res.locals.currentUser.peran === CONFIG.ROLES.GENERUS) {
-    return res.redirect('/presensi/saya');
-  }
-  if (false) {
-    const db = require('../db').getDb();
-    const baris = db.prepare('SELECT id, nama, foto_path, foto_id FROM generus WHERE id = ?').get(res.locals.currentUser.generusId);
-    const foto = baris && (baris.foto_path || baris.foto_id)
-      ? (baris.foto_path ? `/foto/${encodeURIComponent(baris.foto_path)}` : `/foto-drive/${encodeURIComponent(baris.foto_id)}`)
-      : '';
-    return res.render('dashboard', {
-      title: 'Dashboard',
-      data: { cepat: true },
-      cepat: {
-        profil: { url: '/presensi/saya', label: 'Kartu Profil', icon: 'person-badge', foto },
-        pindai: { url: '/presensi/pindai', label: 'Pindai QR Acara', icon: 'qr-code-scan' },
-        password: { url: '/akun/password', label: 'Ganti Password', icon: 'key' },
-      },
-      nama: baris ? baris.nama : '',
-      id: baris ? baris.id : '',
-    });
+    try {
+      const row = findRow(res.locals.currentUser.generusId);
+      const qr = await qrDataUrl(kodeGenerus(row), 320);
+      const akun = require('../db')
+        .getDb()
+        .prepare('SELECT id, generus_id, password_hash, password_bawaan FROM pengguna WHERE id = ?')
+        .get(res.locals.currentUser.id);
+      const passwordBawaan = akun ? await masihPasswordBawaan(akun) : false;
+      const riwayat = riwayatGenerus(row.id);
+      const acaraTerbuka = acaraTerbukaUntuk(row.id);
+      const pengingat = pengingatAcara(row.id);
+      return res.render('dashboard-generus', {
+        title: 'Dashboard',
+        baris: row,
+        qr,
+        riwayat,
+        acaraTerbuka,
+        pengingat,
+        passwordBawaan,
+      });
+    } catch (err) {
+      return next(err);
+    }
   }
   return res.render('dashboard', { title: 'Dashboard', data: getDashboard(res.locals.currentUser) });
 });

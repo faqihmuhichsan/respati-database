@@ -1,0 +1,151 @@
+<%- include('partials/head', { title }) %>
+
+<div class="mb-3">
+  <h1 class="h4 mb-0">Halo, <%= baris.nama %></h1>
+  <p class="small text-secondary mb-0">Ringkasan akun dan kehadiran Anda.</p>
+</div>
+
+<% if (passwordBawaan) { %>
+  <div class="notice-password mb-3">
+    <i class="bi bi-exclamation-triangle-fill"></i>
+    <div class="notice-password-teks">
+      <strong>Password Anda masih password awal.</strong>
+      <span>Ganti password supaya akun lebih aman.</span>
+    </div>
+    <a class="btn-amber" href="/akun/password"><i class="bi bi-key"></i><span>Ganti sekarang</span></a>
+  </div>
+<% } %>
+
+<%
+  const fotoUrl = baris.foto_path ? ('/foto/' + encodeURIComponent(baris.foto_path)) : (baris.foto_id ? ('/foto-drive/' + encodeURIComponent(baris.foto_id)) : '');
+  const totalHadir = riwayat.length;
+  const izinMenunggu = (acaraTerbuka || []).filter((a) => a.izin_status === 'MENUNGGU').length;
+  const acaraTerdekat = (pengingat && pengingat.length) ? pengingat[0] : null;
+%>
+
+<div class="row g-3 mb-3">
+  <div class="col-6 col-lg-3">
+    <div class="card kartu-panel stat-card h-100">
+      <div class="card-body">
+        <div class="stat-top">
+          <span class="stat-label">Kehadiran</span>
+          <span class="stat-icon"><i class="bi bi-calendar2-check"></i></span>
+        </div>
+        <div class="angka"><%= totalHadir %></div>
+        <span class="small text-secondary">acara yang sudah dihadiri</span>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card kartu-panel stat-card h-100">
+      <div class="card-body">
+        <div class="stat-top">
+          <span class="stat-label">Acara terbuka</span>
+          <span class="stat-icon"><i class="bi bi-calendar-event"></i></span>
+        </div>
+        <div class="angka"><%= (acaraTerbuka || []).length %></div>
+        <span class="small text-secondary">bisa diajukan izin</span>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card kartu-panel stat-card h-100">
+      <div class="card-body">
+        <div class="stat-top">
+          <span class="stat-label">Izin menunggu</span>
+          <span class="stat-icon"><i class="bi bi-hourglass-split"></i></span>
+        </div>
+        <div class="angka"><%= izinMenunggu %></div>
+        <span class="small text-secondary">belum disahkan</span>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <a class="card kartu-panel stat-card stat-link h-100" href="/presensi/saya">
+      <div class="card-body">
+        <div class="stat-top">
+          <span class="stat-label">QR pribadi</span>
+          <span class="stat-icon"><i class="bi bi-qr-code"></i></span>
+        </div>
+        <div class="angka small">Buka</div>
+        <span class="stat-aksi">Lihat kartu presensi <i class="bi bi-arrow-right"></i></span>
+      </div>
+    </a>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-12 col-lg-4">
+    <div class="card kartu-panel h-100">
+      <div class="card-body">
+        <h2 class="h6 mb-2">Profil</h2>
+        <div class="d-flex align-items-center gap-3 mb-3">
+          <% if (fotoUrl) { %>
+            <img class="foto-bulat" src="<%= fotoUrl %>" alt="Foto <%= baris.nama %>" width="56" height="56">
+          <% } else { %>
+            <div class="foto-bulat inisial"><%= String(baris.nama || '?').slice(0,1).toUpperCase() %></div>
+          <% } %>
+          <div>
+            <div class="fw-semibold"><%= baris.nama %></div>
+            <div class="small text-secondary"><%= baris.id %></div>
+          </div>
+        </div>
+        <ul class="list-unstyled small mb-0">
+          <li class="py-1 border-bottom">Desa: <strong><%= baris.desa || '—' %></strong></li>
+          <li class="py-1 border-bottom">Kelompok: <strong><%= baris.kelompok || '—' %></strong></li>
+          <li class="py-1 border-bottom">Kelas: <strong><%= baris.kelas || '—' %></strong></li>
+          <li class="py-1">Status: <strong><%= baris.status || '—' %></strong></li>
+        </ul>
+        <a class="btn btn-outline-secondary btn-sm mt-3 w-100" href="/generus/<%= encodeURIComponent(baris.id) %>/kartu" target="_blank" rel="noopener">
+          <i class="bi bi-person-vcard"></i> Kartu Tanda Generus
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-4">
+    <div class="card kartu-panel h-100">
+      <div class="card-body">
+        <h2 class="h6 mb-2">Aksi cepat</h2>
+        <div class="d-grid gap-2">
+          <a class="btn btn-teal btn-sm" href="/presensi/saya"><i class="bi bi-qr-code"></i> QR pribadi</a>
+          <a class="btn btn-outline-secondary btn-sm" href="/presensi/pindai"><i class="bi bi-qr-code-scan"></i> Pindai QR acara</a>
+          <a class="btn btn-outline-secondary btn-sm" href="/presensi/saya#izin-tidak-hadir"><i class="bi bi-calendar-x"></i> Izin tidak hadir</a>
+          <a class="btn btn-outline-secondary btn-sm" href="/akun/password"><i class="bi bi-key"></i> Ganti password</a>
+        </div>
+        <% if (acaraTerdekat) { %>
+          <div class="mt-3 p-2 rounded" style="background:#f4faf6">
+            <div class="small text-secondary">Acara terdekat</div>
+            <div class="fw-semibold small"><%= acaraTerdekat.nama %></div>
+            <div class="small text-secondary"><%= new Date(acaraTerdekat.tanggal + 'T00:00:00').toLocaleDateString('id-ID', { day:'numeric', month:'long', year:'numeric' }) %></div>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-4">
+    <div class="card kartu-panel h-100">
+      <div class="card-body">
+        <h2 class="h6 mb-2">Kehadiran terbaru</h2>
+        <% if (!riwayat.length) { %>
+          <p class="text-secondary small mb-0">Belum ada kehadiran tercatat.</p>
+        <% } else { %>
+          <ul class="list-unstyled mb-0">
+            <% riwayat.slice(0, 5).forEach((r) => { %>
+              <li class="border-bottom py-2 small">
+                <div class="fw-semibold"><%= r.nama %></div>
+                <div class="text-secondary"><%= new Date(r.tanggal + 'T00:00:00').toLocaleDateString('id-ID', { day:'numeric', month:'short', year:'numeric' }) %><% if (r.lokasi) { %> · <%= r.lokasi %><% } %></div>
+              </li>
+            <% }) %>
+          </ul>
+          <% if (riwayat.length > 5) { %>
+            <div class="small text-secondary mt-2">Tampil 5 dari <%= riwayat.length %>. Buka Presensi Saya untuk semua riwayat.</div>
+          <% } %>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/foot') %>
