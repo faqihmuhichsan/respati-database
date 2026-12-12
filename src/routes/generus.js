@@ -250,19 +250,22 @@ router.post('/bidang/:id/hapus', requireAuth, requireRole(CONFIG.ROLES.SUPER_ADM
   return res.redirect('/generus/bidang');
 });
 
-// Pengelolaan field bawaan formulir dipindah ke /formulir/field.
+// Pengelolaan field bawaan data generus (super admin).
 router.get('/field', requireAuth, requireRole(CONFIG.ROLES.SUPER_ADMIN), (req, res) => {
-  return res.redirect('/formulir/field');
+  return res.render('generus/field', {
+    title: 'Field Data Generus',
+    daftar: fieldForm.listFieldForm(),
+  });
 });
 
 router.post('/field/simpan', requireAuth, requireRole(CONFIG.ROLES.SUPER_ADMIN), (req, res, next) => {
   try {
     fieldForm.saveField(res.locals.currentUser, req.body);
-    setFlash(req, 'success', 'Field formulir disimpan.');
+    setFlash(req, 'success', 'Field data generus disimpan.');
   } catch (err) {
     setFlash(req, 'danger', err.message);
   }
-  return res.redirect('/formulir/field');
+  return res.redirect('/generus/field');
 });
 
 // Pengelolaan opsi pilihan (referensi) dropdown formulir.

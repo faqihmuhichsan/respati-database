@@ -44,6 +44,9 @@
     <a class="btn btn-outline-secondary btn-sm" href="/generus/akun-wa">
       <i class="bi bi-whatsapp"></i> Akun WhatsApp
     </a>
+    <% if (currentUser && currentUser.peran === roles.SUPER_ADMIN) { %>
+      <a class="btn btn-outline-secondary btn-sm" href="/generus/field"><i class="bi bi-ui-checks"></i> Field data generus</a>
+    <% } %>
     <% if (hasil.bolehUbah) { %>
     <% } %>
     <% if (hasil.bolehUbah) { %>

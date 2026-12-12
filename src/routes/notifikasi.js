@@ -1,7 +1,8 @@
 const express = require('express');
 const { getDb } = require('../db');
 const { CONFIG } = require('../config');
-const { requireAuth } = require('../middleware/auth');
+const { requireAuth, requireManageData } = require('../middleware/auth');
+const { scopeGenerusWhere } = require('../services/authService');
 
 const router = express.Router();
 
@@ -61,12 +62,11 @@ router.post('/semua-baca', requireAuth, express.json({ limit: '16kb' }), (req, r
   return res.json({ ok: true, diubah: diubah.changes });
 });
 
-router.post('/reset', requireAuth, express.json({ limit: '16kb' }), (req, res) => {
-  const user = pastikanGenerus(req, res);
-  if (!user) return res.status(403).json({ ok: false, message: 'Halaman ini hanya untuk generus.' });
-
+router.post('/reset', requireAuth, requireManageData, express.json({ limit: '16kb' }), (req, res) => {
+  const user = res.locals.currentUser;
   const db = getDb();
-  const dihapus = db.prepare('DELETE FROM notifikasi WHERE generus_id = ?').run(user.generusId);
+  const scope = scopeGenerusWhere(user);
+  const dihapus = db.prepare(`DELETE FROM notifikasi WHERE generus_id IN (SELECT id FROM generus WHERE aktif = 1 AND ${scope.clause})`).run(...scope.params);
   return res.json({ ok: true, dihapus: dihapus.changes });
 });
 
