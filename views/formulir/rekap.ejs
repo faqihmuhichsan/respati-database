@@ -1,0 +1,67 @@
+<%- include('../partials/head', { title }) %>
+<h1 class="h4 mb-2"><%= r.form.judul %></h1>
+<p class="text-secondary small">Jumlah jawaban: <strong><%= r.jawaban.length %></strong></p>
+
+<% r.form.questions.forEach((q) => { %>
+  <% if (q.tipe === 'pilihan') { %>
+    <div class="card kartu-panel mb-3"><div class="card-body">
+      <h2 class="h6 mb-2"><%= q.label %></h2>
+      <div class="grafik"><canvas id="grafik-q-<%= q.id %>"></canvas></div>
+      <ul class="rincian-angka mt-2">
+        <% const c = r.counts[q.id] || {}; %>
+        <% Object.entries(c).forEach(([k,v]) => { %>
+          <li><span class="rincian-nama"><%= k %></span><span class="rincian-jumlah"><%= v %></span></li>
+        <% }) %>
+      </ul>
+    </div></div>
+  <% } %>
+<% }) %>
+
+<%- include('../partials/kotak-bagikan', { teks }) %>
+
+<div class="card kartu-panel"><div class="card-body">
+  <h2 class="h6 mb-2">Daftar jawaban</h2>
+  <% if (!r.jawaban.length) { %>
+    <p class="text-secondary small">Belum ada jawaban.</p>
+  <% } else { %>
+    <div class="table-responsive">
+      <table class="table table-sm">
+        <thead><tr><th>Waktu</th><th>Nama</th><th>Desa</th><th>Kelompok</th><% r.form.questions.forEach((q) => { %><th><%= q.label %></th><% }) %></tr></thead>
+        <tbody>
+        <% r.jawaban.forEach((j) => { %>
+          <tr>
+            <td class="small"><%= new Date(j.waktu).toLocaleString('id-ID') %></td>
+            <td><%= j.nama %></td>
+            <td><%= j.desa || '' %></td>
+            <td><%= j.kelompok || '' %></td>
+            <% r.form.questions.forEach((q) => { %>
+              <td class="small"><%= (r.byJawaban[j.id] || {})[q.id] || '' %></td>
+            <% }) %>
+          </tr>
+        <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  const WARNA = ['#0f766e', '#14b8a6', '#5eead4', '#0ea5e9', '#6366f1', '#f59e0b', '#ef4444', '#84cc16'];
+  <% r.form.questions.forEach((q) => { %>
+    <% if (q.tipe === 'pilihan') { %>
+      (function () {
+        const el = document.getElementById('grafik-q-<%= q.id %>');
+        if (!el || typeof Chart === 'undefined') return;
+        const data = <%- JSON.stringify(Object.entries(r.counts[q.id] || {}).map(([label, jumlah]) => ({ label, jumlah }))) %>;
+        new Chart(el, {
+          type: 'bar',
+          data: { labels: data.map((x) => x.label), datasets: [{ data: data.map((x) => x.jumlah), backgroundColor: data.map((_, i) => WARNA[i % WARNA.length]), borderWidth: 0, borderRadius: 6 }] },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+        });
+      })();
+    <% } %>
+  <% }) %>
+</script>
+<a class="btn btn-outline-secondary mt-3" href="/formulir/<%= r.form.id %>">Kembali</a>
+<%- include('../partials/foot') %>

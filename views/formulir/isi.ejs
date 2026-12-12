@@ -1,0 +1,30 @@
+<%- include('../partials/head', { title }) %>
+<h1 class="h4 mb-2"><%= form.judul %></h1>
+<p class="text-secondary small"><%= form.deskripsi || '' %></p>
+<% if (sudah) { %>
+  <div class="alert alert-success">Anda sudah mengisi formulir ini. Terima kasih.</div>
+  <a class="btn btn-outline-secondary" href="/dashboard">Kembali</a>
+<% } else { %>
+  <form method="post" action="/formulir/<%= form.id %>/isi" class="card kartu-panel"><div class="card-body">
+    <% form.questions.forEach((q) => { %>
+      <div class="mb-3">
+        <label class="form-label"><%= q.label %><% if (q.wajib) { %> <span class="text-danger">*</span><% } %></label>
+        <% if (q.tipe === 'pilihan') { %>
+          <select class="form-select" name="<%= q.id %>" <%= q.wajib ? 'required' : '' %>>
+            <option value="">Pilih</option>
+            <% String(q.opsi || '').split(',').map((x) => x.trim()).filter(Boolean).forEach((o) => { %>
+              <option value="<%= o %>"><%= o %></option>
+            <% }) %>
+          </select>
+        <% } else if (q.tipe === 'angka') { %>
+          <input class="form-control" type="number" name="<%= q.id %>" <%= q.wajib ? 'required' : '' %>>
+        <% } else { %>
+          <textarea class="form-control" name="<%= q.id %>" rows="3" <%= q.wajib ? 'required' : '' %>></textarea>
+        <% } %>
+      </div>
+    <% }) %>
+    <button class="btn btn-teal" type="submit">Kirim</button>
+    <a class="btn btn-outline-secondary" href="/dashboard">Batal</a>
+  </div></form>
+<% } %>
+<%- include('../partials/foot') %>

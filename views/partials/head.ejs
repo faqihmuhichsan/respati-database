@@ -127,6 +127,9 @@
       <a class="nav-item <%= diPresensi ? 'aktif' : '' %>" href="/presensi">
         <i class="bi bi-qr-code-scan"></i> Presensi Acara
       </a>
+      <a class="nav-item <%= (halaman.indexOf('/formulir') === 0) ? 'aktif' : '' %>" href="/formulir">
+        <i class="bi bi-ui-checks"></i> Formulir
+      </a>
       <% if (currentUser && currentUser.peran === roles.SUPER_ADMIN) { %>
         <a class="nav-item <%= diPengguna ? 'aktif' : '' %>" href="/pengguna">
           <i class="bi bi-person-gear"></i> Kelola Pengguna

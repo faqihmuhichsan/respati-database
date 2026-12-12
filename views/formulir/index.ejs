@@ -1,0 +1,26 @@
+<%- include('../partials/head', { title }) %>
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">Formulir</h1>
+  <a class="btn btn-teal btn-sm" href="/formulir/baru"><i class="bi bi-plus"></i> Buat formulir</a>
+</div>
+<% if (!daftar || !daftar.length) { %>
+  <div class="alert alert-secondary">Belum ada formulir.</div>
+<% } else { %>
+  <div class="card kartu-panel"><div class="card-body p-0">
+    <table class="table table-sm mb-0">
+      <thead><tr><th>Judul</th><th>Jenis</th><th>Cakupan</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+      <% daftar.forEach((f) => { %>
+        <tr>
+          <td><a href="/formulir/<%= f.id %>"><%= f.judul %></a></td>
+          <td><%= f.jenis %></td>
+          <td><%= f.desa || 'Daerah' %><% if (f.kelompok) { %> / <%= f.kelompok %><% } %></td>
+          <td><span class="badge <%= f.aktif ? 'text-bg-success' : 'text-bg-secondary' %>"><%= f.aktif ? 'Aktif' : 'Nonaktif' %></span></td>
+          <td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="/formulir/<%= f.id %>">Kelola</a></td>
+        </tr>
+      <% }) %>
+      </tbody>
+    </table>
+  </div></div>
+<% } %>
+<%- include('../partials/foot') %>

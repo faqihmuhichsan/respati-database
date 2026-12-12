@@ -284,6 +284,48 @@ function migrate(database) {
     tx();
   }
 
+  // Formulir aspirasi/data untuk admin: tabel formulir dan pertanyaan.
+  database.exec(`
+    CREATE TABLE IF NOT EXISTS formulir (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      judul TEXT NOT NULL,
+      deskripsi TEXT,
+      jenis TEXT NOT NULL DEFAULT 'aspirasi',
+      desa TEXT,
+      kelompok TEXT,
+      pembuat_id INTEGER,
+      aktif INTEGER NOT NULL DEFAULT 1,
+      waktu_buat TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS formulir_pertanyaan (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      formulir_id INTEGER NOT NULL,
+      label TEXT NOT NULL,
+      tipe TEXT NOT NULL DEFAULT 'teks',
+      opsi TEXT,
+      wajib INTEGER NOT NULL DEFAULT 0,
+      urutan INTEGER NOT NULL DEFAULT 0,
+      FOREIGN KEY (formulir_id) REFERENCES formulir(id) ON DELETE CASCADE
+    );
+    CREATE TABLE IF NOT EXISTS formulir_jawaban (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      formulir_id INTEGER NOT NULL,
+      generus_id TEXT NOT NULL,
+      waktu TEXT NOT NULL,
+      FOREIGN KEY (formulir_id) REFERENCES formulir(id) ON DELETE CASCADE,
+      FOREIGN KEY (generus_id) REFERENCES generus(id) ON DELETE CASCADE
+    );
+    CREATE TABLE IF NOT EXISTS formulir_jawaban_detail (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      jawaban_id INTEGER NOT NULL,
+      pertanyaan_id INTEGER NOT NULL,
+      nilai TEXT,
+      FOREIGN KEY (jawaban_id) REFERENCES formulir_jawaban(id) ON DELETE CASCADE,
+      FOREIGN KEY (pertanyaan_id) REFERENCES formulir_pertanyaan(id) ON DELETE CASCADE
+    );
+    CREATE INDEX IF NOT EXISTS idx_formulir_jawaban_form ON formulir_jawaban(formulir_id);
+  `);
+
   // Setiap generus butuh token QR tetap untuk presensi.
   const tanpaToken = database.prepare("SELECT id FROM generus WHERE COALESCE(qr_token, '') = ''").all();
   if (tanpaToken.length) {

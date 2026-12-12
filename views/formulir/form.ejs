@@ -1,0 +1,34 @@
+<%- include('../partials/head', { title }) %>
+<h1 class="h4 mb-3">Buat Formulir</h1>
+<form method="post" action="/formulir" class="card kartu-panel"><div class="card-body">
+  <div class="mb-3">
+    <label class="form-label">Judul</label>
+    <input class="form-control" name="judul" required>
+  </div>
+  <div class="mb-3">
+    <label class="form-label">Deskripsi</label>
+    <textarea class="form-control" name="deskripsi" rows="3"></textarea>
+  </div>
+  <div class="mb-3">
+    <label class="form-label">Jenis</label>
+    <select class="form-select" name="jenis">
+      <option value="aspirasi">Aspirasi / Masukan</option>
+      <option value="data">Pengumpulan Data</option>
+    </select>
+  </div>
+  <% if (currentUser && currentUser.peran === 'SUPER_ADMIN') { %>
+  <div class="row g-2 mb-3">
+    <div class="col">
+      <label class="form-label">Desa (kosong = semua)</label>
+      <input class="form-control" name="desa">
+    </div>
+    <div class="col">
+      <label class="form-label">Kelompok (kosong = semua)</label>
+      <input class="form-control" name="kelompok">
+    </div>
+  </div>
+  <% } %>
+  <button class="btn btn-teal" type="submit">Simpan</button>
+  <a class="btn btn-outline-secondary" href="/formulir">Batal</a>
+</div></form>
+<%- include('../partials/foot') %>
