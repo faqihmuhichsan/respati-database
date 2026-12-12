@@ -96,10 +96,12 @@ router.post('/login', async (req, res, next) => {
     };
 
     // Tambah atau perbarui akun di browser ini. Akun lain tidak terpengaruh.
+    // Simpan hanya id dan sidik password supaya cookie sesi tetap kecil.
+    const ringkas = { id: account.id, fp: account.fp };
     const accounts = Array.isArray(req.session.accounts) ? req.session.accounts.slice() : [];
     const index = accounts.findIndex((a) => a.id === account.id);
-    if (index >= 0) accounts[index] = account;
-    else accounts.push(account);
+    if (index >= 0) accounts[index] = ringkas;
+    else accounts.push(ringkas);
     req.session.accounts = accounts;
     req.session.activeId = account.id;
     delete req.session.user;

@@ -3,7 +3,7 @@
  * Hanya menyimpan berkas tampilan (CSS, JS, logo, ikon). Data presensi dan
  * halaman login tidak disimpan, supaya isi layar selalu baru dan aman.
  */
-const CACHE = 'respati-tampilan-v43';
+const CACHE = 'respati-tampilan-__APP_VERSION__';
 const ASET = ['/app.css', '/app.js', '/logo.webp', '/icons/icon-192.png', '/icons/icon-512.png'];
 
 self.addEventListener('install', (event) => {
@@ -31,20 +31,18 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
   if (!/^\/(app\.css|app\.js|logo\.webp|icons\/)/.test(url.pathname)) return;
 
-  // Pakai salinan simpanan dulu, lalu perbarui di latar belakang.
+  // Ambil dari jaringan dulu supaya berkas tampilan selalu baru.
+  // Salinan simpanan hanya dipakai bila jaringan gagal.
   event.respondWith(
-    caches.match(request, { ignoreSearch: true }).then((tersimpan) => {
-      const dariJaringan = fetch(request)
-        .then((respons) => {
-          if (respons && respons.ok) {
-            const salinan = respons.clone();
-            caches.open(CACHE).then((cache) => cache.put(request, salinan));
-          }
-          return respons;
-        })
-        .catch(() => tersimpan);
-      return tersimpan || dariJaringan;
-    })
+    fetch(request, { cache: 'no-store' })
+      .then((respons) => {
+        if (respons && respons.ok) {
+          const salinan = respons.clone();
+          caches.open(CACHE).then((cache) => cache.put(request, salinan));
+        }
+        return respons;
+      })
+      .catch(() => caches.match(request))
   );
 });
 

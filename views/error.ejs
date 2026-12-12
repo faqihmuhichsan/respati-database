@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/app.css?v=58">
+  <link rel="stylesheet" href="/app.css?v=<%= appVersion %>">
 </head>
 <body class="error-page">
   <div style="max-width: 520px; width: 100%">
@@ -49,6 +49,6 @@
     <div class="toast-isi"><i class="bi bi-check-circle-fill"></i><span class="toast-teks"></span></div>
     <button class="toast-tutup" type="button" aria-label="Tutup pesan"><i class="bi bi-x-lg"></i></button>
   </div>
-  <script src="/app.js?v=10"></script>
+  <script src="/app.js?v=<%= appVersion %>"></script>
 </body>
 </html>

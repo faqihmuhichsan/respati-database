@@ -21,7 +21,8 @@ app.use(express.json({ limit: '1mb' }));
 // Service worker selalu diperiksa ulang, supaya pembaruan cepat sampai.
 app.get('/sw.js', (req, res) => {
   res.setHeader('Cache-Control', 'no-cache');
-  return res.sendFile(path.join(ROOT_DIR, 'public', 'sw.js'));
+  const isi = fs.readFileSync(path.join(ROOT_DIR, 'public', 'sw.js'), 'utf8');
+  return res.type('application/javascript').send(isi.replace(/const CACHE = .*/, `const CACHE = 'respati-tampilan-${CONFIG.APP_VERSION}';`));
 });
 app.use(express.static(path.join(ROOT_DIR, 'public'), { maxAge: CONFIG.NODE_ENV === 'production' ? '7d' : 0 }));
 app.use(

@@ -59,7 +59,10 @@ function injectUser(req, res, next) {
       if (accounts.length) {
         activeId = session.activeId;
         if (!accounts.some((a) => a.id === activeId)) activeId = accounts[0].id;
-        session.accounts = accounts;
+        // Simpan hanya id dan sidik password di cookie, supaya sesi tidak
+        // membengkak saat banyak akun (admin yang dibagikan). Data lengkap
+        // diambil dari database pada setiap permintaan.
+        session.accounts = accounts.map((a) => ({ id: a.id, fp: a.fp }));
         session.activeId = activeId;
         delete session.user;
         const aktif = accounts.find((a) => a.id === activeId);

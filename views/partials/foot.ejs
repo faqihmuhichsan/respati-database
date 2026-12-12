@@ -87,13 +87,19 @@
 <script>
   // Daftarkan service worker supaya aplikasi bisa dipasang ke layar utama.
   if ('serviceWorker' in navigator) {
+    var sedangMuatUlang = false;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (sedangMuatUlang) return;
+      sedangMuatUlang = true;
+      window.location.reload();
+    });
     window.addEventListener('load', function () {
       navigator.serviceWorker.register('/sw.js').catch(function () {});
     });
   }
 </script>
 <div class="alert-container" id="alert-container" aria-live="polite"></div>
-<script src="/app.js?v=10"></script>
+<script src="/app.js?v=<%= appVersion %>"></script>
 <script>
   // Foto yang gagal dimuat diganti inisial nama.
   document.querySelectorAll('img.foto-bulat, img.foto-besar, img.foto-profil').forEach(function (img) {
