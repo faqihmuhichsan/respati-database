@@ -108,9 +108,69 @@
 </div>
 
 <script>
-  // Kelompok mengikuti desa yang dipilih.
   const INDUK = <%- JSON.stringify(referensi.KELOMPOK_INDUK) %>;
   const KELOMPOK = <%- JSON.stringify(referensi.KELOMPOK) %>;
+
+  // Custom dropdown berwarna tema (tanpa dependensi).
+  const csInstances = {};
+  function buatCustomSelect(select) {
+    if (!select || select.dataset.csDone) return;
+    select.dataset.csDone = '1';
+    select.style.display = 'none';
+    const wrapper = document.createElement('div');
+    wrapper.className = 'cs';
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.className = 'cs-trigger';
+    const popup = document.createElement('div');
+    popup.className = 'cs-popup';
+    wrapper.appendChild(trigger);
+    wrapper.appendChild(popup);
+    select.parentNode.insertBefore(wrapper, select.nextSibling);
+
+    function rebuild() {
+      popup.innerHTML = '';
+      Array.from(select.options).forEach((opt) => {
+        const item = document.createElement('div');
+        item.className = 'cs-option' + (opt.selected ? ' selected' : '');
+        item.textContent = opt.textContent;
+        item.dataset.value = opt.value;
+        item.addEventListener('click', (e) => {
+          e.stopPropagation();
+          select.value = opt.value;
+          select.dispatchEvent(new Event('change', { bubbles: true }));
+          popup.querySelectorAll('.cs-option').forEach((o) => o.classList.remove('selected'));
+          item.classList.add('selected');
+          const sel = select.options[select.selectedIndex];
+          trigger.textContent = sel ? sel.textContent : 'Pilih...';
+          popup.classList.remove('open');
+        });
+        popup.appendChild(item);
+      });
+      const sel = select.options[select.selectedIndex];
+      trigger.textContent = sel ? sel.textContent : 'Pilih...';
+    }
+    rebuild();
+
+    trigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      document.querySelectorAll('.cs-popup.open').forEach((p) => { if (p !== popup) p.classList.remove('open'); });
+      popup.classList.toggle('open');
+    });
+    select.addEventListener('change', () => {
+      const sel = select.options[select.selectedIndex];
+      trigger.textContent = sel ? sel.textContent : 'Pilih...';
+      popup.querySelectorAll('.cs-option').forEach((o) => {
+        o.classList.toggle('selected', o.dataset.value === select.value);
+      });
+    });
+    csInstances[select.id] = { rebuild, select, popup };
+  }
+
+  // Terapkan ke semua select form.
+  document.querySelectorAll('form select.form-select').forEach(buatCustomSelect);
+
+  // Kelompok mengikuti desa yang dipilih.
   const desa = document.getElementById('desa');
   const kelompok = document.getElementById('kelompok');
   function perbaruiKelompok() {
@@ -120,8 +180,14 @@
     kelompok.innerHTML = '<option value="">Pilih...</option>' + pilihan.map((k) =>
       '<option value="' + k.replace(/"/g, '&quot;') + '">' + k.replace(/</g, '&lt;') + '</option>').join('');
     if (pilihan.includes(lama)) kelompok.value = lama;
+    if (csInstances.kelompok) csInstances.kelompok.rebuild();
   }
   desa.addEventListener('change', perbaruiKelompok);
+
+  // Tutup popup saat klik di luar.
+  document.addEventListener('click', () => {
+    document.querySelectorAll('.cs-popup.open').forEach((p) => p.classList.remove('open'));
+  });
 </script>
 
 <%- include('../partials/foot') %>
