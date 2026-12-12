@@ -1,0 +1,40 @@
+<%- include('../partials/head', { title }) %>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <a class="btn btn-sm btn-outline-secondary tombol-kembali" href="/generus"><i class="bi bi-arrow-left"></i> Data generus</a>
+    <h1 class="h4 mb-0 mt-1">Daftar Akun untuk WhatsApp</h1>
+    <p class="small text-secondary mb-0">
+      ID masuk dan sandi awal generus. Lingkup: <%= data.lingkup %>.
+    </p>
+  </div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-6 col-lg-4">
+    <div class="card kartu-panel h-100"><div class="card-body">
+      <div class="small text-secondary">Akun generus</div>
+      <div class="angka-kecil"><%= data.jumlahAkun %></div>
+    </div></div>
+  </div>
+  <div class="col-6 col-lg-4">
+    <div class="card kartu-panel h-100"><div class="card-body">
+      <div class="small text-secondary">Generus aktif</div>
+      <div class="angka-kecil"><%= data.totalAktif %></div>
+    </div></div>
+  </div>
+  <div class="col-12 col-lg-4">
+    <div class="card kartu-panel h-100"><div class="card-body">
+      <div class="small text-secondary">Belum punya akun</div>
+      <div class="angka-kecil <%= data.tanpaAkun ? 'text-danger' : '' %>"><%= data.tanpaAkun %></div>
+    </div></div>
+  </div>
+</div>
+
+<%- include('../partials/kotak-bagikan', { teks: data.teks }) %>
+
+<p class="small text-secondary">
+  Sandi awal hanya ditampilkan bila generus belum pernah mengganti sandi. Data ini untuk pengurus, jangan dibagikan ke luar kelompok.
+</p>
+
+<%- include('../partials/foot') %>

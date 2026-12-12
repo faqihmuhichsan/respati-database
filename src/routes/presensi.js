@@ -30,6 +30,7 @@ const {
   pengingatAcara,
 } = require('../services/presensiService');
 const { masihPasswordBawaan } = require('../services/authService');
+const { rekapKehadiranWa } = require('../services/rekapShareService');
 
 const router = express.Router();
 
@@ -177,6 +178,16 @@ router.get('/rekap-tahunan', requireAuth, requireStaff, (req, res, next) => {
   try {
     const data = rekapTahunan(res.locals.currentUser, req.query.tahun);
     return res.render('presensi/rekap-tahunan', { title: 'Rekap Kehadiran Tahunan', data });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+// Teks rekap kehadiran siap tempel di WhatsApp.
+router.get('/rekap-wa', requireAuth, requireStaff, (req, res, next) => {
+  try {
+    const data = rekapKehadiranWa(res.locals.currentUser, req.query.tahun);
+    return res.render('presensi/rekap-wa', { title: 'Rekap WhatsApp', data });
   } catch (err) {
     return next(err);
   }

@@ -1,0 +1,158 @@
+/**
+ * Rekap teks siap tempel di WhatsApp.
+ * Dua jenis: kehadiran pengajian per generus + keseluruhan, dan daftar akun generus.
+ * Isi mengikuti lingkup peran: daerah, desa, atau kelompok.
+ */
+const { getDb } = require('../db');
+const { CONFIG } = require('../config');
+const { scopeGenerusWhere, passwordAwalGenerus } = require('./authService');
+const { rekapTahunan } = require('./presensiService');
+
+function angka(n) {
+  return Number(n || 0).toLocaleString('id-ID');
+}
+
+function labelLingkup(user) {
+  if (!user) return '-';
+  if (user.peran === CONFIG.ROLES.ADMIN_DESA) return `Desa ${user.desa || '-'}`;
+  if (user.peran === CONFIG.ROLES.ADMIN_KELOMPOK) return `Kelompok ${user.kelompok || '-'}, Desa ${user.desa || '-'}`;
+  return 'Daerah (semua desa dan kelompok)';
+}
+
+function labelGrup(row) {
+  const desa = row.desa || 'Tanpa desa';
+  const kelompok = row.kelompok || 'Tanpa kelompok';
+  return `Desa ${desa} · Kelompok ${kelompok}`;
+}
+
+/** Urutkan baris per desa, kelompok, lalu nama. */
+function urutWilayah(rows) {
+  return [...rows].sort(
+    (a, b) =>
+      String(a.desa || '').localeCompare(String(b.desa || ''), 'id') ||
+      String(a.kelompok || '').localeCompare(String(b.kelompok || ''), 'id') ||
+      String(a.nama || '').localeCompare(String(b.nama || ''), 'id')
+  );
+}
+
+/** Pecah baris menjadi grup berurutan sesuai desa dan kelompok. */
+function grupWilayah(rows) {
+  const hasil = [];
+  let kunci = null;
+  for (const row of urutWilayah(rows)) {
+    const label = labelGrup(row);
+    if (label !== kunci) {
+      kunci = label;
+      hasil.push({ label, rows: [] });
+    }
+    hasil[hasil.length - 1].rows.push(row);
+  }
+  return hasil;
+}
+
+function hariIniTeks() {
+  return new Date().toLocaleString('id-ID', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
+/** Rekap kehadiran pengajian untuk WhatsApp. */
+function rekapKehadiranWa(user, tahun) {
+  const data = rekapTahunan(user, tahun);
+  const baris = [];
+  baris.push('*REKAP KEHADIRAN PENGAJIAN*');
+  baris.push('Database Respati — Daerah Purwokerto');
+  baris.push(`Lingkup: ${labelLingkup(user)}`);
+  baris.push(`Tahun: ${data.tahun} · ${data.jumlahAcara} acara`);
+  baris.push('');
+  baris.push('*KESELURUHAN*');
+  baris.push(`Generus aktif: ${angka(data.ringkasan.generus)} orang`);
+  baris.push(`Kehadiran tercatat: ${angka(data.ringkasan.totalHadir)}`);
+  baris.push(`Kehadiran keseluruhan: ${data.ringkasan.persen}%`);
+  baris.push(`Rata-rata per generus: ${data.ringkasan.rataRata}%`);
+  baris.push(`Generus di bawah 50%: ${angka(data.ringkasan.diBawah50)}`);
+  baris.push('');
+  baris.push('*PER GENERUS (kehadiran terendah di atas)*');
+  for (const grup of grupWilayah(data.rows)) {
+    baris.push('');
+    baris.push(`*${grup.label}*`);
+    // Yang paling jarang hadir tampil lebih dulu supaya mudah ditindak.
+    const isi = [...grup.rows].sort((a, b) => a.persen - b.persen || a.nama.localeCompare(b.nama, 'id'));
+    for (const r of isi) {
+      baris.push(
+        r.total
+          ? `- ${r.nama} (${r.id}): ${r.hadir}/${r.total} hadir (${r.persen}%)`
+          : `- ${r.nama} (${r.id}): belum ada acara`
+      );
+    }
+  }
+  baris.push('');
+  baris.push(`Dibuat ${data.dibuatPada} WIB.`);
+  const teks = baris.join('\n');
+  return {
+    tahun: data.tahun,
+    tahunTersedia: data.tahunTersedia,
+    jumlahGenerus: data.rows.length,
+    lingkup: labelLingkup(user),
+    teks,
+  };
+}
+
+/** Daftar akun generus untuk WhatsApp, hanya dalam lingkup peran. */
+function daftarAkunWa(user, alamat) {
+  const db = getDb();
+  const scope = scopeGenerusWhere(user);
+  const rows = db
+    .prepare(
+      `SELECT p.username, p.nama, p.password_bawaan, g.id AS generus_id, g.desa, g.kelompok, g.tanggal_lahir
+       FROM pengguna p JOIN generus g ON g.id = p.generus_id
+       WHERE p.peran = ? AND g.id IN (SELECT id FROM generus WHERE ${scope.clause})
+       ORDER BY g.desa ASC, g.kelompok ASC, g.nama ASC`
+    )
+    .all(CONFIG.ROLES.GENERUS, ...scope.params);
+  const totalAktif = db
+    .prepare(`SELECT COUNT(*) AS c FROM generus WHERE aktif = 1 AND ${scope.clause}`)
+    .get(...scope.params).c;
+  const tanpaAkun = db
+    .prepare(
+      `SELECT COUNT(*) AS c FROM generus
+       WHERE aktif = 1 AND ${scope.clause}
+         AND id NOT IN (SELECT generus_id FROM pengguna WHERE COALESCE(generus_id, '') <> '')`
+    )
+    .get(...scope.params).c;
+
+  const baris = [];
+  baris.push('*DAFTAR AKUN GENERUS*');
+  baris.push('Database Respati — Daerah Purwokerto');
+  baris.push(`Lingkup: ${labelLingkup(user)}`);
+  baris.push(`Jumlah akun: ${angka(rows.length)} dari ${angka(totalAktif)} generus aktif`);
+  if (tanpaAkun) baris.push(`Belum punya akun: ${angka(tanpaAkun)} generus`);
+  baris.push('');
+  baris.push('*CARA MASUK*');
+  baris.push(`1. Buka ${alamat}`);
+  baris.push('2. Isi ID generus (contoh GNR-0001) dan sandi.');
+  baris.push('3. Sandi awal = tanggal lahir, format DDMMYYYY.');
+  baris.push('4. Ganti sandi lewat menu profil setelah masuk.');
+  for (const grup of grupWilayah(rows)) {
+    baris.push('');
+    baris.push(`*${grup.label}*`);
+    for (const r of grup.rows) {
+      const id = r.username || r.generus_id;
+      const sandi = Number(r.password_bawaan) === 1
+        ? `sandi ${passwordAwalGenerus({ tanggal_lahir: r.tanggal_lahir })}`
+        : Number(r.password_bawaan) === 0
+          ? 'sandi sudah diganti'
+          : 'sandi belum diperiksa';
+      baris.push(`- ${id} · ${r.nama} · ${sandi}`);
+    }
+  }
+  baris.push('');
+  baris.push(`Dibuat ${hariIniTeks()} WIB.`);
+  return { teks: baris.join('\n'), jumlahAkun: rows.length, totalAktif, tanpaAkun, lingkup: labelLingkup(user) };
+}
+
+module.exports = { rekapKehadiranWa, daftarAkunWa, labelLingkup };

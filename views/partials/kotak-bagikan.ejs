@@ -1,0 +1,47 @@
+<div class="card kartu-panel mb-3">
+  <div class="card-body">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+      <h2 class="h6 mb-0"><i class="bi bi-whatsapp"></i> Teks siap dibagikan</h2>
+      <div class="d-flex flex-wrap gap-2">
+        <button class="btn btn-outline-secondary btn-sm" type="button" id="btn-salin">
+          <i class="bi bi-clipboard"></i> Salin teks
+        </button>
+        <a class="btn btn-teal btn-sm" id="btn-wa" href="https://wa.me/" target="_blank" rel="noopener">
+          <i class="bi bi-whatsapp"></i> Kirim ke WhatsApp
+        </a>
+      </div>
+    </div>
+    <textarea class="form-control kotak-bagikan" id="teks-bagikan" readonly rows="16"><%= teks %></textarea>
+    <div class="form-text">Tekan Salin, lalu tempel di grup WhatsApp. Di HP, tombol WhatsApp membuka aplikasi WhatsApp.</div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var kotak = document.getElementById('teks-bagikan');
+    var salin = document.getElementById('btn-salin');
+    var wa = document.getElementById('btn-wa');
+    if (!kotak) return;
+    function perbarui() {
+      if (wa) wa.href = 'https://wa.me/?text=' + encodeURIComponent(kotak.value);
+    }
+    perbarui();
+    if (salin) {
+      salin.addEventListener('click', function () {
+        kotak.focus();
+        kotak.select();
+        var sudah = false;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(kotak.value).then(function () {}, function () {});
+          sudah = true;
+        }
+        if (!sudah) {
+          try { sudah = document.execCommand('copy'); } catch (e) { sudah = false; }
+        }
+        var asli = salin.innerHTML;
+        salin.innerHTML = '<i class="bi bi-check2"></i> ' + (sudah ? 'Tersalin' : 'Salin manual');
+        setTimeout(function () { salin.innerHTML = asli; }, 2200);
+      });
+    }
+  })();
+</script>

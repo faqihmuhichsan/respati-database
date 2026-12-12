@@ -1540,3 +1540,5 @@ body[data-peran="GENERUS"] .izin-form input{flex:1 1 auto!important;font-size:16
 /* Bar atas admin di HP: logo dan nama aplikasi di kiri, akun di kanan. */
 .appbar .appbar-merek{flex:1 1 auto;min-width:0}
 .appbar .appbar-merek img{width:36px;height:36px}
+/* Kotak teks rekap untuk WhatsApp. */
+.kotak-bagikan{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:1.5;white-space:pre-wrap;word-break:break-word;overflow:auto;min-height:320px;background:#fff}

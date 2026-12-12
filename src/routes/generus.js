@@ -15,6 +15,7 @@ const {
 } = require('../services/generusService');
 const { qrDataUrl } = require('../services/presensiService');
 const { syncPhotosFromFolder } = require('../services/driveFolderService');
+const { daftarAkunWa } = require('../services/rekapShareService');
 const { tujuanAman } = require('../utils/kembali');
 
 /** Alamat kembali: generus ke presensinya, staf ke daftar atau detail. */
@@ -82,6 +83,17 @@ router.get('/', requireAuth, requireStaff, (req, res) => {
   const filters = filtersFromQuery(req.query);
   const hasil = listGenerus(res.locals.currentUser, filters);
   return res.render('generus/list', { title: 'Data Generus', filters, hasil });
+});
+
+// Daftar akun generus sebagai teks siap tempel di WhatsApp.
+router.get('/akun-wa', requireAuth, requireStaff, (req, res, next) => {
+  try {
+    const alamat = `${req.protocol}://${req.get('host')}`;
+    const data = daftarAkunWa(res.locals.currentUser, alamat);
+    return res.render('generus/akun-wa', { title: 'Daftar Akun WhatsApp', data });
+  } catch (err) {
+    return next(err);
+  }
 });
 
 // Cetak banyak kartu sekaligus: 10 kartu 85,6 x 54 mm per lembar A4.
