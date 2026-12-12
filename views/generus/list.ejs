@@ -50,7 +50,9 @@
     <% if (hasil.bolehUbah) { %>
     <% } %>
     <% if (hasil.bolehUbah) { %>
-      <button class="btn btn-outline-danger btn-sm" type="button" id="btn-reset-notif-semua"><i class="bi bi-bell-slash"></i> Reset notifikasi</button>
+      <% if (currentUser && currentUser.peran === roles.SUPER_ADMIN) { %>
+        <button class="btn btn-outline-danger btn-sm" type="button" id="btn-reset-notif-semua"><i class="bi bi-bell-slash"></i> Reset notifikasi</button>
+      <% } %>
       <a class="btn btn-teal btn-sm" href="/generus/baru"><i class="bi bi-plus-lg"></i> Tambah</a>
     <% } %>
   </div>

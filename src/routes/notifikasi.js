@@ -1,7 +1,7 @@
 const express = require('express');
 const { getDb } = require('../db');
 const { CONFIG } = require('../config');
-const { requireAuth, requireManageData } = require('../middleware/auth');
+const { requireAuth, requireRole } = require('../middleware/auth');
 const { scopeGenerusWhere, canAccessGenerus } = require('../services/authService');
 
 const router = express.Router();
@@ -62,7 +62,7 @@ router.post('/semua-baca', requireAuth, express.json({ limit: '16kb' }), (req, r
   return res.json({ ok: true, diubah: diubah.changes });
 });
 
-router.post('/reset', requireAuth, requireManageData, express.json({ limit: '16kb' }), (req, res) => {
+router.post('/reset', requireAuth, requireRole(CONFIG.ROLES.SUPER_ADMIN), express.json({ limit: '16kb' }), (req, res) => {
   const user = res.locals.currentUser;
   const db = getDb();
   const targetGenerusId = req.body && req.body.generusId != null ? String(req.body.generusId).trim() : '';
