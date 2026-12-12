@@ -49,14 +49,16 @@
                   <input class="form-check-input" type="checkbox" name="aktif" <%= r.aktif ? 'checked' : '' %> form="form-ref-<%= r.id %>">
                 </td>
                 <td class="text-end">
-                  <form method="post" action="/generus/referensi/simpan" id="form-ref-<%= r.id %>" class="d-inline">
-                    <input type="hidden" name="id" value="<%= r.id %>">
-                    <input type="hidden" name="kategori" value="<%= kat %>">
-                    <button class="btn btn-sm btn-teal" type="submit">Simpan</button>
-                  </form>
-                  <form method="post" action="/generus/referensi/<%= r.id %>/hapus" class="d-inline" onsubmit="return confirm('Hapus opsi ini?');">
-                    <button class="btn btn-sm btn-outline-danger" type="submit">Hapus</button>
-                  </form>
+                  <div class="d-flex gap-2 justify-content-end">
+                    <form method="post" action="/generus/referensi/simpan" id="form-ref-<%= r.id %>" class="d-inline">
+                      <input type="hidden" name="id" value="<%= r.id %>">
+                      <input type="hidden" name="kategori" value="<%= kat %>">
+                      <button class="btn btn-sm btn-teal" type="submit">Simpan</button>
+                    </form>
+                    <form method="post" action="/generus/referensi/<%= r.id %>/hapus" class="d-inline" onsubmit="return confirm('Hapus opsi ini?');">
+                      <button class="btn btn-sm btn-outline-danger" type="submit">Hapus</button>
+                    </form>
+                  </div>
                 </td>
               </tr>
             <% }) %>
@@ -146,7 +148,7 @@
       });
     });
   }
-  document.querySelectorAll('form select.form-select').forEach(buatCustomSelect);
+  document.querySelectorAll('select.form-select').forEach(buatCustomSelect);
   document.addEventListener('click', () => {
     document.querySelectorAll('.cs-popup.open').forEach((p) => p.classList.remove('open'));
   });
